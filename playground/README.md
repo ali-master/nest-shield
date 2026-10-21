@@ -5,18 +5,25 @@ A comprehensive demonstration environment showcasing all NestShield protection f
 ## 🚀 Quick Start
 
 ```bash
-# Navigate to playground directory
-cd playground
+# Run from the repository root (one workspace lockfile)
+npm ci
+npm run build:all
+npm start --workspace playground
 
-# Install dependencies (if not already installed)
-npm install
+# Watch source changes after building the library
+npm run start:dev --workspace playground
 
-# Start the playground application
-npm run start:playground
-
-# Or run in development mode
-npm run start:dev:playground
+# Choose either HTTP platform (Express is the default)
+HTTP_ADAPTER=fastify npm start --workspace playground
+HTTP_ADAPTER=express npm start --workspace playground
 ```
+
+Requires Node.js 22.18+, 24.11+ or 26. The playground uses NestJS 11; package tests also cover 10 and 12. To use Bun, run `npm run start:bun --workspace playground`. For live TypeScript changes, run `npm run build:watch --workspace playground` in a second terminal alongside `start:dev`. The playground binds to `127.0.0.1` by default; set `HOST` and `PORT` explicitly to change that. Configuration and attack-simulation endpoints are demonstrations and must be kept on a private network.
+
+The repository Dockerfile builds this playground: `docker build -t nest-shield:local .`, then `docker run --rm -p 127.0.0.1:3000:3000 nest-shield:local`.
+
+To run the same image with Fastify, add `-e HTTP_ADAPTER=fastify` to `docker run`. See the [adapter guide](../docs/http-adapters.md) for application integration.
+
 
 The playground will be available at: **http://localhost:3000/api**
 
@@ -271,7 +278,7 @@ The playground exposes Prometheus-compatible metrics at `/api/metrics/prometheus
 - `GET /api/advanced/health-indicators` - Detailed health indicators
 
 ### System Metrics
-- `GET /api/metrics/system-metrics` - Node.js process metrics
+- `GET /api/metrics/system-metrics` - runtime process metrics
 - `GET /api/advanced/performance-monitoring` - Performance metrics
 
 ## 🛠️ Development Tips

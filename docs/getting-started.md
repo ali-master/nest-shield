@@ -19,45 +19,22 @@ Welcome to NestShield! This guide will help you get up and running with enterpri
 
 Before you begin, ensure you have:
 
-- Node.js (v16 or higher)
-- NestJS application (v9.0.0 or higher)
-- npm, yarn, or pnpm package manager
+- Node.js 22.18+, 24.11+ or 26 (Bun 1.4.3+ is optional)
+- NestJS 10, 11 or 12 application
+- TypeScript 7 for this repository's build
 - Basic understanding of NestJS decorators and modules
 
 ## Installation
 
-### Using npm
 ```bash
 npm install @usex/nest-shield
 ```
 
-### Using yarn
-```bash
-yarn add @usex/nest-shield
-```
+Select the [Nest companion package versions](compatibility.md#nest-companion-packages) matching your application.
 
-### Using pnpm
-```bash
-pnpm add @usex/nest-shield
-```
+The Redis, Memcached and metrics clients used by this package are included. Run Redis or Memcached separately when selecting an external storage backend. See [migration notes](compatibility.md) for compatibility changes.
 
-### Optional Dependencies
-
-For production deployments, you may also want to install:
-
-```bash
-# For Redis storage (recommended for production)
-npm install redis ioredis
-
-# For Memcached storage
-npm install memcached
-
-# For Prometheus metrics
-npm install prom-client
-
-# For StatsD metrics
-npm install node-statsd
-```
+Use your application's `@nestjs/platform-express` or `@nestjs/platform-fastify` dependency with the same major as its Nest core (10, 11 or 12). Shield automatically detects the selected platform. See [Express and Fastify](http-adapters.md) for both bootstrap examples, proxy trust and native request types.
 
 ## Basic Setup
 
@@ -104,14 +81,13 @@ To protect all endpoints by default, use the global configuration:
 ```typescript
 // main.ts
 import { NestFactory } from '@nestjs/core';
-import { ShieldGuard } from '@usex/nest-shield';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   
-  // Apply Shield protection globally
-  app.useGlobalGuards(app.get(ShieldGuard));
+  // ShieldModule registers its global guard and interceptors automatically.
+  app.enableShutdownHooks();
   
   await app.listen(3000);
 }

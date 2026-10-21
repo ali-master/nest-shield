@@ -30,10 +30,10 @@
     <img src="https://codecov.io/gh/ali-master/nest-shield/branch/main/graph/badge.svg" alt="Coverage">
   </a>
   <a href="https://www.typescriptlang.org/">
-    <img src="https://img.shields.io/badge/TypeScript-5.0+-blue.svg" alt="TypeScript">
+    <img src="https://img.shields.io/badge/TypeScript-7.0+-blue.svg" alt="TypeScript">
   </a>
   <a href="https://nestjs.com/">
-    <img src="https://img.shields.io/badge/NestJS-10.0+-red.svg" alt="NestJS">
+    <img src="https://img.shields.io/badge/NestJS-12-red.svg" alt="NestJS">
   </a>
 </p>
 
@@ -51,13 +51,13 @@
 
 ### Installation
 
+Supports **NestJS 10, 11 and 12 on Node.js 22.18+, 24.11+ and 26**. Bun is an optional runtime; installation, build, tests and the container work without it. This branch contains breaking changes; read the [migration notes](docs/compatibility.md) and [production guide](docs/deployment/production.md).
+
 ```bash
 npm install @usex/nest-shield
-# or
-yarn add @usex/nest-shield
-# or
-pnpm add @usex/nest-shield
 ```
+
+Install the Nest companion peers for your framework major as shown in the [compatibility table](docs/compatibility.md#nest-companion-packages). Keep your application's chosen `@nestjs/platform-express` or `@nestjs/platform-fastify` dependency. NestShield detects it automatically; neither platform is installed by the library. The same protection configuration works on both. See [Express and Fastify setup](docs/http-adapters.md) for complete Node.js and Bun examples and reverse-proxy configuration.
 
 ### Basic Setup (30 seconds)
 
@@ -117,6 +117,8 @@ export class ApiController {
 ```
 
 **That's it!** 🎉 Your API is now protected against abuse, overload, and cascade failures.
+
+The upload example uses Express/Multer. Fastify applications should use their configured multipart plugin; the Shield decorators work with either platform. See [platform-specific integration](docs/http-adapters.md).
 
 ## 💡 Why NestShield?
 
@@ -461,11 +463,11 @@ NestShield ships **Agent Skills** that teach AI coding agents how to integrate t
 
 ```bash
 # pick your package manager
-bunx skills add ali-master/nest-shield
+npx skills add ali-master/nest-shield
 # or
 npx skills add ali-master/nest-shield
 # or
-pnpm dlx skills add ali-master/nest-shield
+npx skills add ali-master/nest-shield
 ```
 
 This installs two skills (from the [`skills/`](./skills) directory):

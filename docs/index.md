@@ -122,6 +122,8 @@ graph TB
 ```bash
 npm install @usex/nest-shield
 # or
+npm install @usex/nest-shield
+# or
 yarn add @usex/nest-shield
 # or
 pnpm add @usex/nest-shield
