@@ -1,16 +1,18 @@
-import { Injectable, Inject } from "@nestjs/common";
-import { RateLimiterMemory, RateLimiterRedis, RateLimiterRes } from "rate-limiter-flexible";
+import { Injectable, Inject, ServiceUnavailableException } from "@nestjs/common";
+import { RateLimiterRes } from "rate-limiter-flexible";
 import type { RateLimiterAbstract } from "rate-limiter-flexible";
 import type {
   IStorageAdapter,
   IRateLimitConfig,
   IProtectionResult,
   IProtectionContext,
-} from "../interfaces/shield-config.interface";
-import { DI_TOKENS } from "../core/di-tokens";
-import { RateLimitException } from "../core/exceptions";
-import type { IMetricsCollector } from "../interfaces";
-import { KeyGeneratorUtil, HeaderGeneratorUtil } from "../common/utils";
+} from "../interfaces/shield-config.interface.js";
+import { DI_TOKENS } from "../core/di-tokens.js";
+import { RateLimitException } from "../core/exceptions.js";
+import type { IMetricsCollector } from "../interfaces/index.js";
+import { HeaderGeneratorUtil } from "../common/utils/index.js";
+
+import { createStorageRateLimiter } from "../storage/rate-limiter.factory.js";
 
 /**
  * Rate limiting backed by the `rate-limiter-flexible` package.
@@ -19,12 +21,7 @@ import { KeyGeneratorUtil, HeaderGeneratorUtil } from "../common/utils";
  * keys, custom key generators, headers and `RateLimitException`) but delegates
  * the actual counting/window/block bookkeeping to `rate-limiter-flexible`.
  *
- * Backend selection mirrors the configured storage:
- * - `redis`  -> `RateLimiterRedis` sharing the storage adapter's ioredis client
- *               (distributed counters across instances)
- * - anything else (`memory`, `memcached`, `custom`) -> `RateLimiterMemory`
- *   (`rate-limiter-flexible`'s memcached backend requires the `memcached`
- *   package, which is incompatible with the `memjs` client used here).
+ * All configured external stores use atomic counters in their application namespace.
  */
 @Injectable()
 export class RateLimitService {
@@ -36,20 +33,12 @@ export class RateLimitService {
   /** Dedicated limiter used by the manual block/isBlocked helpers. */
   private blockLimiter?: RateLimiterAbstract;
 
-  /** ioredis client shared with the limiters when redis storage is configured. */
-  private readonly redisClient?: unknown;
-
   constructor(
     @Inject(DI_TOKENS.SHIELD_MODULE_OPTIONS) private readonly options: any,
     @Inject(DI_TOKENS.SHIELD_STORAGE) private readonly storage: IStorageAdapter,
     @Inject(DI_TOKENS.METRICS_SERVICE) private readonly metricsService: IMetricsCollector,
   ) {
     this.globalConfig = this.options.rateLimit || {};
-
-    // Reuse the storage adapter's connection for distributed rate limiting.
-    if (this.options.storage?.type === "redis" && typeof this.storage.getClient === "function") {
-      this.redisClient = this.storage.getClient();
-    }
   }
 
   async consume(
@@ -66,9 +55,34 @@ export class RateLimitService {
     const limiter = this.getLimiter(mergedConfig);
 
     try {
+      if (await this.isBlocked(context)) {
+        const blocked = await this.getBlockLimiter().get(context.ip);
+        throw new RateLimitException(
+          "IP address is blocked",
+          Math.max(1, Math.ceil((blocked?.msBeforeNext || 1000) / 1000)),
+        );
+      }
       const res = await limiter.consume(key, 1);
       const remaining = Math.max(0, res.remainingPoints);
       const reset = Date.now() + res.msBeforeNext;
+      const response = context.response?.raw || context.response;
+      if (
+        (mergedConfig.skipSuccessfulRequests || mergedConfig.skipFailedRequests) &&
+        response?.once
+      ) {
+        response.once("finish", () => {
+          const successful = response.statusCode < 400;
+          if (
+            Date.now() < reset &&
+            ((successful && mergedConfig.skipSuccessfulRequests) ||
+              (!successful && mergedConfig.skipFailedRequests))
+          ) {
+            void limiter
+              .reward(key, 1)
+              .catch(() => this.metricsService.increment("rate_limit_refund_error"));
+          }
+        });
+      }
 
       this.metricsService.increment("rate_limit_consumed", 1, {
         path: context.path,
@@ -85,6 +99,7 @@ export class RateLimitService {
         },
       };
     } catch (error) {
+      if (error instanceof RateLimitException) throw error;
       // `rate-limiter-flexible` rejects with a RateLimiterRes when the limit is
       // exhausted (or the key is blocked); any other rejection is a backend error.
       if (error instanceof RateLimiterRes) {
@@ -108,13 +123,13 @@ export class RateLimitService {
         });
       }
 
-      // Backend failure: fail open so a store outage doesn't reject traffic.
+      // A failed quota lookup cannot authorize unmetered traffic.
       this.metricsService.increment("rate_limit_error", 1, {
         path: context.path,
         method: context.method,
       });
 
-      return { allowed: true };
+      throw new ServiceUnavailableException("Rate limit storage unavailable");
     }
   }
 
@@ -154,6 +169,16 @@ export class RateLimitService {
    * distinct keyPrefix so different limits never share counters.
    */
   private getLimiter(config: IRateLimitConfig): RateLimiterAbstract {
+    if (
+      !Number.isInteger(config.points) ||
+      config.points < 0 ||
+      !Number.isFinite(config.duration) ||
+      config.duration <= 0 ||
+      (config.blockDuration !== undefined &&
+        (!Number.isFinite(config.blockDuration) || config.blockDuration < 0))
+    ) {
+      throw new Error("Rate limit points must be non-negative and duration must be positive");
+    }
     const blockDuration = config.blockDuration ?? 0;
     const signature = `${config.points}:${config.duration}:${blockDuration}`;
 
@@ -187,20 +212,11 @@ export class RateLimitService {
     keyPrefix: string;
     blockDuration?: number;
   }): RateLimiterAbstract {
-    if (this.redisClient) {
-      return new RateLimiterRedis({ ...opts, storeClient: this.redisClient });
-    }
-    return new RateLimiterMemory(opts);
+    return createStorageRateLimiter(this.options.storage, this.storage, opts);
   }
 
   private generateKey(context: IProtectionContext, config: IRateLimitConfig): string {
-    // A custom key generator takes full control of isolation.
-    if (config.keyGenerator) {
-      const baseKey = KeyGeneratorUtil.generateKey(context, config, "");
-      if (typeof baseKey === "string") {
-        return baseKey;
-      }
-    }
+    if (config.keyGenerator) return config.keyGenerator(context);
 
     // Default: isolate the limit per route so each endpoint's configured
     // `points` apply independently instead of sharing one per-identity counter.

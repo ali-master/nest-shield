@@ -1,17 +1,18 @@
+import { describe, it, expect, beforeEach, afterEach, vi as jest } from "vite-plus/test";
 import type { TestingModule } from "@nestjs/testing";
 import { Test } from "@nestjs/testing";
-import { RateLimitService } from "../../src/services/rate-limit.service";
-import { MetricsService } from "../../src/services/metrics.service";
-import { RateLimitException } from "../../src/core/exceptions";
-import { SHIELD_MODULE_OPTIONS, HEADER_NAMES } from "../../src/core/constants";
+import { RateLimitService } from "../../src/services/rate-limit.service.js";
+import { MetricsService } from "../../src/services/metrics.service.js";
+import { RateLimitException } from "../../src/core/exceptions.js";
+import { SHIELD_MODULE_OPTIONS, HEADER_NAMES } from "../../src/core/constants.js";
 import {
   waitFor,
   MockStorageAdapter,
   MockMetricsCollector,
   createMockProtectionContext,
-} from "../../src/test-utils/mocks";
-import { TEST_RATE_LIMIT_OPTIONS } from "../../src/test-utils/fixtures";
-import type { IProtectionContext } from "../../src/interfaces/shield-config.interface";
+} from "../../src/test-utils/mocks.js";
+import { TEST_RATE_LIMIT_OPTIONS } from "../../src/test-utils/fixtures.js";
+import type { IProtectionContext } from "../../src/interfaces/shield-config.interface.js";
 
 describe("RateLimitService", () => {
   let service: RateLimitService;
@@ -124,9 +125,10 @@ describe("RateLimitService", () => {
 
       expect(result.allowed).toBe(true);
 
-      // Verify key was generated correctly by checking storage
-      const keys = await storage.keys("rate_limit:user:user-123:*");
-      expect(keys.length).toBe(1);
+      expect(await service.getRemaining(context, customConfig)).toBe(9);
+      expect(
+        await service.getRemaining(createMockProtectionContext({ userId: "other" }), customConfig),
+      ).toBe(10);
     });
 
     it("should respect disabled rate limiting", async () => {
@@ -139,7 +141,7 @@ describe("RateLimitService", () => {
 
     it("should handle different time windows correctly", async () => {
       const context = createMockProtectionContext();
-      const shortWindowConfig = { duration: 1, points: 2 }; // 1 second window
+      const shortWindowConfig = { duration: 1, points: 2, blockDuration: 0 }; // 1 second window
 
       // First two requests should succeed
       await service.consume(context, shortWindowConfig);
@@ -191,20 +193,20 @@ describe("RateLimitService", () => {
 
       try {
         await service.consume(context, customConfig);
-        fail("Should have thrown RateLimitException");
+        throw new Error("Should have thrown RateLimitException");
       } catch (error) {
         expect(error).toBeInstanceOf(RateLimitException);
         expect(error.message).toBe(`Rate limit exceeded for ${context.ip}`);
       }
     });
 
-    it("should handle storage errors gracefully", async () => {
+    it("should reject traffic when the atomic backend is unavailable", async () => {
       const context = createMockProtectionContext();
-      jest.spyOn(storage, "get").mockRejectedValue(new Error("Storage error"));
+      jest
+        .spyOn((service as any).getLimiter(TEST_RATE_LIMIT_OPTIONS), "consume")
+        .mockRejectedValue(new Error("Storage error"));
 
-      const result = await service.consume(context);
-
-      expect(result.allowed).toBe(true);
+      await expect(service.consume(context)).rejects.toMatchObject({ status: 503 });
       expect(
         metricsCollector.getMetric("test.rate_limit_error", {
           path: context.path,
@@ -215,13 +217,13 @@ describe("RateLimitService", () => {
 
     it("should calculate retry-after correctly", async () => {
       const context = createMockProtectionContext();
-      const config = { points: 1, duration: 10 }; // 10 second window
+      const config = { points: 1, duration: 10, blockDuration: 0 }; // 10 second window
 
       await service.consume(context, config);
 
       try {
         await service.consume(context, config);
-        fail("Should have thrown RateLimitException");
+        throw new Error("Should have thrown RateLimitException");
       } catch (error) {
         expect(error).toBeInstanceOf(RateLimitException);
         expect(error.retryAfter).toBeGreaterThan(0);
@@ -316,12 +318,7 @@ describe("RateLimitService", () => {
       blocked = await service.isBlocked(context);
       expect(blocked).toBe(true);
 
-      // Verify block info in storage
-      const blockInfo = await storage.get("block:192.168.1.100");
-      expect(blockInfo).toEqual({
-        reason: "Abuse detected",
-        timestamp: expect.any(Number),
-      });
+      await expect(service.consume(context)).rejects.toThrow(RateLimitException);
     });
 
     it("should auto-unblock after duration", async () => {
@@ -340,24 +337,14 @@ describe("RateLimitService", () => {
   });
 
   describe("cleanup", () => {
-    it("should remove expired keys", async () => {
-      // Create some rate limit keys
-      await storage.set("rate_limit:test:1", 10, 1);
-      await storage.set("rate_limit:test:2", 20);
-      await storage.set("rate_limit:test:3", 30, 1);
-
-      // Mock TTL responses
-      jest
-        .spyOn(storage, "ttl")
-        .mockResolvedValueOnce(-2) // Expired
-        .mockResolvedValueOnce(100) // Not expired
-        .mockResolvedValueOnce(-2); // Expired
-
+    it("should let backend TTLs restore quota without a cleanup scan", async () => {
+      const context = createMockProtectionContext();
+      const config = { points: 1, duration: 0.05, blockDuration: 0 };
+      await service.consume(context, config);
+      expect(await service.getRemaining(context, config)).toBe(0);
+      await waitFor(70);
       await service.cleanup();
-
-      // Only the non-expired key should remain
-      const remainingKeys = await storage.keys("rate_limit:*");
-      expect(remainingKeys).toEqual(["rate_limit:test:2"]);
+      expect(await service.getRemaining(context, config)).toBe(1);
     });
 
     it("should handle missing scan method", async () => {
@@ -373,7 +360,7 @@ describe("RateLimitService", () => {
       );
 
       // Should not throw
-      await expect(serviceWithLimitedStorage.cleanup()).resolves.not.toThrow();
+      await expect(serviceWithLimitedStorage.cleanup()).resolves.toBeUndefined();
     });
   });
 
@@ -438,8 +425,7 @@ describe("RateLimitService", () => {
 
       expect(result.allowed).toBe(true);
       // Should still work with empty key
-      const keys = await storage.keys("rate_limit::*");
-      expect(keys.length).toBe(1);
+      expect(await service.getRemaining(context, config)).toBe(TEST_RATE_LIMIT_OPTIONS.points - 1);
     });
   });
 });

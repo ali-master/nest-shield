@@ -1,16 +1,17 @@
+import { describe, it, expect, beforeEach, afterEach, vi as jest } from "vite-plus/test";
 import type { TestingModule } from "@nestjs/testing";
 import { Test } from "@nestjs/testing";
-import { ThrottleService } from "../../src/services/throttle.service";
-import { MetricsService } from "../../src/services/metrics.service";
-import { ThrottleException } from "../../src/core/exceptions";
-import { SHIELD_MODULE_OPTIONS, HEADER_NAMES } from "../../src/core/constants";
+import { ThrottleService } from "../../src/services/throttle.service.js";
+import { MetricsService } from "../../src/services/metrics.service.js";
+import { ThrottleException } from "../../src/core/exceptions.js";
+import { SHIELD_MODULE_OPTIONS, HEADER_NAMES } from "../../src/core/constants.js";
 import {
   waitFor,
   MockStorageAdapter,
   MockMetricsCollector,
   createMockProtectionContext,
-} from "../../src/test-utils/mocks";
-import type { IProtectionContext } from "../../src/interfaces/shield-config.interface";
+} from "../../src/test-utils/mocks.js";
+import type { IProtectionContext } from "../../src/interfaces/shield-config.interface.js";
 
 describe("ThrottleService", () => {
   let service: ThrottleService;
@@ -150,9 +151,7 @@ describe("ThrottleService", () => {
 
       expect(result.allowed).toBe(true);
 
-      // Verify key was generated correctly
-      const keys = await storage.keys("throttle:user:user-123");
-      expect(keys.length).toBe(1);
+      expect((await service.getStatus(context, customConfig)).count).toBe(1);
     });
 
     it("should respect disabled throttling", async () => {
@@ -199,7 +198,7 @@ describe("ThrottleService", () => {
 
       try {
         await service.consume(context);
-        fail("Should have thrown ThrottleException");
+        throw new Error("Should have thrown ThrottleException");
       } catch (error) {
         expect(error).toBeInstanceOf(ThrottleException);
         expect(error.retryAfter).toBeGreaterThan(0);
@@ -218,20 +217,20 @@ describe("ThrottleService", () => {
 
       try {
         await service.consume(context, customConfig);
-        fail("Should have thrown ThrottleException");
+        throw new Error("Should have thrown ThrottleException");
       } catch (error) {
         expect(error).toBeInstanceOf(ThrottleException);
         expect(error.message).toBe(`Throttled: ${context.ip}`);
       }
     });
 
-    it("should handle storage errors gracefully", async () => {
+    it("should reject traffic when the atomic backend is unavailable", async () => {
       const context = createMockProtectionContext();
-      jest.spyOn(storage, "get").mockRejectedValue(new Error("Storage error"));
+      jest
+        .spyOn((service as any).getLimiter(defaultConfig), "consume")
+        .mockRejectedValue(new Error("Storage error"));
 
-      const result = await service.consume(context);
-
-      expect(result.allowed).toBe(true);
+      await expect(service.consume(context)).rejects.toMatchObject({ status: 503 });
       expect(
         metricsCollector.getMetric("test.throttle_error", {
           path: context.path,
@@ -359,31 +358,14 @@ describe("ThrottleService", () => {
   });
 
   describe("cleanup", () => {
-    it("should remove expired records", async () => {
-      const _context1 = createMockProtectionContext({ ip: "192.168.1.1" });
-      const _context2 = createMockProtectionContext({ ip: "192.168.1.2" });
-      const _context3 = createMockProtectionContext({ ip: "192.168.1.3" });
-
-      // Create throttle records with different ages
-      const now = Date.now();
-      await storage.set("throttle:192.168.1.1", {
-        count: 3,
-        firstRequestTime: now - 20000, // Expired
-      });
-      await storage.set("throttle:192.168.1.2", {
-        count: 2,
-        firstRequestTime: now - 5000, // Not expired
-      });
-      await storage.set("throttle:192.168.1.3", {
-        count: 1,
-        firstRequestTime: now - 15000, // Expired
-      });
-
+    it("should let backend TTLs reset expired records", async () => {
+      const context = createMockProtectionContext();
+      const config = { ttl: 0.05 };
+      await service.consume(context, config);
+      expect((await service.getStatus(context, config)).count).toBe(1);
+      await waitFor(70);
       await service.cleanup();
-
-      // Only the non-expired record should remain
-      const remainingKeys = await storage.keys("throttle:*");
-      expect(remainingKeys).toEqual(["throttle:192.168.1.2"]);
+      expect((await service.getStatus(context, config)).count).toBe(0);
     });
 
     it("should handle missing scan method", async () => {
@@ -399,14 +381,14 @@ describe("ThrottleService", () => {
       );
 
       // Should not throw
-      await expect(serviceWithLimitedStorage.cleanup()).resolves.not.toThrow();
+      await expect(serviceWithLimitedStorage.cleanup()).resolves.toBeUndefined();
     });
 
     it("should handle corrupted records", async () => {
       await storage.set("throttle:corrupted", "invalid-data");
 
       // Should not throw
-      await expect(service.cleanup()).resolves.not.toThrow();
+      await expect(service.cleanup()).resolves.toBeUndefined();
     });
   });
 
@@ -456,26 +438,16 @@ describe("ThrottleService", () => {
       expect(result.allowed).toBe(true);
     });
 
-    it("should handle zero TTL gracefully", async () => {
-      const context = createMockProtectionContext();
-      const config = { ttl: 0 };
-
-      // Should still work with immediate expiration
-      const result = await service.consume(context, config);
-      expect(result.allowed).toBe(true);
+    it("should reject zero TTL instead of creating a non-expiring quota", async () => {
+      await expect(service.consume(createMockProtectionContext(), { ttl: 0 })).rejects.toThrow(
+        "ttl must be positive",
+      );
     });
 
-    it("should handle negative remaining gracefully", async () => {
+    it("should clamp remaining allowance after rejected requests", async () => {
       const context = createMockProtectionContext();
-
-      // Manually set invalid record
-      await storage.set(`throttle:${context.ip}`, {
-        count: 10, // More than limit
-        firstRequestTime: Date.now(),
-      });
-
-      const status = await service.getStatus(context);
-      expect(status.remaining).toBe(0); // Should not be negative
+      await Promise.allSettled(Array.from({ length: 10 }, () => service.consume(context)));
+      expect((await service.getStatus(context)).remaining).toBe(0);
     });
 
     it("should preserve TTL when updating record", async () => {

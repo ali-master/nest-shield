@@ -1,4 +1,4 @@
-import { IProtectionContext } from "../../interfaces/shield-config.interface";
+import type { IProtectionContext } from "../../interfaces/shield-config.interface.js";
 
 /**
  * Shared key generation utility for all protection services
@@ -47,6 +47,6 @@ export class KeyGeneratorUtil {
    */
   static sanitizeKey(key: string): string {
     // Replace problematic characters for storage backends
-    return key.replace(/[^\w:\-]/g, "_");
+    return key.replace(/[^\w:-]/g, "_");
   }
 }
