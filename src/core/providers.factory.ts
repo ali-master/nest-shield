@@ -1,15 +1,43 @@
+import type { Type, Provider } from "@nestjs/common";
+import { APP_INTERCEPTOR } from "@nestjs/core";
+import type { IShieldConfig, IMetricsConfig } from "../interfaces/index.js";
+import { DI_TOKENS } from "./di-tokens.js";
+import { StorageFactory } from "../storage/index.js";
+import {
+  ThrottleService,
+  ShieldLoggerService,
+  RateLimitService,
+  PriorityManagerService,
+  OverloadService,
+  MetricsService,
+  GracefulShutdownService,
+  DistributedSyncService,
+  CircuitBreakerService,
+  AnomalyDetectionService,
+} from "../services/index.js";
+import { ShieldGuard } from "../guards/shield.guard.js";
+import { OverloadReleaseInterceptor, CircuitBreakerInterceptor } from "../interceptors/index.js";
+import {
+  TimeWindowAggregator,
+  RollingWindowAggregator,
+  PercentileAggregator,
+} from "../metrics/aggregators/index.js";
+import {
+  StatsDCollector,
+  PrometheusCollector,
+  DatadogCollector,
+  CustomMetricsCollector,
+  CloudWatchCollector,
+} from "../metrics/collectors/index.js";
+import { PrometheusExporter, JsonExporter } from "../metrics/exporters/index.js";
+import type { BaseMetricsCollector } from "../metrics/collectors/index.js";
+
 /**
  * Provider Factory
  *
  * Centralizes the creation of all providers with proper dependency injection patterns.
  * Follows senior NestJS standards for maintainable and scalable code.
  */
-
-import type { Type, Provider } from "@nestjs/common";
-import { APP_INTERCEPTOR } from "@nestjs/core";
-import type { IShieldConfig, IMetricsConfig } from "../interfaces";
-import { DI_TOKENS } from "./di-tokens";
-import { StorageFactory } from "../storage";
 
 // Utility functions for creating providers
 export const createConfigProvider = <T>(token: symbol, config: T): Provider => ({
@@ -65,38 +93,10 @@ export class ProviderRegistry {
 }
 
 // Services
-import {
-  ThrottleService,
-  ShieldLoggerService,
-  RateLimitService,
-  PriorityManagerService,
-  OverloadService,
-  MetricsService,
-  GracefulShutdownService,
-  DistributedSyncService,
-  CircuitBreakerService,
-  AnomalyDetectionService,
-} from "../services";
 
 // Guards and Interceptors
-import { ShieldGuard } from "../guards/shield.guard";
-import { OverloadReleaseInterceptor, CircuitBreakerInterceptor } from "../interceptors";
 
 // Metrics system
-import {
-  TimeWindowAggregator,
-  RollingWindowAggregator,
-  PercentileAggregator,
-} from "../metrics/aggregators";
-import {
-  StatsDCollector,
-  PrometheusCollector,
-  DatadogCollector,
-  CustomMetricsCollector,
-  CloudWatchCollector,
-} from "../metrics/collectors";
-import { PrometheusExporter, JsonExporter } from "../metrics/exporters";
-import type { BaseMetricsCollector } from "../metrics/collectors";
 
 // Factory interface for type safety
 export interface IProviderFactory {
@@ -174,7 +174,7 @@ export class ProviderFactory implements IProviderFactory {
       providers.push(provider);
 
       // Also add legacy class-based provider for backward compatibility
-      providers.push(service);
+      providers.push({ provide: service, useExisting: token });
     }
 
     return providers;
@@ -222,7 +222,7 @@ export class ProviderFactory implements IProviderFactory {
     providers.push(shieldGuardProvider);
 
     // Add legacy class-based provider
-    providers.push(ShieldGuard);
+    providers.push({ provide: ShieldGuard, useExisting: DI_TOKENS.SHIELD_GUARD });
 
     return providers;
   }
@@ -242,11 +242,11 @@ export class ProviderFactory implements IProviderFactory {
       },
       {
         provide: APP_INTERCEPTOR,
-        useClass: CircuitBreakerInterceptor,
+        useExisting: DI_TOKENS.CIRCUIT_BREAKER_INTERCEPTOR,
       },
       {
         provide: APP_INTERCEPTOR,
-        useClass: OverloadReleaseInterceptor,
+        useExisting: DI_TOKENS.OVERLOAD_RELEASE_INTERCEPTOR,
       },
     ];
   }

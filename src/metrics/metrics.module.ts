@@ -1,10 +1,14 @@
 import type { Type, Provider, DynamicModule } from "@nestjs/common";
 import { Module } from "@nestjs/common";
-import type { IMetricsConfig } from "../interfaces";
-import { DI_TOKENS } from "../core/di-tokens";
+import type { IMetricsConfig } from "../interfaces/index.js";
+import { DI_TOKENS } from "../core/di-tokens.js";
 
 // Import aggregators directly
-import { TimeWindowAggregator, RollingWindowAggregator, PercentileAggregator } from "./aggregators";
+import {
+  TimeWindowAggregator,
+  RollingWindowAggregator,
+  PercentileAggregator,
+} from "./aggregators/index.js";
 
 // Import factories for collectors and exporters
 import {
@@ -13,9 +17,9 @@ import {
   DatadogCollector,
   CustomMetricsCollector,
   CloudWatchCollector,
-} from "./collectors";
+} from "./collectors/index.js";
 
-import { PrometheusExporter, OpenMetricsExporter, JsonExporter } from "./exporters";
+import { PrometheusExporter, OpenMetricsExporter, JsonExporter } from "./exporters/index.js";
 
 /**
  * Metrics Module with simplified, working DI patterns
@@ -90,6 +94,8 @@ export class MetricsModule {
       };
 
       switch (config.type) {
+        case "json":
+        case "openmetrics":
         case "prometheus":
           providers.push({
             provide: DI_TOKENS.METRICS_COLLECTOR,
@@ -223,6 +229,33 @@ export class MetricsModule {
           inject: ["ASYNC_METRICS_CONFIG"],
         },
 
+        {
+          provide: DI_TOKENS.METRICS_COLLECTOR,
+          useFactory: (config: IMetricsConfig) => {
+            if (!config.enabled) return null;
+            const provider = this.forRoot(config).providers?.find(
+              (item: any) => item.provide === DI_TOKENS.METRICS_COLLECTOR,
+            ) as { useFactory: () => unknown } | undefined;
+            if (!provider) throw new Error(`No metrics collector configured for ${config.type}`);
+            return provider.useFactory();
+          },
+          inject: [DI_TOKENS.METRICS_CONFIG],
+        },
+        {
+          provide: DI_TOKENS.METRICS_EXPORTER,
+          useFactory: (config: IMetricsConfig, collector: any) => {
+            if (!collector) return null;
+            return config.type === "prometheus"
+              ? new PrometheusExporter(collector)
+              : new JsonExporter(collector);
+          },
+          inject: [DI_TOKENS.METRICS_CONFIG, DI_TOKENS.METRICS_COLLECTOR],
+        },
+        {
+          provide: DI_TOKENS.OPENMETRICS_EXPORTER,
+          useFactory: (collector: any) => (collector ? new OpenMetricsExporter(collector) : null),
+          inject: [DI_TOKENS.METRICS_COLLECTOR],
+        },
         // Always provide aggregators
         {
           provide: DI_TOKENS.TIME_WINDOW_AGGREGATOR,
@@ -258,6 +291,9 @@ export class MetricsModule {
         },
       ],
       exports: [
+        DI_TOKENS.METRICS_COLLECTOR,
+        DI_TOKENS.METRICS_EXPORTER,
+        DI_TOKENS.OPENMETRICS_EXPORTER,
         DI_TOKENS.METRICS_CONFIG,
         DI_TOKENS.METRICS_COLLECTOR_FACTORY,
         DI_TOKENS.METRICS_EXPORTER_FACTORY,

@@ -1,13 +1,23 @@
 import type { Type, Provider, DynamicModule } from "@nestjs/common";
 import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
-import type { IShieldConfig } from "../interfaces";
-import { DEFAULT_CONFIG } from "../core/constants";
-import { DI_TOKENS } from "../core/di-tokens";
-import { providerFactory, createConfigProvider } from "../core/providers.factory";
-import { MetricsModule } from "../metrics";
-import { ShieldGuard } from "../guards/shield.guard";
-// AnomalyDetectionModule is imported separately in playground
+import type { IShieldConfig } from "../interfaces/index.js";
+import { DEFAULT_CONFIG } from "../core/constants.js";
+import { DI_TOKENS } from "../core/di-tokens.js";
+import { providerFactory, createConfigProvider } from "../core/providers.factory.js";
+import { MetricsModule } from "../metrics/index.js";
+import {
+  CircuitBreakerService,
+  RateLimitService,
+  ThrottleService,
+  OverloadService,
+  MetricsService,
+  GracefulShutdownService,
+  DistributedSyncService,
+  PriorityManagerService,
+  AnomalyDetectionService,
+  ShieldLoggerService,
+} from "../services/index.js";
 
 export interface ShieldModuleOptions extends IShieldConfig {}
 
@@ -25,12 +35,9 @@ export interface ShieldOptionsFactory {
 
 @Module({})
 export class ShieldModule {
+  /** Registers one shared protection configuration and its request lifecycle providers. */
   static forRoot(options: ShieldModuleOptions = {}): DynamicModule {
-    console.log("*** SHIELD MODULE forRoot CALLED ***");
     const mergedOptions = this.mergeWithDefaults(options);
-
-    // ShieldModule initialization will be logged by the logger service itself
-    console.log("Creating ShieldModule providers...");
 
     return {
       global: true,
@@ -38,19 +45,26 @@ export class ShieldModule {
       imports: [MetricsModule.forRoot(mergedOptions.metrics || DEFAULT_CONFIG.metrics)],
       providers: [
         createConfigProvider(DI_TOKENS.SHIELD_MODULE_OPTIONS, mergedOptions),
-        (() => {
-          console.log("Calling providerFactory.createCoreProviders()...");
-          const coreProviders = providerFactory.createCoreProviders();
-          console.log("Core providers created:", coreProviders.length);
-          return coreProviders;
-        })(),
+        ...providerFactory.createCoreProviders(),
         // Explicitly register the guard as a global guard
         {
           provide: APP_GUARD,
-          useClass: ShieldGuard,
+          useExisting: DI_TOKENS.SHIELD_GUARD,
         },
-      ].flat(),
+      ],
       exports: [
+        CircuitBreakerService,
+        RateLimitService,
+        ThrottleService,
+        OverloadService,
+        MetricsService,
+        GracefulShutdownService,
+        DistributedSyncService,
+        PriorityManagerService,
+        AnomalyDetectionService,
+        ShieldLoggerService,
+        DI_TOKENS.SHIELD_STORAGE,
+        DI_TOKENS.SHIELD_LOGGER_SERVICE,
         DI_TOKENS.SHIELD_MODULE_OPTIONS,
         DI_TOKENS.CIRCUIT_BREAKER_SERVICE,
         DI_TOKENS.RATE_LIMIT_SERVICE,
@@ -65,17 +79,15 @@ export class ShieldModule {
     };
   }
 
+  /** Resolves configuration once, including dependencies supplied by imported modules. */
   static forRootAsync(options: ShieldModuleAsyncOptions): DynamicModule {
     return {
       global: true,
       module: ShieldModule,
       imports: [
         MetricsModule.forRootAsync({
-          useFactory: async (...args: unknown[]) => {
-            const config = options.useFactory ? await options.useFactory(...args) : {};
-            return this.mergeWithDefaults(config).metrics || DEFAULT_CONFIG.metrics;
-          },
-          inject: options.inject || [],
+          useFactory: (config: IShieldConfig) => config.metrics || DEFAULT_CONFIG.metrics,
+          inject: [DI_TOKENS.SHIELD_MODULE_OPTIONS],
         }),
         ...(options.imports || []),
       ],
@@ -85,10 +97,22 @@ export class ShieldModule {
         // Explicitly register the guard as a global guard
         {
           provide: APP_GUARD,
-          useClass: ShieldGuard,
+          useExisting: DI_TOKENS.SHIELD_GUARD,
         },
       ],
       exports: [
+        CircuitBreakerService,
+        RateLimitService,
+        ThrottleService,
+        OverloadService,
+        MetricsService,
+        GracefulShutdownService,
+        DistributedSyncService,
+        PriorityManagerService,
+        AnomalyDetectionService,
+        ShieldLoggerService,
+        DI_TOKENS.SHIELD_STORAGE,
+        DI_TOKENS.SHIELD_LOGGER_SERVICE,
         DI_TOKENS.SHIELD_MODULE_OPTIONS,
         DI_TOKENS.CIRCUIT_BREAKER_SERVICE,
         DI_TOKENS.RATE_LIMIT_SERVICE,
@@ -131,15 +155,12 @@ export class ShieldModule {
         },
         inject: [useClass],
       },
-      {
-        provide: useClass,
-        useClass,
-      },
+      ...(options.useClass ? [{ provide: options.useClass, useClass: options.useClass }] : []),
     ];
   }
 
   private static mergeWithDefaults(options: ShieldModuleOptions): IShieldConfig {
-    return {
+    const config: IShieldConfig = {
       global: { ...DEFAULT_CONFIG.global, ...options.global },
       storage: { ...DEFAULT_CONFIG.storage, ...options.storage },
       circuitBreaker: { ...DEFAULT_CONFIG.circuitBreaker, ...options.circuitBreaker },
@@ -148,8 +169,39 @@ export class ShieldModule {
       overload: { ...DEFAULT_CONFIG.overload, ...options.overload },
       metrics: { ...DEFAULT_CONFIG.metrics, ...options.metrics },
       adapters: { ...DEFAULT_CONFIG.adapters, ...options.adapters },
-      advanced: { ...DEFAULT_CONFIG.advanced, ...options.advanced },
+      advanced: {
+        gracefulShutdown: {
+          ...DEFAULT_CONFIG.advanced.gracefulShutdown,
+          ...options.advanced?.gracefulShutdown,
+        },
+        requestPriority: {
+          ...DEFAULT_CONFIG.advanced.requestPriority,
+          ...options.advanced?.requestPriority,
+        },
+        adaptiveProtection: {
+          ...DEFAULT_CONFIG.advanced.adaptiveProtection,
+          ...options.advanced?.adaptiveProtection,
+        },
+        distributedSync: {
+          ...DEFAULT_CONFIG.advanced.distributedSync,
+          ...options.advanced?.distributedSync,
+        },
+      },
     };
+    for (const [name, value, minimum] of [
+      ["rateLimit.points", config.rateLimit!.points, 0],
+      ["rateLimit.duration", config.rateLimit!.duration, 0.001],
+      ["throttle.limit", config.throttle!.limit, 0],
+      ["throttle.ttl", config.throttle!.ttl, 0.001],
+      ["overload.maxConcurrentRequests", config.overload!.maxConcurrentRequests, 0],
+      ["overload.maxQueueSize", config.overload!.maxQueueSize, 0],
+      ["overload.queueTimeout", config.overload!.queueTimeout, 1],
+      ["advanced.gracefulShutdown.timeout", config.advanced!.gracefulShutdown!.timeout, 1],
+    ] as const) {
+      if (!Number.isFinite(value) || value! < minimum)
+        throw new Error(`Invalid Shield configuration: ${name}`);
+    }
+    return config;
   }
 
   /**
