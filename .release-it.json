@@ -1,5 +1,5 @@
 {
-  "$schema": "https://unpkg.com/release-it@20/schema/release-it.json",
+  "$schema": "https://unpkg.com/release-it@21/schema/release-it.json",
   "git": {
     "commitMessage": "chore(): release v${version}",
     "commit": true,
@@ -8,5 +8,12 @@
   },
   "github": {
     "release": true
+  },
+  "npm": {
+    "publish": true
+  },
+  "hooks": {
+    "before:init": "npm run build:all && npm run typecheck:all && npm run lint:all && npm test && npm run test:package",
+    "after:bump": "npm install --package-lock-only --ignore-scripts"
   }
 }
