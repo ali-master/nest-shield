@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+<title id="title">NestShield — Calm under pressure.</title>
+<desc id="desc">API resilience for NestJS. Rate limiting, circuit breakers and overload protection. Built for Bun, Express and Fastify.</desc>
+<defs>
+ <radialGradient id="warmth" cx="75%" cy="47%" r="55%"><stop offset="0" stop-color="#F6E5E1" stop-opacity=".54"/><stop offset="1" stop-color="#F7F7F5" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1280" height="640" fill="#F7F7F5"/>
+<rect width="1280" height="640" fill="url(#warmth)"/>
+<g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+ <text x="76" y="91" font-size="13" font-weight="500" letter-spacing="2.8" fill="#64666B">RESILIENCE FOR NESTJS</text>
+ <text x="70" y="267" font-family="Avenir Next" font-size="94" font-weight="700" letter-spacing="-2.2" fill="#17191D">NestShield</text>
+ <text x="75" y="327" font-size="36" font-weight="400" letter-spacing="-.8" fill="#77797D">Calm under pressure.</text>
+ <text x="76" y="523" font-size="16" font-weight="500" fill="#4D5056">Rate limiting</text>
+ <circle cx="185" cy="518" r="2" fill="#B9B9B8"/>
+ <text x="203" y="523" font-size="16" font-weight="500" fill="#4D5056">Circuit breakers</text>
+ <circle cx="338" cy="518" r="2" fill="#B9B9B8"/>
+ <text x="356" y="523" font-size="16" font-weight="500" fill="#4D5056">Overload protection</text>
+ <line x1="76" y1="559" x2="1204" y2="559" stroke="#DDDEDB"/>
+ <text x="76" y="597" font-size="14" font-weight="400" fill="#64666B">Bun · Express · Fastify</text>
+ <text x="1204" y="597" text-anchor="end" font-size="14" font-weight="400" fill="#64666B">Open source · MIT</text>
+</g>
+<image x="670" y="-2" width="570" height="570" xlink:href="logo-hero.png"/>
+</svg>
