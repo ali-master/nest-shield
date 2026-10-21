@@ -1,16 +1,25 @@
 import type { Type } from "@nestjs/common";
 import type { HttpAdapterHost } from "@nestjs/core";
-import type { IHttpAdapter, IAdapterConfig } from "../interfaces";
-import { AdapterType } from "../core/constants";
-import { ConfigurationException } from "../core/exceptions";
-import { ExpressAdapter } from "./express.adapter";
-import { FastifyAdapter } from "./fastify.adapter";
-import type { BaseHttpAdapter } from "./base-http.adapter";
+import type { IHttpAdapter, IAdapterConfig } from "../interfaces/index.js";
+import { AdapterType } from "../core/constants.js";
+import { ConfigurationException } from "../core/exceptions.js";
+import { ExpressAdapter } from "./express.adapter.js";
+import { FastifyAdapter } from "./fastify.adapter.js";
+import type { BaseHttpAdapter } from "./base-http.adapter.js";
 
+/** Selects Shield's request handling contract from the application's Nest HTTP adapter. */
 export class AdapterFactory {
+  /** Honors custom adapters and reports explicit platform mismatches before serving requests. */
   static create(config: IAdapterConfig, httpAdapterHost?: HttpAdapterHost): IHttpAdapter {
     if (config.customAdapter) {
       return config.customAdapter;
+    }
+
+    const actualType = httpAdapterHost?.httpAdapter?.getType();
+    if (config.type !== AdapterType.AUTO && actualType && config.type !== actualType) {
+      throw new ConfigurationException(
+        `Shield adapter '${config.type}' does not match Nest HTTP adapter '${actualType}'. Use adapters.type: 'auto'.`,
+      );
     }
 
     switch (config.type) {
@@ -30,6 +39,7 @@ export class AdapterFactory {
     }
   }
 
+  /** Uses Nest's public adapter identity so wrappers and plugins cannot alter detection. */
   private static detectAdapter(httpAdapterHost?: HttpAdapterHost): IHttpAdapter {
     if (!httpAdapterHost) {
       throw new ConfigurationException(
@@ -43,13 +53,11 @@ export class AdapterFactory {
       throw new ConfigurationException("No HTTP adapter found");
     }
 
-    const instance = httpAdapter.getInstance();
-
-    if (AdapterFactory.isExpress(instance)) {
+    if (httpAdapter.getType() === AdapterType.EXPRESS) {
       return new ExpressAdapter();
     }
 
-    if (AdapterFactory.isFastify(instance)) {
+    if (httpAdapter.getType() === AdapterType.FASTIFY) {
       return new FastifyAdapter();
     }
 
@@ -58,25 +66,7 @@ export class AdapterFactory {
     );
   }
 
-  private static isExpress(instance: any): boolean {
-    return (
-      instance &&
-      typeof instance.use === "function" &&
-      typeof instance.get === "function" &&
-      typeof instance.post === "function" &&
-      !instance.server
-    );
-  }
-
-  private static isFastify(instance: any): boolean {
-    return (
-      instance &&
-      typeof instance.register === "function" &&
-      typeof instance.route === "function" &&
-      instance.server
-    );
-  }
-
+  /** Retains explicit adapter creation for integrations outside a Nest HTTP application. */
   static createAdapter(type: AdapterType | Type<BaseHttpAdapter>): IHttpAdapter {
     if (typeof type === "string") {
       switch (type) {
@@ -89,6 +79,7 @@ export class AdapterFactory {
       }
     }
 
-    return new (type as new () => IHttpAdapter)();
+    const Adapter = type as new () => IHttpAdapter;
+    return new Adapter();
   }
 }

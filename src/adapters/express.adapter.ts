@@ -1,25 +1,18 @@
 import { Injectable } from "@nestjs/common";
-import type { Response, Request } from "express";
-import { BaseHttpAdapter } from "./base-http.adapter";
+import type { IHttpRequest, IExpressResponse } from "./http.types.js";
+import { BaseHttpAdapter } from "./base-http.adapter.js";
 
 @Injectable()
 export class ExpressAdapter extends BaseHttpAdapter {
-  getRequest(context: any): Request {
+  getRequest<T = IHttpRequest>(context: any): T {
     return context.switchToHttp().getRequest();
   }
 
-  getResponse(context: any): Response {
+  getResponse<T = IExpressResponse>(context: any): T {
     return context.switchToHttp().getResponse();
   }
 
-  getIp(request: Request): string {
-    const headers = this.normalizeHeaders(request.headers);
-    const headerIp = this.extractIpFromHeaders(headers);
-
-    if (headerIp) {
-      return headerIp;
-    }
-
+  getIp(request: IHttpRequest): string {
     const ip =
       request.ip ||
       request.connection?.remoteAddress ||
@@ -33,67 +26,57 @@ export class ExpressAdapter extends BaseHttpAdapter {
     return ip;
   }
 
-  getUserAgent(request: Request): string {
+  getUserAgent(request: IHttpRequest): string {
     return request.headers["user-agent"] || "";
   }
 
-  getPath(request: Request): string {
-    return request.path || request.url || "/";
+  getPath(request: IHttpRequest): string {
+    return request.path || request.url.split("?")[0] || "/";
   }
 
-  getMethod(request: Request): string {
+  getMethod(request: IHttpRequest): string {
     return request.method;
   }
 
-  getHeaders(request: Request): Record<string, string> {
+  getHeaders(request: IHttpRequest): Record<string, string> {
     return this.normalizeHeaders(request.headers);
   }
 
-  setHeaders(response: Response, headers: Record<string, string>): void {
+  setHeaders(response: IExpressResponse, headers: Record<string, string>): void {
     for (const [key, value] of Object.entries(headers)) {
       response.setHeader(key, value);
     }
   }
 
-  send(response: Response, data: any, statusCode: number = 200): void {
+  send(response: IExpressResponse, data: any, statusCode: number = 200): void {
     if (!response.headersSent) {
       response.status(statusCode).json(data);
     }
   }
 
-  getBody(request: Request): any {
+  getBody(request: IHttpRequest): any {
     return request.body;
   }
 
-  getQuery(request: Request): any {
+  getQuery(request: IHttpRequest): any {
     return request.query;
   }
 
-  getParams(request: Request): any {
+  getParams(request: IHttpRequest): any {
     return request.params;
   }
 
-  getCookies(request: Request): Record<string, string> {
-    return request.cookies || {};
-  }
-
-  getProtocol(request: Request): string {
-    const proto = request.headers["x-forwarded-proto"];
-    if (proto) {
-      return Array.isArray(proto) ? proto[0] : proto;
-    }
+  /** Defers forwarded protocol and host trust to the application's HTTP server. */
+  getProtocol(request: IHttpRequest): string {
     return request.protocol || "http";
   }
 
-  getHost(request: Request): string {
-    const host = request.headers["x-forwarded-host"] || request.headers.host;
-    if (host) {
-      return Array.isArray(host) ? host[0] : host;
-    }
-    return request.hostname || "localhost";
+  /** Uses the server-resolved host, including its port, without trusting forwarded headers itself. */
+  getHost(request: IHttpRequest): string {
+    return request.host || request.headers.host || request.hostname || "localhost";
   }
 
-  getUrl(request: Request): string {
+  getUrl(request: IHttpRequest): string {
     const protocol = this.getProtocol(request);
     const host = this.getHost(request);
     const path = request.originalUrl || request.url || "/";

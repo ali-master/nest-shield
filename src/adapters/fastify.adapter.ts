@@ -1,25 +1,18 @@
 import { Injectable } from "@nestjs/common";
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { BaseHttpAdapter } from "./base-http.adapter";
+import type { IHttpRequest, IFastifyReply } from "./http.types.js";
+import { BaseHttpAdapter } from "./base-http.adapter.js";
 
 @Injectable()
 export class FastifyAdapter extends BaseHttpAdapter {
-  getRequest(context: any): FastifyRequest {
+  getRequest<T = IHttpRequest>(context: any): T {
     return context.switchToHttp().getRequest();
   }
 
-  getResponse(context: any): FastifyReply {
+  getResponse<T = IFastifyReply>(context: any): T {
     return context.switchToHttp().getResponse();
   }
 
-  getIp(request: FastifyRequest): string {
-    const headers = this.normalizeHeaders(request.headers);
-    const headerIp = this.extractIpFromHeaders(headers);
-
-    if (headerIp) {
-      return headerIp;
-    }
-
+  getIp(request: IHttpRequest): string {
     const ip = request.ip || request.socket?.remoteAddress || "127.0.0.1";
 
     if (ip.startsWith("::ffff:")) {
@@ -29,90 +22,68 @@ export class FastifyAdapter extends BaseHttpAdapter {
     return ip;
   }
 
-  getUserAgent(request: FastifyRequest): string {
+  getUserAgent(request: IHttpRequest): string {
     return request.headers["user-agent"] || "";
   }
 
-  getPath(request: FastifyRequest): string {
+  getPath(request: IHttpRequest): string {
     return request.url.split("?")[0] || "/";
   }
 
-  getMethod(request: FastifyRequest): string {
+  getMethod(request: IHttpRequest): string {
     return request.method;
   }
 
-  getHeaders(request: FastifyRequest): Record<string, string> {
+  getHeaders(request: IHttpRequest): Record<string, string> {
     return this.normalizeHeaders(request.headers);
   }
 
-  setHeaders(response: FastifyReply, headers: Record<string, string>): void {
+  setHeaders(response: IFastifyReply, headers: Record<string, string>): void {
     for (const [key, value] of Object.entries(headers)) {
       void response.header(key, value);
     }
   }
 
-  send(response: FastifyReply, data: any, statusCode: number = 200): void {
+  send(response: IFastifyReply, data: any, statusCode: number = 200): void {
     if (!response.sent) {
       void response.status(statusCode).send(data);
     }
   }
 
-  getBody(request: FastifyRequest): any {
+  getBody(request: IHttpRequest): any {
     return request.body;
   }
 
-  getQuery(request: FastifyRequest): any {
+  getQuery(request: IHttpRequest): any {
     return request.query;
   }
 
-  getParams(request: FastifyRequest): any {
+  getParams(request: IHttpRequest): any {
     return request.params;
   }
 
-  getCookies(request: FastifyRequest): Record<string, string> {
-    const cookies: Record<string, string> = {};
-    const cookieHeader = request.headers.cookie;
-
-    if (cookieHeader) {
-      cookieHeader.split(";").forEach((cookie) => {
-        const [name, value] = cookie.trim().split("=");
-        if (name && value) {
-          cookies[name] = decodeURIComponent(value);
-        }
-      });
-    }
-
-    return cookies;
-  }
-
-  getProtocol(request: FastifyRequest): string {
-    const proto = request.headers["x-forwarded-proto"];
-    if (proto) {
-      return Array.isArray(proto) ? proto[0] : proto;
-    }
+  /** Defers forwarded protocol and host trust to the application's HTTP server. */
+  getProtocol(request: IHttpRequest): string {
     return request.protocol || "http";
   }
 
-  getHost(request: FastifyRequest): string {
-    const host = request.headers["x-forwarded-host"] || request.headers.host;
-    if (host) {
-      return Array.isArray(host) ? host[0] : host;
-    }
-    return request.hostname || "localhost";
+  /** Uses the server-resolved host, including its port, without trusting forwarded headers itself. */
+  getHost(request: IHttpRequest): string {
+    return request.host || request.headers.host || request.hostname || "localhost";
   }
 
-  getUrl(request: FastifyRequest): string {
+  getUrl(request: IHttpRequest): string {
     const protocol = this.getProtocol(request);
     const host = this.getHost(request);
     const path = request.url || "/";
     return `${protocol}://${host}${path}`;
   }
 
-  getRawRequest(request: FastifyRequest): any {
+  getRawRequest(request: IHttpRequest): any {
     return request.raw;
   }
 
-  getRawResponse(response: FastifyReply): any {
+  getRawResponse(response: IFastifyReply): any {
     return response.raw;
   }
 }

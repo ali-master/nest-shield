@@ -1,4 +1,5 @@
-import type { IHttpAdapter } from "../interfaces";
+import type { IHttpAdapter } from "../interfaces/index.js";
+import type { IHttpRequest } from "./http.types.js";
 
 export abstract class BaseHttpAdapter implements IHttpAdapter {
   abstract getRequest(context: any): any;
@@ -10,6 +11,27 @@ export abstract class BaseHttpAdapter implements IHttpAdapter {
   abstract getHeaders(request: any): Record<string, string>;
   abstract setHeaders(response: any, headers: Record<string, string>): void;
   abstract send(response: any, data: any, statusCode?: number): void;
+
+  /** Preserves host-parsed cookies, or reads unsigned cookies consistently on either platform. */
+  getCookies(request: IHttpRequest): Record<string, string> {
+    if (request.cookies) return request.cookies;
+    const cookies: Record<string, string> = Object.create(null);
+    for (const cookie of (request.headers.cookie || "").split(";")) {
+      const separator = cookie.indexOf("=");
+      if (separator < 1) continue;
+      const name = cookie.slice(0, separator).trim();
+      if (!name || Object.hasOwn(cookies, name)) continue;
+      let value = cookie.slice(separator + 1).trim();
+      if (value.startsWith('"') && value.endsWith('"')) value = value.slice(1, -1);
+      try {
+        value = decodeURIComponent(value);
+      } catch {
+        // Malformed percent encoding is untrusted input, not a server error.
+      }
+      cookies[name] = value;
+    }
+    return cookies;
+  }
 
   protected normalizeHeaders(headers: any): Record<string, string> {
     const normalized: Record<string, string> = {};
