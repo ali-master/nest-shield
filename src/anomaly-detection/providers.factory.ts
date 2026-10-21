@@ -6,8 +6,8 @@
  */
 
 import type { Provider } from "@nestjs/common";
-import { DI_TOKENS } from "../core";
-import type { IAnomalyDetector } from "./interfaces";
+import { DI_TOKENS } from "../core/index.js";
+import type { IAnomalyDetector } from "./interfaces/index.js";
 
 // Services
 import {
@@ -16,7 +16,7 @@ import {
   DataCollectorService,
   AnomalyDetectionService,
   AlertingService,
-} from "./services";
+} from "./services/index.js";
 
 // Detectors
 import {
@@ -28,7 +28,7 @@ import {
   KNNDetector,
   IsolationForestDetector,
   CompositeAnomalyDetector,
-} from "./detectors";
+} from "./detectors/index.js";
 
 /**
  * Factory interface for anomaly detection providers

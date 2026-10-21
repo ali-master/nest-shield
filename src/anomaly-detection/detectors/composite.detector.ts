@@ -1,16 +1,16 @@
 import { Injectable } from "@nestjs/common";
-import { BaseAnomalyDetector } from "./base.detector";
-import type { IAnomalyData, IAnomaly } from "../interfaces/anomaly.interface";
-import { AnomalyType } from "../interfaces/anomaly.interface";
-import type { IDetectorContext } from "../interfaces/detector.interface";
+import { BaseAnomalyDetector } from "./base.detector.js";
+import type { IAnomalyData, IAnomaly } from "../interfaces/anomaly.interface.js";
+import { AnomalyType } from "../interfaces/anomaly.interface.js";
+import type { IDetectorContext } from "../interfaces/detector.interface.js";
 
 // Import all detector types
-import { ZScoreDetector } from "./zscore.detector";
-import { IsolationForestDetector } from "./isolation-forest.detector";
-import { SeasonalAnomalyDetector } from "./seasonal.detector";
-import { ThresholdAnomalyDetector } from "./threshold.detector";
-import { StatisticalAnomalyDetector } from "./statistical.detector";
-import { MachineLearningDetector } from "./machine-learning.detector";
+import { ZScoreDetector } from "./zscore.detector.js";
+import { IsolationForestDetector } from "./isolation-forest.detector.js";
+import { SeasonalAnomalyDetector } from "./seasonal.detector.js";
+import { ThresholdAnomalyDetector } from "./threshold.detector.js";
+import { StatisticalAnomalyDetector } from "./statistical.detector.js";
+import { MachineLearningDetector } from "./machine-learning.detector.js";
 
 // Enums and Interfaces
 

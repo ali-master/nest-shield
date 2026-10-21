@@ -1,5 +1,5 @@
-import type { IEscalationPolicy } from "./alert.interface";
-export { IEscalationPolicy, ISuppressionRule } from "./alert.interface";
+import type { IEscalationPolicy } from "./alert.interface.js";
+export type { IEscalationPolicy, ISuppressionRule } from "./alert.interface.js";
 
 export interface IAnomalyData {
   metricName: string;

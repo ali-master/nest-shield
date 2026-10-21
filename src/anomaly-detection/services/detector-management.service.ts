@@ -5,9 +5,9 @@ import {
   SeasonalAnomalyDetector,
   MachineLearningDetector,
   IsolationForestDetector,
-} from "../detectors";
-import type { IAnomalyData } from "../interfaces";
-import { IDataQualityMetrics } from "./data-collector.service";
+} from "../detectors/index.js";
+import type { IAnomalyData } from "../interfaces/index.js";
+import type { IDataQualityMetrics } from "./data-collector.service.js";
 
 export interface IDetectorStats {
   name: string;
@@ -19,7 +19,7 @@ export interface IDetectorStats {
   dataQuality?: IDataQualityMetrics;
 }
 
-export { IDataQualityMetrics };
+export type { IDataQualityMetrics };
 
 @Injectable()
 export class DetectorManagementService {

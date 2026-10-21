@@ -1,7 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import { BaseAnomalyDetector } from "./base.detector";
-import { IDetectorContext, IDetectorConfig } from "../interfaces/detector.interface";
-import { IAnomalyData, IAnomaly, AnomalyType } from "../interfaces/anomaly.interface";
+import { BaseAnomalyDetector } from "./base.detector.js";
+import type { IDetectorContext, IDetectorConfig } from "../interfaces/detector.interface.js";
+import { AnomalyType } from "../interfaces/anomaly.interface.js";
+import type { IAnomalyData, IAnomaly } from "../interfaces/anomaly.interface.js";
 
 export interface IKNNDetectorConfig extends IDetectorConfig {
   k?: number; // Number of neighbors

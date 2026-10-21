@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import { BaseAnomalyDetector } from "./base.detector";
-import type { IDetectorContext, IAnomalyData, IAnomaly } from "../interfaces";
-import { AnomalyType } from "../interfaces";
+import { BaseAnomalyDetector } from "./base.detector.js";
+import type { IDetectorContext, IAnomalyData, IAnomaly } from "../interfaces/index.js";
+import { AnomalyType } from "../interfaces/index.js";
 
 @Injectable()
 export class StatisticalAnomalyDetector extends BaseAnomalyDetector {

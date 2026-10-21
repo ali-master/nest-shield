@@ -1,4 +1,4 @@
-import type { IAnomaly } from "./anomaly.interface";
+import type { IAnomaly } from "./anomaly.interface.js";
 
 export interface IAnomalyAlert {
   id: string;

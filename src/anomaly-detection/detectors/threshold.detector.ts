@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import { BaseAnomalyDetector } from "./base.detector";
-import type { IAnomalyData, IAnomaly } from "../interfaces/anomaly.interface";
-import { AnomalyType, AnomalySeverity } from "../interfaces/anomaly.interface";
-import type { IDetectorContext } from "../interfaces/detector.interface";
+import { BaseAnomalyDetector } from "./base.detector.js";
+import type { IAnomalyData, IAnomaly } from "../interfaces/anomaly.interface.js";
+import { AnomalyType, AnomalySeverity } from "../interfaces/anomaly.interface.js";
+import type { IDetectorContext } from "../interfaces/detector.interface.js";
 
 @Injectable()
 export class ThresholdAnomalyDetector extends BaseAnomalyDetector {

@@ -1,4 +1,4 @@
-import type { IAnomalyData, IAnomaly } from "./anomaly.interface";
+import type { IAnomalyData, IAnomaly } from "./anomaly.interface.js";
 
 export interface IAnomalyAnalyzer {
   analyze: (anomalies: IAnomaly[]) => Promise<IAnalysisResult>;

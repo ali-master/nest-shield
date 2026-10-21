@@ -1,7 +1,8 @@
+import { describe, it, expect, beforeEach, afterEach } from "vite-plus/test";
 import { Test, TestingModule } from "@nestjs/testing";
-import { KNNDetector } from "../../../src/anomaly-detection/detectors/knn.detector";
-import { IAnomalyData } from "../../../src/anomaly-detection/interfaces/anomaly.interface";
-import { IDetectorContext } from "../../../src/anomaly-detection/interfaces/detector.interface";
+import { KNNDetector } from "../../../src/anomaly-detection/detectors/knn.detector.js";
+import type { IAnomalyData } from "../../../src/anomaly-detection/interfaces/anomaly.interface.js";
+import type { IDetectorContext } from "../../../src/anomaly-detection/interfaces/detector.interface.js";
 
 describe("KNNDetector", () => {
   let detector: KNNDetector;

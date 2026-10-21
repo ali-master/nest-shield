@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import { BaseAnomalyDetector } from "./base.detector";
-import type { IAnomalyData, IAnomaly } from "../interfaces/anomaly.interface";
-import { AnomalyType } from "../interfaces/anomaly.interface";
-import type { IDetectorContext } from "../interfaces/detector.interface";
+import { BaseAnomalyDetector } from "./base.detector.js";
+import type { IAnomalyData, IAnomaly } from "../interfaces/anomaly.interface.js";
+import { AnomalyType } from "../interfaces/anomaly.interface.js";
+import type { IDetectorContext } from "../interfaces/detector.interface.js";
 
 @Injectable()
 export class SeasonalAnomalyDetector extends BaseAnomalyDetector {
@@ -255,8 +255,6 @@ export class SeasonalAnomalyDetector extends BaseAnomalyDetector {
     const pattern = this.seasonalPatterns.get(dataPoint.source || "default");
     if (!pattern) return 0;
 
-    const _isAnomalous = Math.abs(dataPoint.value - expectedValue) > this.config.threshold;
-
     // Check each component for consistency
     if (pattern.hourlyPattern && this.isHourlyAnomalous(dataPoint, timeFeatures, pattern)) {
       consistentComponents++;
@@ -487,7 +485,6 @@ export class SeasonalAnomalyDetector extends BaseAnomalyDetector {
 class TimeSeriesDecomposer {
   decompose(data: IAnomalyData[], _seasonality: ISeasonalityInfo): IDecomposition {
     const values = data.map((d) => d.value);
-    const _timestamps = data.map((d) => d.timestamp);
 
     // Simple trend extraction (linear regression)
     const trend = this.extractTrend(values);

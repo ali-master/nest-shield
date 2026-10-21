@@ -2,21 +2,21 @@ import type { OnModuleInit, OnModuleDestroy } from "@nestjs/common";
 import { Logger, Injectable, Inject } from "@nestjs/common";
 import type { EventEmitter2 } from "@nestjs/event-emitter";
 import { CronExpression, Cron } from "@nestjs/schedule";
-import type { IAnomalyData, IAnomaly } from "../interfaces/anomaly.interface";
-import { AnomalySeverity } from "../interfaces/anomaly.interface";
-import type { IDetectorContext } from "../interfaces/detector.interface";
-import type { IAnomalyDetectionConfig } from "../../interfaces/shield-config.interface";
-import { NotificationChannel } from "../interfaces/alert.interface";
+import type { IAnomalyData, IAnomaly } from "../interfaces/anomaly.interface.js";
+import { AnomalySeverity } from "../interfaces/anomaly.interface.js";
+import type { IDetectorContext } from "../interfaces/detector.interface.js";
+import type { IAnomalyDetectionConfig } from "../../interfaces/shield-config.interface.js";
+import { NotificationChannel } from "../interfaces/alert.interface.js";
 
 // Import services
-import type { AlertingService } from "./alerting.service";
+import type { AlertingService } from "./alerting.service.js";
 import type {
   PerformanceMonitorService,
   IPerformanceMetrics,
   IAutoScalingConfig,
-} from "./performance-monitor.service";
-import type { IDataCollectionConfig, DataCollectorService } from "./data-collector.service";
-import type { DetectorManagementService } from "./detector-management.service";
+} from "./performance-monitor.service.js";
+import type { IDataCollectionConfig, DataCollectorService } from "./data-collector.service.js";
+import type { DetectorManagementService } from "./detector-management.service.js";
 
 // Import detectors
 import type {
@@ -28,10 +28,10 @@ import type {
   IsolationForestDetector,
   CompositeAnomalyDetector,
   BaseAnomalyDetector,
-} from "../detectors";
+} from "../detectors/index.js";
 
 // Import DI tokens
-import { DI_TOKENS } from "../../core/di-tokens";
+import { DI_TOKENS } from "../../core/di-tokens.js";
 
 // Local interfaces for service configuration
 interface IAlertingConfig {

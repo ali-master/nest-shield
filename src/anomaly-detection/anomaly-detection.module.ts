@@ -3,12 +3,12 @@ import { EventEmitterModule } from "@nestjs/event-emitter";
 import { ScheduleModule } from "@nestjs/schedule";
 
 // Import controllers
-import { AnomalyManagementController } from "./controllers/anomaly-management.controller";
-import { DetectorManagementController } from "./controllers/detector-management.controller";
+import { AnomalyManagementController } from "./controllers/anomaly-management.controller.js";
+import { DetectorManagementController } from "./controllers/detector-management.controller.js";
 
 // Import provider factory and DI tokens
-import { anomalyDetectionProviderFactory } from "./providers.factory";
-import { DI_TOKENS } from "../core/di-tokens";
+import { anomalyDetectionProviderFactory } from "./providers.factory.js";
+import { DI_TOKENS } from "../core/di-tokens.js";
 
 /**
  * Anomaly Detection Module with enterprise-grade DI patterns

@@ -1,6 +1,6 @@
 import { Put, Post, Param, HttpStatus, HttpException, Get, Controller, Body } from "@nestjs/common";
-import type { DetectorManagementService } from "../services";
-import type { IAnomalyData } from "../interfaces";
+import type { DetectorManagementService } from "../services/index.js";
+import type { IAnomalyData } from "../interfaces/index.js";
 
 interface IRetrainRequest {
   source: string;
