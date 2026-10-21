@@ -1,0 +1,72 @@
+name: Runtime compatibility
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    services:
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 5
+      memcached:
+        image: memcached:1.6-alpine
+        ports: ["11211:11211"]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        if: matrix.node == 26
+        with:
+          bun-version: "1.4.3"
+      - run: npm ci --ignore-scripts
+      - run: npm run build:all
+      - run: npm run typecheck:all
+      - run: npm run lint:all
+      - run: npm test
+        env:
+          SHIELD_TEST_REDIS_PORT: "6379"
+          SHIELD_TEST_MEMCACHED_PORT: "11211"
+      - run: npm run test:package
+        env:
+          SHIELD_TEST_BUN: ${{ matrix.node == 26 && '1' || '0' }}
+      - run: npm audit --omit=dev
+      - name: Build and run without Bun
+        if: matrix.node == 24
+        run: |
+          docker build -t nest-shield:ci .
+          docker run --rm --entrypoint sh nest-shield:ci -c '! command -v bun && node --version'
+          trap 'docker logs nest-shield-ci; docker rm -f nest-shield-ci' EXIT
+          for adapter in express fastify; do
+            docker run -d --name nest-shield-ci -e HTTP_ADAPTER="$adapter" -p 127.0.0.1:3000:3000 nest-shield:ci
+            ready=false
+            for attempt in $(seq 1 30); do
+              if curl --fail --silent http://127.0.0.1:3000/api/basic/health; then
+                ready=true
+                break
+              fi
+              sleep 1
+            done
+            test "$ready" = true
+            curl --fail --silent http://127.0.0.1:3000/api/basic > /dev/null
+            curl --fail --silent http://127.0.0.1:3000/api/docs/openapi.json > /dev/null
+            curl --fail --silent http://127.0.0.1:3000/docs/swagger-ui.css > /dev/null
+            docker stop nest-shield-ci
+            docker logs nest-shield-ci
+            docker rm nest-shield-ci
+          done
+          trap - EXIT

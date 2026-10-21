@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+.git
+.agents
+.claude
+.idea
+.code
+.vscode
+.DS_Store
+.env*
+coverage
+*.tgz
+*.log
+
+.test-dist
+venv
