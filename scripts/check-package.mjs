@@ -104,7 +104,8 @@ ${
     ? 'import type { Request as NativeRequest, Response as NativeResponse } from "express";'
     : 'import type { FastifyRequest as NativeRequest, FastifyReply as NativeResponse } from "fastify";'
 }
-import { ShieldModule, MonitoringModule, RateLimit, RateLimitService, DI_TOKENS } from "@usex/nest-shield";
+import { AnomalyDetectionService as AdvancedAnomalyDetectionService } from "@usex/nest-shield/anomaly-detection";
+import { ShieldModule, MonitoringModule, AnomalyDetectionModule, RateLimit, RateLimitService, DI_TOKENS } from "@usex/nest-shield";
 import { ${platform === "express" ? "ExpressAdapter" : "FastifyAdapter"} as ShieldAdapter } from "@usex/nest-shield/adapters";
 const require = createRequire(import.meta.url);
 assert.throws(() => require.resolve("@nestjs/platform-${other}"));
@@ -128,7 +129,7 @@ class ProtectedController {
     adapter.send(response, { ip: adapter.getIp(request), cookies: adapter.getCookies(request) }, 202);
   }
 }
-@Module({ imports: [ShieldModule.forRoot(), MonitoringModule.forRoot()], controllers: [ProtectedController] })
+@Module({ imports: [ShieldModule.forRoot(), MonitoringModule.forRoot(), AnomalyDetectionModule], controllers: [ProtectedController] })
 class AppModule {}
 const app = await NestFactory.create(AppModule, ${platform === "fastify" ? "new FastifyAdapter(), " : ""}{ logger: false });
 try {
@@ -143,6 +144,11 @@ try {
   assert.equal(native.headers.get("x-native-adapter"), "${platform}");
   assert.deepEqual(await native.json(), { ip: "127.0.0.1", cookies: { session: "abc=" } });
   assert.equal((await fetch(base + "/api/shield/monitoring/metrics/system")).status, 200);
+  assert.equal((await fetch(base + "/api/anomaly-detection/management/stats")).status, 200);
+  assert.equal((await fetch(base + "/anomaly-detection/detectors/stats")).status, 200);
+  const anomaly = app.select(AnomalyDetectionModule).get(DI_TOKENS.ANOMALY_DETECTION_SERVICE, { strict: true });
+  assert.equal((await anomaly.getSystemStatus()).initialized, true);
+  assert.equal(app.get(AdvancedAnomalyDetectionService), anomaly);
   console.log(JSON.stringify({ nest: "${version.nest}", platform: "${platform}", otherPlatformAbsent: true,
     runtime: process.versions.bun ? "bun " + process.versions.bun : "node " + process.version,
     exports: Object.keys(pkg.exports).length, statuses }));
