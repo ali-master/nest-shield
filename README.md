@@ -479,6 +479,11 @@ This installs two skills (from the [`skills/`](./skills) directory):
 
 Once installed, the agent invokes the right skill automatically when you describe the task — e.g. *"add per-tier rate limiting to my checkout endpoint"* or *"flag latency spikes in our metrics stream."*
 
+### Anomaly notifications
+
+The advanced `AnomalyDetectionModule` supports Express/Fastify startup, explicit detector training, and real webhook, Slack, SMTP email and Twilio SMS transports. See the [notification configuration and delivery semantics](skills/nest-shield-anomaly-detection/references/notifications.md) and [module integration](skills/nest-shield-anomaly-detection/references/integration.md). Notification acceptance is distinct from final delivery; retries and escalation are process-local.
+
+
 ## 📚 Documentation
 
 ### 📖 **Comprehensive Guides**

@@ -1,133 +1,95 @@
 ---
 name: nest-shield-anomaly-detection
-description: Set up @usex/nest-shield AI anomaly detection in a NestJS app — feed metrics to detectors (KNN, Isolation Forest, Z-Score, seasonal, threshold, composite) and act on detected anomalies. Use whenever the user wants to detect anomalies, outliers, spikes, or unusual traffic/metric patterns; flag suspicious behavior or attacks via ML; score metrics for abnormality; or configure/inject AnomalyDetectionService and its detectors — even if they don't name the library.
+description: Configure, train, test, or debug @usex/nest-shield anomaly detection in NestJS applications. Use for numeric metric outliers, Z-score/KNN/threshold/seasonal/statistical/Isolation Forest/composite detectors, detector registry and injection, anomaly history, data collection, alert rules and suppression, feedback, detector management APIs, or performance reports. Distinguish implemented detection from incomplete advanced-module integrations; do not assume an anomaly score blocks HTTP traffic.
 ---
 
 # NestShield anomaly detection
 
-The anomaly-detection subsystem scores numeric metric streams (latency, error rate, request volume, custom business metrics) and returns the points it judges abnormal. You feed it `IAnomalyData` samples; it returns `IAnomaly[]`. A **detector** is the algorithm doing the judging — pick one to match your data, or run several behind the **composite** detector.
+Use this skill to implement a verified numeric-stream detector or diagnose an existing integration. Keep the current package's public exports and runtime behavior authoritative; similarly named services have different APIs.
 
-This is separate from the request-protection guard (rate limit / circuit breaker / overload). For those, use the `nest-shield-protection` skill. Anomaly detection is analysis you call from your own code; it does not block requests by itself.
+## 1. Choose the integration surface
 
-## Choosing a detector
+| Surface | Import | Purpose |
+|---|---|---|
+| Standalone detectors | `@usex/nest-shield/anomaly-detection` | Explicit configure → train → detect lifecycle; simplest independently testable path |
+| Basic `AnomalyDetectionService` | `@usex/nest-shield` or `/services` | Initialize one detector, train, detect, and retain local history |
+| Advanced `AnomalyDetectionService` | `/anomaly-detection` | Orchestrates alerting, collection, performance and management; training and destination configuration remain explicit |
+| `MetricsAnomalyDetectionService` | `/metrics` | Rolling-aggregator Z-score checks with a different anomaly type and configuration |
 
-| Detector type | Best for | Cost |
-|---------------|----------|------|
-| `zscore` | roughly normal data, fast online scoring | very low |
-| `threshold` | hard min/max bounds you already know | trivial |
-| `seasonal` | metrics with daily/weekly cycles | medium |
-| `isolation-forest` | multi-feature / high-dimensional outliers | medium |
-| `knn` | distance-based outliers, tunable neighborhood | medium |
-| `machine-learning` | learned models over historical data | higher |
-| `statistical` | classic stats (IQR, etc.) | low |
-| `composite` | combine the above with voting/weighting for robustness | sum of members |
+`AnomalyDetectionModule` now boots with emitted Node.js decorator metadata on Express and Fastify. Its services use runtime EventEmitter2 imports and controllers use explicit DI tokens. Import the advanced service class from `/anomaly-detection` for unambiguous injection when Shield's basic service is also present; the class aliases the same advanced instance. See [integration.md](references/integration.md) for module setup and training. Experimental detector/model features still require independent validation.
 
-Default to `zscore` for a single simple metric; default to `composite` when false positives are costly and you can afford several detectors.
+This package supports Node.js and tested Nest 10–12; Bun is optional. Do not require Nest 12, `bun:test`, or an unexported deep import. Use the host application's supported package manager and existing Nest peers.
 
-## Workflow
+## 2. Define the stream and baseline
 
-### 1. Make the service available
+`IAnomalyData` requires `metricName: string`, `value: number`, and epoch-millisecond `timestamp: number`. Optional fields are `source`, `type`, `labels`, and `metadata`. Validate finite values, timestamps, batch size, ordering and source identity at the application's ingestion boundary. Do not pass unbounded arbitrary telemetry straight into model training.
 
-Import `AnomalyDetectionModule` in the module that needs detection. It self-wires its event emitter and scheduler:
+Keep one detector per compatible metric/unit/tenant stream unless the chosen implementation explicitly groups it. Z-score and KNN hold one numeric baseline/training set; `metricName` and labels do not automatically isolate their models. Several other detectors group by `source`, not metric name.
 
-```typescript
-import { Module } from "@nestjs/common";
-import { AnomalyDetectionModule } from "@usex/nest-shield";
+Read [detectors.md](references/detectors.md) to choose an algorithm and its real controls. Start with Z-score or explicit thresholds when that matches the problem. Avoid defaulting to composite for production merely because its name sounds stronger: its child set includes experimental ML and randomized placeholder features.
 
-@Module({ imports: [AnomalyDetectionModule] })
-export class MonitoringModule {}
-```
+## 3. Configure, train, and prove readiness
 
-The module exports the service under the token `DI_TOKENS.ANOMALY_DETECTION_SERVICE`.
-
-**Done when** the app boots and the module's providers resolve.
-
-### 2. Inject the service
-
-Use the `InjectAnomalyDetection()` helper (or `@Inject(DI_TOKENS.ANOMALY_DETECTION_SERVICE)`):
+This complete example uses public exports and a non-constant baseline. Feeding samples to `detect()` alone does not train an unready detector.
 
 ```typescript
-import { Injectable } from "@nestjs/common";
-import { InjectAnomalyDetection, AnomalyDetectionService } from "@usex/nest-shield";
+import {
+  ZScoreDetector,
+  type IAnomalyData,
+  type IDetectorConfig,
+} from "@usex/nest-shield/anomaly-detection";
 
-@Injectable()
-export class MetricsMonitor {
-  constructor(@InjectAnomalyDetection() private readonly anomaly: AnomalyDetectionService) {}
+export async function detectLatencySpike() {
+  const detector = new ZScoreDetector();
+  const config: IDetectorConfig = {
+    enabled: true,
+    sensitivity: 0.5,
+    threshold: 3,
+    windowSize: 100,
+    minDataPoints: 20,
+  };
+  detector.configure(config);
+  const now = Date.now();
+  const baseline: IAnomalyData[] = Array.from({ length: 100 }, (_, i) => ({
+    metricName: "api.latency_ms",
+    source: "checkout-latency",
+    value: 100 + (i % 5) - 2,
+    timestamp: now - (100 - i) * 1000,
+  }));
+  await detector.train(baseline);
+  if (!detector.isReady()) throw new Error("Latency detector is not ready");
+  const normal = await detector.detect([
+    { ...baseline[0]!, value: 100, timestamp: now },
+  ]);
+  const spike = await detector.detect([
+    { ...baseline[0]!, value: 1000, timestamp: now + 1000 },
+  ]);
+  if (normal.length !== 0 || spike.length === 0) {
+    throw new Error("Detector failed the normal/spike fixture");
+  }
+  return spike;
 }
 ```
 
-### 3. (Optional) select / configure the detector
+`configure()` accepts required `enabled`, `sensitivity`, `threshold`, `windowSize`, `minDataPoints`; optional controls include `learningPeriod`, seasonality, trend/correlation settings, business rules and `customParameters`. Their presence in the interface does not mean every detector uses them. Base `train()` rejects fewer than `minDataPoints`; individual algorithms can require more. `reset()` invalidates readiness; retrain and test before relying on results.
 
-The active detector is `composite` by default. Switch or tune it:
+## 4. Interpret results and connect an explicit action
 
-```typescript
-await this.anomaly.switchDetector("knn");
-await this.anomaly.configure({
-  /* detector + threshold/sensitivity options */
-});
-```
+Advanced/direct `IAnomaly` contains `id`, `type`, `severity`, normalized `score` and `confidence`, `actualValue`, optional `expectedValue`, absolute `deviation`, `data`, `timestamp`, `description`, and required `context`. Optional resolution/false-positive flags are metadata, not proof of delivered remediation. Base severity uses `score * confidence` (critical ≥0.9, high ≥0.7, medium ≥0.4).
 
-### 4. Feed samples and act on results
+An empty result may mean normal data, disabled/unready detection, or—on the basic service—a caught detection failure. Check readiness and logs before interpreting `[]` as healthy. Scores are algorithm outputs, not calibrated attack probabilities.
 
-Build `IAnomalyData` points and call `detectAnomalies`. Each datum needs at least `metricName`, `value`, and `timestamp`:
+Detection does not reject HTTP requests, change decorators, or automatically tighten Shield quotas. Explicitly implement the desired alert/remediation in trusted application code; avoid feedback loops that punish normal seasonal traffic. Use [operations.md](references/operations.md) for alerting, collection, management, performance and their limits.
 
-```typescript
-const samples = [
-  { metricName: "api.latency_ms", value: responseTime, timestamp: Date.now(), source: "api" },
-];
+## 5. Verify and hand off
 
-const anomalies = await this.anomaly.detectAnomalies(samples);
+- Compile the exact imports and config with the consumer's TypeScript/Nest setup.
+- Exercise configure/train/readiness, normal samples, a spike/drop, insufficient history, reset/retrain and disabled detection.
+- Verify stream isolation and bounded input; use representative cycles before choosing seasonal models.
+- For module integration, bootstrap and close the real Nest app; type-checking alone does not verify dependency injection or timer cleanup.
+- Verify delivery in the external alert destination if delivery is requested. `SENT` means the transport accepted the notification, not inbox/handset delivery. See [notifications.md](references/notifications.md) for SMTP, webhook, Slack and Twilio SMS, retries and status semantics.
+- Report the algorithm, warm-up requirements, actual checks and unimplemented integrations. Use [evals/evals.json](evals/evals.json) for regression scenarios when revising this skill.
 
-for (const a of anomalies) {
-  // a: { id, type, severity, score (0-1), confidence (0-1),
-  //      actualValue, expectedValue?, deviation, description, ... }
-  if (a.severity === "critical") await this.alerting.notify(a);
-}
-```
+## Source map for repository work
 
-`detectAnomalies` returns `[]` when nothing is abnormal — the empty result is the common, healthy case, not an error.
-
-**Done when** you've fed real (or realistic) samples and confirmed normal data returns `[]` while an injected spike returns at least one `IAnomaly` with a plausible `score`/`severity`.
-
-### 5. Inspect status (optional)
-
-```typescript
-await this.anomaly.getSystemStatus();          // active detector + health
-await this.anomaly.getDetectionReport(name?);  // per-detector report
-```
-
-## Key types
-
-```typescript
-interface IAnomalyData {
-  metricName: string;
-  value: number;
-  timestamp: number;       // ms epoch
-  type?: string;
-  source?: string;
-  labels?: Record<string, string>;
-  metadata?: Record<string, any>;
-}
-
-interface IAnomaly {
-  id: string;
-  type: AnomalyType;
-  severity: AnomalySeverity;   // e.g. low | medium | high | critical
-  score: number;               // 0-1, how anomalous
-  confidence: number;          // 0-1, detector confidence
-  actualValue: number;
-  expectedValue?: number;
-  deviation: number;
-  description: string;
-  data: IAnomalyData;
-  timestamp: number;
-}
-```
-
-Service methods: `detectAnomalies(data, context?)`, `configure(config)`, `switchDetector(type)`, `getSystemStatus()`, `getDetectionReport(name?)`.
-
-## Pitfalls
-
-- **Too little history** — distance/statistical detectors (`knn`, `zscore`, `isolation-forest`) need a baseline before scores are meaningful. Feed normal data first, or expect noisy early results.
-- **Treating it as a guard** — detection scores metrics; it does not reject requests. Wire your own response (alert, raise a circuit-breaker, tighten a rate limit) on the returned anomalies.
-- **Mismatched detector** — `zscore` on strongly seasonal data flags every daily peak. Use `seasonal` (or `composite`) when the metric has cycles.
+Inspect `src/anomaly-detection/detectors/`, `interfaces/`, `providers.factory.ts`, `anomaly-detection.module.ts`, `services/` and `controllers/`; compare `src/services/anomaly-detection.service.ts` and `src/metrics/services/anomaly-detection.service.ts`. Check `src/index.ts`, `src/core/injection.decorators.ts`, and package exports before choosing a helper or import. Prefer the project's code graph for discovery. Never infer operational behavior solely from interfaces, comments or Swagger descriptions.
