@@ -1,23 +1,23 @@
 import { SetMetadata, applyDecorators } from "@nestjs/common";
-import { SHIELD_DECORATORS } from "../core/constants";
+import { SHIELD_DECORATORS } from "../core/constants.js";
 import type {
   IThrottleConfig,
   IRateLimitConfig,
   IOverloadConfig,
   ICircuitBreakerConfig,
-} from "../interfaces/shield-config.interface";
+} from "../interfaces/shield-config.interface.js";
 
 export const CircuitBreaker = (config?: Partial<ICircuitBreakerConfig>) =>
-  SetMetadata(SHIELD_DECORATORS.CIRCUIT_BREAKER, config || {});
+  SetMetadata(SHIELD_DECORATORS.CIRCUIT_BREAKER, { enabled: true, ...config });
 
 export const RateLimit = (config?: Partial<IRateLimitConfig>) =>
-  SetMetadata(SHIELD_DECORATORS.RATE_LIMIT, config || {});
+  SetMetadata(SHIELD_DECORATORS.RATE_LIMIT, { enabled: true, ...config });
 
 export const Throttle = (config?: Partial<IThrottleConfig>) =>
-  SetMetadata(SHIELD_DECORATORS.THROTTLE, config || {});
+  SetMetadata(SHIELD_DECORATORS.THROTTLE, { enabled: true, ...config });
 
 export const Overload = (config?: Partial<IOverloadConfig>) =>
-  SetMetadata(SHIELD_DECORATORS.OVERLOAD, config || {});
+  SetMetadata(SHIELD_DECORATORS.OVERLOAD, { enabled: true, ...config });
 
 export const Priority = (priority: number) => SetMetadata(SHIELD_DECORATORS.PRIORITY, priority);
 

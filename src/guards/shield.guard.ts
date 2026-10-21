@@ -1,10 +1,17 @@
-import type { ExecutionContext, CanActivate, BeforeApplicationShutdown } from "@nestjs/common";
+import type {
+  ExecutionContext,
+  CanActivate,
+  BeforeApplicationShutdown,
+  OnModuleInit,
+} from "@nestjs/common";
 import { Injectable, Inject, HttpStatus, HttpException } from "@nestjs/common";
 import { randomBytes } from "crypto";
-import { Reflector } from "@nestjs/core";
-import type { Response, Request } from "express";
-import { SHIELD_DECORATORS } from "../core/constants";
-import { DI_TOKENS } from "../core/di-tokens";
+import { Reflector, HttpAdapterHost } from "@nestjs/core";
+import { AdapterFactory } from "../adapters/adapter.factory.js";
+import type { IHttpAdapter } from "../interfaces/index.js";
+import type { IHttpRequest } from "../adapters/http.types.js";
+import { SHIELD_DECORATORS } from "../core/constants.js";
+import { DI_TOKENS } from "../core/di-tokens.js";
 import type {
   IThrottleConfig,
   IShieldConfig,
@@ -12,7 +19,7 @@ import type {
   IProtectionContext,
   IOverloadConfig,
   ICircuitBreakerConfig,
-} from "../interfaces/shield-config.interface";
+} from "../interfaces/shield-config.interface.js";
 import type {
   ThrottleService,
   ShieldLoggerService,
@@ -22,14 +29,15 @@ import type {
   MetricsService,
   DistributedSyncService,
   CircuitBreakerService,
-} from "../services";
+  GracefulShutdownService,
+} from "../services/index.js";
 import {
   ThrottleException,
   ShieldException,
   RateLimitException,
   OverloadException,
   CircuitBreakerException,
-} from "../core/exceptions";
+} from "../core/exceptions.js";
 
 /**
  * Protection result interface for internal use
@@ -118,6 +126,16 @@ export interface IEnhancedShieldOptions {
   };
 }
 
+/** Request performance observations shared with the status API. */
+interface ShieldPerformanceMetrics {
+  requestCount: number;
+  errorCount: number;
+  totalResponseTime: number;
+  avgResponseTime: number;
+  lastResponseTime: number;
+  throughput: number;
+}
+
 /**
  * Enterprise-grade Shield Guard
  *
@@ -133,18 +151,12 @@ export interface IEnhancedShieldOptions {
  * - Graceful degradation under load
  */
 @Injectable()
-export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
+export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnModuleInit {
   private readonly startTime: number = Date.now();
   private enhancedOptions?: IEnhancedShieldOptions;
   private reflector!: Reflector;
-  private performanceMetrics: {
-    requestCount: number;
-    errorCount: number;
-    totalResponseTime: number;
-    avgResponseTime: number;
-    lastResponseTime: number;
-    throughput: number;
-  } = {
+  private httpAdapter!: IHttpAdapter;
+  private performanceMetrics: ShieldPerformanceMetrics = {
     requestCount: 0,
     errorCount: 0,
     totalResponseTime: 0,
@@ -168,6 +180,8 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
     private readonly distributedSyncService: DistributedSyncService,
     @Inject(DI_TOKENS.PRIORITY_MANAGER_SERVICE)
     private readonly priorityManagerService: PriorityManagerService,
+    @Inject(HttpAdapterHost) private readonly httpAdapterHost: HttpAdapterHost,
+    @Inject(DI_TOKENS.GRACEFUL_SHUTDOWN_SERVICE) private readonly shutdown: GracefulShutdownService,
   ) {
     // Create reflector instance manually to avoid DI issues
     this.reflector = new Reflector();
@@ -190,6 +204,16 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
     this.startHealthMonitoring();
   }
 
+  /** Validates HTTP compatibility at startup while allowing non-HTTP application contexts. */
+  onModuleInit(): void {
+    if (this.config.global?.enabled && this.httpAdapterHost.httpAdapter) {
+      this.httpAdapter = AdapterFactory.create(
+        this.config.adapters || { type: "auto" },
+        this.httpAdapterHost,
+      );
+    }
+  }
+
   beforeApplicationShutdown() {
     if (this.healthMonitoringTimer) {
       clearInterval(this.healthMonitoringTimer);
@@ -210,222 +234,92 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
    * Main guard entry point - orchestrates all protection mechanisms
    */
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    // Start performance measurement
-    const startTime = performance.now();
-    const request = context.switchToHttp().getRequest<Request>();
-    const response = context.switchToHttp().getResponse<Response>();
-
-    // Create protection context with request metadata
+    if (context.getType() !== "http") return true;
+    if (this.shutdown.isShutdownInProgress())
+      throw new OverloadException("Server is shutting down");
+    const request = context.switchToHttp().getRequest();
+    const response = context.switchToHttp().getResponse();
+    if (!this.config.global?.enabled) {
+      request.shieldBypassed = true;
+      return true;
+    }
+    this.httpAdapter ||= AdapterFactory.create(
+      this.config.adapters || { type: "auto" },
+      this.httpAdapterHost,
+    );
+    const metadata = this.extractProtectionMetadata(context);
+    if (metadata.bypass || this.shouldBypassProtection(request, metadata)) {
+      request.shieldBypassed = true;
+      return true;
+    }
+    const started = performance.now();
     const protectionContext = this.createProtectionContext(request, context);
-
+    const priority = this.determinePriority(metadata, protectionContext);
+    protectionContext.priority = priority;
+    let priorityAcquired = false;
+    let overloadAcquired = false;
+    // finish and close can both fire; only the request owning a slot may release it.
+    const release = (): void => {
+      if (priorityAcquired) {
+        priorityAcquired = false;
+        this.priorityManagerService.releaseSlot(priority);
+      }
+      if (overloadAcquired) {
+        overloadAcquired = false;
+        this.overloadService.release();
+      }
+    };
+    const rawResponse = response.raw || response;
+    request.shieldReleaseOverload = release;
+    rawResponse.once("finish", release);
+    rawResponse.once("close", release);
     try {
-      // Log guard activation
-      this.logger.guardDebug("Shield Guard activated", {
-        operation: "guard_activation",
-        requestId: protectionContext.requestId,
-        metadata: {
-          method: request.method,
-          path: request.path,
-          ip: protectionContext.ip,
-          userAgent: request.get("user-agent"),
-        },
-      });
-
-      // Check if shield is globally disabled
-      if (!this.config.global?.enabled) {
-        this.logger.guardDebug("Shield globally disabled, allowing request", {
-          requestId: protectionContext.requestId,
-        });
-        return true;
-      }
-
-      // Extract protection metadata from decorators
-      const metadata = this.extractProtectionMetadata(context);
-
-      // Check if request should bypass all protection
-      if (metadata.bypass || this.shouldBypassProtection(request, metadata)) {
-        this.logger.guard("Request bypassing Shield protection", {
-          operation: "bypass",
-          requestId: protectionContext.requestId,
-          metadata: { reason: metadata.bypass ? "decorator" : "conditional" },
-        });
-
-        this.metricsService.increment("shield_requests_bypassed", 1, {
-          path: request.path,
-          method: request.method,
-        });
-
-        return true;
-      }
-
-      // Extract and validate request priority using enhanced logic
-      const priority = this.determinePriority(metadata, protectionContext);
-      protectionContext.priority = priority;
-
-      // Check if we can accept this request based on priority constraints
-      if (!this.priorityManagerService.canAcceptRequest(priority)) {
-        this.logger.guardWarn("Request rejected due to priority constraints", {
-          operation: "priority_rejection",
-          requestId: protectionContext.requestId,
-          metadata: {
-            priority,
-            priorityLevel: this.priorityManagerService.getPriorityLevel(priority),
-            stats: this.priorityManagerService.getAggregateStats(),
-          },
-        });
-
-        this.metricsService.increment("shield_priority_rejections", 1, {
-          priority: priority.toString(),
-          path: protectionContext.path,
-          reason: "priority_limit_exceeded",
-        });
-
-        const priorityResult: IProtectionResult = {
-          allowed: false,
-          reason: "Server busy - priority queue full",
-          retryAfter: Math.ceil(this.priorityManagerService.getTimeout(priority) / 1000),
-          metadata: {
-            priority,
-            priorityLevel: this.priorityManagerService.getPriorityLevel(priority),
-            queueStats: this.priorityManagerService.getAggregateStats(),
-          },
-        };
-
-        await this.handleProtectionRejection(priorityResult, protectionContext, response);
-        return false;
-      }
-
-      // Acquire a slot in the priority queue
-      const slotAcquired = this.priorityManagerService.acquireSlot(priority);
-      if (!slotAcquired) {
-        // Try to enqueue the request if slot acquisition failed
-        const queued = this.priorityManagerService.enqueue(priority);
-        if (!queued) {
-          this.logger.guardWarn("Request rejected - cannot queue", {
-            operation: "priority_queue_full",
-            requestId: protectionContext.requestId,
-            metadata: { priority },
-          });
-
-          const queueFullResult: IProtectionResult = {
-            allowed: false,
-            reason: "Server overloaded - queue full",
-            retryAfter: 60,
-            metadata: { priority },
-          };
-
-          await this.handleProtectionRejection(queueFullResult, protectionContext, response);
-          return false;
-        }
-
-        // Wait for slot to become available (simplified approach)
-        const timeout = this.priorityManagerService.getTimeout(priority);
-        const waitTime = Math.min(timeout, 5000); // Cap at 5 seconds
-
-        await new Promise((resolve) => setTimeout(resolve, waitTime));
-
-        // Try to acquire slot again after waiting
-        const retryAcquired = this.priorityManagerService.acquireSlot(priority);
-        this.priorityManagerService.dequeue(priority);
-
-        if (!retryAcquired) {
-          this.logger.guardWarn("Request timeout in priority queue", {
-            operation: "priority_timeout",
-            requestId: protectionContext.requestId,
-            metadata: { priority, waitTime },
-          });
-
-          const timeoutResult: IProtectionResult = {
-            allowed: false,
-            reason: "Request timeout in priority queue",
-            retryAfter: Math.ceil(timeout / 1000),
-            metadata: { priority, waitTime },
-          };
-
-          await this.handleProtectionRejection(timeoutResult, protectionContext, response);
-          return false;
+      if (this.config.advanced?.requestPriority?.enabled) {
+        priorityAcquired = this.priorityManagerService.acquireSlot(priority);
+        if (!priorityAcquired) {
+          throw new OverloadException("Server busy - priority capacity exhausted");
         }
       }
-
-      // Apply all protection mechanisms in order
-      const protectionResult = await this.applyProtectionMechanisms(
-        protectionContext,
-        metadata,
-        request,
-      );
-
-      // Handle protection result
-      if (!protectionResult.allowed) {
-        await this.handleProtectionRejection(protectionResult, protectionContext, response);
+      const result = await this.applyProtectionMechanisms(protectionContext, metadata, request);
+      overloadAcquired = result.allowed && !!protectionContext.metadata?.overloadInfo?.metadata;
+      if (!result.allowed)
+        await this.handleProtectionRejection(result, protectionContext, response);
+      if (rawResponse.destroyed) {
+        release();
         return false;
       }
-
-      // Add security headers
+      for (const info of [
+        protectionContext.metadata?.rateLimitInfo,
+        protectionContext.metadata?.throttleInfo,
+      ]) {
+        if (info?.metadata?.headers) this.httpAdapter.setHeaders(response, info.metadata.headers);
+      }
       this.addSecurityHeaders(response, protectionContext);
-
-      // Record successful protection and release priority slot
-      const duration = performance.now() - startTime;
-      this.recordSuccessMetrics(protectionContext, duration);
-
-      // Update performance metrics for adaptive monitoring
-      if (this.enhancedOptions?.performanceMonitoring.enabled) {
+      this.recordSuccessMetrics(protectionContext, performance.now() - started);
+      rawResponse.once("finish", () => {
+        const duration = performance.now() - started;
         this.performanceMetrics.requestCount++;
         this.performanceMetrics.totalResponseTime += duration;
         this.performanceMetrics.lastResponseTime = duration;
-      }
-
-      // Schedule slot release (will be called after response is sent)
-      response.on("finish", () => {
-        this.priorityManagerService.releaseSlot(priority);
-
-        // Record priority-specific metrics
         this.metricsService.histogram("shield_priority_processing_time", duration, {
-          priority: priority.toString(),
-          path: protectionContext.path,
-        });
-
-        this.metricsService.increment("shield_priority_requests_completed", 1, {
-          priority: priority.toString(),
+          priority: String(priority),
           path: protectionContext.path,
         });
       });
-
-      // Also handle connection termination
-      response.on("close", () => {
-        this.priorityManagerService.releaseSlot(priority);
-      });
-
-      this.logger.guardDebug("Request passed all protection mechanisms", {
-        operation: "protection_success",
-        requestId: protectionContext.requestId,
-        metadata: {
-          duration: `${duration.toFixed(2)}ms`,
-          priority,
-        },
-      });
-
       return true;
     } catch (error) {
-      const duration = performance.now() - startTime;
-
-      // Release priority slot on error
-      if (protectionContext.priority !== undefined) {
-        this.priorityManagerService.releaseSlot(protectionContext.priority);
-
-        this.metricsService.increment("shield_priority_requests_failed", 1, {
-          priority: protectionContext.priority.toString(),
-          path: protectionContext.path,
-          errorType: error.constructor.name,
-        });
+      this.metricsService.increment("shield_requests_rejected", 1, {
+        path: protectionContext.path,
+        method: protectionContext.method,
+      });
+      release();
+      const retryAfter =
+        error instanceof ShieldException ? (error.getResponse() as any) : undefined;
+      if (retryAfter?.retryAfter !== undefined) {
+        this.httpAdapter.setHeaders(response, { "Retry-After": String(retryAfter.retryAfter) });
       }
-
-      // Update error metrics for adaptive monitoring
-      if (this.enhancedOptions?.performanceMonitoring.enabled) {
-        this.performanceMetrics.errorCount++;
-        this.performanceMetrics.requestCount++;
-      }
-
-      await this.handleGuardError(error, protectionContext, response, duration);
+      this.performanceMetrics.errorCount++;
+      await this.handleGuardError(error, protectionContext, response, performance.now() - started);
       return false;
     }
   }
@@ -434,12 +328,12 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
    * Create protection context with request metadata
    */
   private createProtectionContext(
-    request: Request,
+    request: IHttpRequest,
     context: ExecutionContext,
   ): IProtectionContext & { requestId: string; clientIp: string; priority?: number } {
     const requestId = this.generateRequestId();
     const clientIp = this.extractClientIp(request);
-    const userAgent = request.get("user-agent") || "unknown";
+    const userAgent = this.httpAdapter.getUserAgent(request) || "unknown";
     const userId = this.extractUserId(request);
     const sessionId = this.extractSessionId(request);
 
@@ -450,8 +344,8 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
       class: context.getClass(),
       ip: clientIp,
       userAgent,
-      path: request.path,
-      method: request.method,
+      path: request.routeOptions?.url || request.route?.path || this.httpAdapter.getPath(request),
+      method: this.httpAdapter.getMethod(request),
       headers: { ...request.headers },
       metadata: {},
       timestamp: Date.now(),
@@ -483,32 +377,32 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
     return {
       // Shield decorator
       shield:
-        this.reflector.get(SHIELD_DECORATORS.SHIELD, handler) ||
+        this.reflector.get(SHIELD_DECORATORS.SHIELD, handler) ??
         this.reflector.get(SHIELD_DECORATORS.SHIELD, classRef),
 
       // Individual protection decorators
       circuitBreaker:
-        this.reflector.get(SHIELD_DECORATORS.CIRCUIT_BREAKER, handler) ||
+        this.reflector.get(SHIELD_DECORATORS.CIRCUIT_BREAKER, handler) ??
         this.reflector.get(SHIELD_DECORATORS.CIRCUIT_BREAKER, classRef),
 
       rateLimit:
-        this.reflector.get(SHIELD_DECORATORS.RATE_LIMIT, handler) ||
+        this.reflector.get(SHIELD_DECORATORS.RATE_LIMIT, handler) ??
         this.reflector.get(SHIELD_DECORATORS.RATE_LIMIT, classRef),
 
       throttle:
-        this.reflector.get(SHIELD_DECORATORS.THROTTLE, handler) ||
+        this.reflector.get(SHIELD_DECORATORS.THROTTLE, handler) ??
         this.reflector.get(SHIELD_DECORATORS.THROTTLE, classRef),
 
       overload:
-        this.reflector.get(SHIELD_DECORATORS.OVERLOAD, handler) ||
+        this.reflector.get(SHIELD_DECORATORS.OVERLOAD, handler) ??
         this.reflector.get(SHIELD_DECORATORS.OVERLOAD, classRef),
 
       priority:
-        this.reflector.get(SHIELD_DECORATORS.PRIORITY, handler) ||
+        this.reflector.get(SHIELD_DECORATORS.PRIORITY, handler) ??
         this.reflector.get(SHIELD_DECORATORS.PRIORITY, classRef),
 
       bypass:
-        this.reflector.get(SHIELD_DECORATORS.BYPASS, handler) ||
+        this.reflector.get(SHIELD_DECORATORS.BYPASS, handler) ??
         this.reflector.get(SHIELD_DECORATORS.BYPASS, classRef),
     };
   }
@@ -519,7 +413,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
   private async applyProtectionMechanisms(
     context: IProtectionContext,
     metadata: IProtectionMetadata,
-    request: Request,
+    request: IHttpRequest,
   ): Promise<IProtectionResult> {
     // Tracks whether an overload slot was acquired so it can be released if a
     // later protection rejects the request. Without this, a request that passes
@@ -742,7 +636,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
       const config = { ...this.config.circuitBreaker, ...metadata.circuitBreaker };
       const key = this.generateCircuitBreakerKey(context);
 
-      const isHealthy = await this.circuitBreakerService.healthCheck(key);
+      const isHealthy = config.healthCheck ? await config.healthCheck() : true;
 
       if (!isHealthy) {
         const state = this.circuitBreakerService.getState(key);
@@ -803,7 +697,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
    */
   private async performSecurityValidations(
     context: IProtectionContext,
-    request: Request,
+    request: IHttpRequest,
   ): Promise<IProtectionResult> {
     try {
       // Check for suspicious patterns
@@ -813,7 +707,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
           requestId: (context as any).requestId,
           ip: context.ip,
           metadata: {
-            path: request.path,
+            path: this.httpAdapter.getPath(request),
             userAgent: context.userAgent,
           },
         });
@@ -830,7 +724,10 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
       }
 
       // Check request size limits
-      const contentLength = parseInt(request.get("content-length") || "0", 10);
+      const contentLength = parseInt(
+        this.httpAdapter.getHeaders(request)["content-length"] || "0",
+        10,
+      );
       const maxRequestSize = 10 * 1024 * 1024; // 10MB default
 
       if (contentLength > maxRequestSize) {
@@ -861,23 +758,27 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
   private async handleProtectionRejection(
     result: IProtectionResult,
     context: IProtectionContext,
-    response: Response,
+    response: unknown,
   ): Promise<void> {
     // Set appropriate HTTP status
     const status = this.getHttpStatusForRejection(result.reason);
 
     // Add retry-after header if provided
     if (result.retryAfter) {
-      response.setHeader("Retry-After", result.retryAfter.toString());
+      this.httpAdapter.setHeaders(response, { "Retry-After": result.retryAfter.toString() });
     }
 
     // Add rate limit headers if available
     if (context.metadata?.rateLimitInfo) {
       const info = context.metadata.rateLimitInfo;
-      response.setHeader("X-RateLimit-Limit", info.limit?.toString() || "0");
-      response.setHeader("X-RateLimit-Remaining", info.remaining?.toString() || "0");
+      this.httpAdapter.setHeaders(response, { "X-RateLimit-Limit": info.limit?.toString() || "0" });
+      this.httpAdapter.setHeaders(response, {
+        "X-RateLimit-Remaining": info.remaining?.toString() || "0",
+      });
       if (info.resetTime) {
-        response.setHeader("X-RateLimit-Reset", Math.ceil(info.resetTime / 1000).toString());
+        this.httpAdapter.setHeaders(response, {
+          "X-RateLimit-Reset": Math.ceil(info.resetTime / 1000).toString(),
+        });
       }
     }
 
@@ -918,7 +819,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
   private async handleGuardError(
     error: any,
     context: IProtectionContext,
-    _response: Response,
+    _response: unknown,
     duration: number,
   ): Promise<void> {
     this.logger.guardError("Shield Guard encountered an error", error, {
@@ -946,12 +847,12 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
       throw error;
     }
 
-    // For other errors, fail open to maintain service availability
+    // An internal failure must not silently remove request protection.
     if (!(error instanceof HttpException)) {
-      this.logger.guardWarn("Shield Guard failing open due to internal error", {
+      this.logger.guardWarn("Shield Guard unavailable due to internal error", {
         requestId: (context as any).requestId,
       });
-      return;
+      throw new HttpException("Shield protection unavailable", HttpStatus.SERVICE_UNAVAILABLE);
     }
 
     throw error;
@@ -961,11 +862,11 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
    * Add security headers to response with limited information disclosure
    */
   private addSecurityHeaders(
-    response: Response,
+    response: unknown,
     context: IProtectionContext & { requestId: string },
   ): void {
     // Add request ID for tracing
-    response.setHeader("X-Request-ID", context.requestId);
+    this.httpAdapter.setHeaders(response, { "X-Request-ID": context.requestId });
 
     // Only add detailed info in development mode
     if (this.config.global?.logging?.enabled && this.isDevelopmentMode()) {
@@ -976,16 +877,16 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
         // Remove sensitive system information
         status: healthInfo.status === "healthy" ? "ok" : "degraded",
       };
-      response.setHeader("X-Shield-Info", JSON.stringify(protectionInfo));
+      this.httpAdapter.setHeaders(response, { "X-Shield-Info": JSON.stringify(protectionInfo) });
     } else {
       // In production, only indicate protection is active
-      response.setHeader("X-Shield-Protected", "true");
+      this.httpAdapter.setHeaders(response, { "X-Shield-Protected": "true" });
     }
 
     // Add standard security headers
-    response.setHeader("X-Content-Type-Options", "nosniff");
-    response.setHeader("X-Frame-Options", "DENY");
-    response.setHeader("X-XSS-Protection", "1; mode=block");
+    this.httpAdapter.setHeaders(response, { "X-Content-Type-Options": "nosniff" });
+    this.httpAdapter.setHeaders(response, { "X-Frame-Options": "DENY" });
+    this.httpAdapter.setHeaders(response, { "X-XSS-Protection": "0" });
   }
 
   /**
@@ -1034,108 +935,12 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
     operation: "overload" | "rateLimit" | "throttle" | "circuitBreaker" | "security",
     requestId: string,
   ): never | IProtectionResult {
-    const errorName = (error as Error).constructor.name;
-
-    // 🚨 CRITICAL THREAT LEVEL - Immediate Action Required
-    const criticalExceptions = [
-      "ThrottleException",
-      "RateLimitException",
-      "OverloadException",
-      "CircuitBreakerException",
-    ];
-
-    // 🔴 HIGH PRIORITY - Shield Protection Exceptions (Re-throw for HTTP response)
-    if (criticalExceptions.includes(errorName)) {
-      this.logger.guardWarn(`🛡️ Shield Protection Activated: ${errorName}`, {
-        operation: `${operation}_exception_thrown`,
-        requestId,
-        metadata: {
-          exceptionType: errorName,
-          threatLevel: "CRITICAL",
-          actionTaken: "HTTP_RESPONSE_GENERATED",
-          path: context.path,
-          method: context.method,
-          ip: context.ip,
-        },
-      });
-
-      // Record specific metrics for each exception type
-      this.recordExceptionMetrics(errorName, context, operation);
-
-      // 🚀 Launch exception to HTTP layer for proper client response
-      throw error;
-    }
-
-    // 🟠 MEDIUM PRIORITY - Generic Shield Exceptions
-    if (errorName === "ShieldException") {
-      this.logger.guardWarn(`🛡️ Generic Shield Protection Triggered`, {
-        operation: `${operation}_shield_exception`,
-        requestId,
-        metadata: {
-          exceptionType: errorName,
-          threatLevel: "MEDIUM",
-          actionTaken: "HTTP_RESPONSE_GENERATED",
-        },
-      });
-
-      this.metricsService.increment(`shield_${operation}_shield_exceptions`, 1, {
-        path: context.path,
-        method: context.method,
-      });
-
-      throw error;
-    }
-
-    // 🟡 LOW PRIORITY - Infrastructure/Internal Errors (Fail Open)
-    const infrastructureExceptions = [
-      "StorageException",
-      "ConfigurationException",
-      "TypeError",
-      "ReferenceError",
-      "NetworkError",
-      "TimeoutError",
-    ];
-
-    if (infrastructureExceptions.includes(errorName)) {
-      this.logger.guardError(`⚙️ Infrastructure Issue Detected in ${operation}`, error as Error, {
-        operation: `${operation}_infrastructure_error`,
-        requestId,
-        metadata: {
-          exceptionType: errorName,
-          threatLevel: "LOW",
-          actionTaken: "FAIL_OPEN_GRACEFUL_DEGRADATION",
-          resilience: "MAINTAINING_SERVICE_AVAILABILITY",
-        },
-      });
-
-      this.metricsService.increment(`shield_${operation}_infrastructure_errors`, 1, {
-        errorType: errorName,
-        path: context.path,
-      });
-
-      // 🟢 Graceful degradation - Allow request to proceed
-      return { allowed: true };
-    }
-
-    // 🔵 DEFAULT HANDLING - Unknown/Unexpected Errors
-    this.logger.guardError(`🔍 Unknown Exception in ${operation} Protection`, error as Error, {
-      operation: `${operation}_unknown_error`,
+    if (error instanceof HttpException) throw error;
+    this.logger.guardError(`Protection backend failed: ${operation}`, error as Error, {
       requestId,
-      metadata: {
-        exceptionType: errorName,
-        threatLevel: "UNKNOWN",
-        actionTaken: "FAIL_OPEN_WITH_MONITORING",
-        requiresInvestigation: true,
-      },
     });
-
-    this.metricsService.increment(`shield_${operation}_unknown_errors`, 1, {
-      errorType: errorName,
-      path: context.path,
-    });
-
-    // 🟢 Conservative approach - Fail open for unknown errors
-    return { allowed: true };
+    this.metricsService.increment(`shield_${operation}_errors`, 1, { path: context.path });
+    throw new HttpException("Shield protection unavailable", HttpStatus.SERVICE_UNAVAILABLE);
   }
 
   /**
@@ -1203,28 +1008,23 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
   /**
    * Determine if protection should be bypassed with secure path validation
    */
-  private shouldBypassProtection(request: Request, metadata: IProtectionMetadata): boolean {
+  private shouldBypassProtection(request: IHttpRequest, metadata: IProtectionMetadata): boolean {
     // Use exact path matching instead of includes to prevent bypass attacks
     const trustedBypassPaths = ["/health", "/metrics", "/status"];
-    const exactPathMatch = trustedBypassPaths.includes(request.path);
+    const path = this.httpAdapter.getPath(request);
+    const matches = (pattern: string | RegExp): boolean => {
+      if (typeof pattern === "string") return path === pattern;
+      pattern.lastIndex = 0;
+      return pattern.test(path);
+    };
+    if (this.config.global?.excludePaths?.some(matches)) return true;
+    if (this.config.global?.includePaths?.length && !this.config.global.includePaths.some(matches))
+      return true;
+    const exactPathMatch = trustedBypassPaths.includes(path);
 
     if (exactPathMatch) {
       // Additional security: verify request comes from trusted sources
       return this.verifyTrustedSource(request);
-    }
-
-    // Check for emergency shutdown mode with additional validation
-    if (process.env.SHIELD_SHUTDOWN_MODE === "true") {
-      // Log security event for audit trail
-      this.logger.security("Shield bypass activated due to shutdown mode", {
-        operation: "bypass_protection",
-        metadata: {
-          reason: "shutdown_mode",
-          ip: this.extractClientIp(request),
-          requestPath: request.path,
-        },
-      });
-      return true;
     }
 
     // Check shield decorator settings (only if explicitly disabled)
@@ -1234,7 +1034,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
   /**
    * Verify request comes from trusted sources for bypass paths
    */
-  private verifyTrustedSource(request: Request): boolean {
+  private verifyTrustedSource(request: IHttpRequest): boolean {
     const clientIp = this.extractClientIp(request);
 
     // Allow localhost and private networks for health checks
@@ -1258,11 +1058,6 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
    * Determine request priority with enhanced logic
    */
   private determinePriority(metadata: IProtectionMetadata, context?: IProtectionContext): number {
-    // Use PriorityManagerService for sophisticated priority extraction
-    if (context) {
-      return this.priorityManagerService.extractPriority(context);
-    }
-
     // Fallback to decorator-based priority
     if (metadata.priority !== undefined) {
       return metadata.priority;
@@ -1273,8 +1068,8 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
       return metadata.shield.priority;
     }
 
-    // Default priority from config
-    return this.config.advanced?.requestPriority?.defaultPriority || 5;
+    if (context) return this.priorityManagerService.extractPriority(context);
+    return this.config.advanced?.requestPriority?.defaultPriority ?? 5;
   }
 
   /**
@@ -1282,32 +1077,28 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
    */
   private isOverloadProtectionEnabled(metadata: IProtectionMetadata): boolean {
     return (
-      this.config.overload?.enabled !== false &&
-      metadata.overload?.enabled !== false &&
+      (metadata.overload?.enabled ?? this.config.overload?.enabled ?? false) &&
       metadata.shield?.protection?.includes("overload") !== false
     );
   }
 
   private isRateLimitEnabled(metadata: IProtectionMetadata): boolean {
     return (
-      this.config.rateLimit?.enabled !== false &&
-      metadata.rateLimit?.enabled !== false &&
+      (metadata.rateLimit?.enabled ?? this.config.rateLimit?.enabled ?? false) &&
       metadata.shield?.protection?.includes("rateLimit") !== false
     );
   }
 
   private isThrottleEnabled(metadata: IProtectionMetadata): boolean {
     return (
-      this.config.throttle?.enabled !== false &&
-      metadata.throttle?.enabled !== false &&
+      (metadata.throttle?.enabled ?? this.config.throttle?.enabled ?? false) &&
       metadata.shield?.protection?.includes("throttle") !== false
     );
   }
 
   private isCircuitBreakerEnabled(metadata: IProtectionMetadata): boolean {
     return (
-      this.config.circuitBreaker?.enabled !== false &&
-      metadata.circuitBreaker?.enabled !== false &&
+      (metadata.circuitBreaker?.enabled ?? this.config.circuitBreaker?.enabled ?? false) &&
       metadata.shield?.protection?.includes("circuitBreaker") !== false
     );
   }
@@ -1342,34 +1133,32 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
   }
 
   private generateCircuitBreakerKey(context: IProtectionContext): string {
-    return `circuit:${context.path}:${context.method}`;
+    return `${context.class.name}.${context.handler.name}`;
   }
 
   /**
    * Extract client IP from request
    */
-  private extractClientIp(request: Request): string {
-    return (
-      request.get("x-forwarded-for")?.split(",")[0] ||
-      request.get("x-real-ip") ||
-      request.get("cf-connecting-ip") ||
-      request.socket.remoteAddress ||
-      "unknown"
-    );
+  private extractClientIp(request: IHttpRequest): string {
+    return this.httpAdapter.getIp(request);
   }
 
   /**
    * Extract session ID from request
    */
-  private extractSessionId(request: Request): string | undefined {
-    return request.get("x-session-id") || request.cookies?.sessionId || undefined;
+  private extractSessionId(request: IHttpRequest): string | undefined {
+    return (
+      this.httpAdapter.getHeaders(request)["x-session-id"] ||
+      (this.httpAdapter.getCookies?.(request) ?? request.cookies)?.sessionId ||
+      undefined
+    );
   }
 
   /**
    * Extract user ID from request
    */
-  private extractUserId(request: Request): string | undefined {
-    return request.get("x-user-id") || (request as any).user?.id || undefined;
+  private extractUserId(request: IHttpRequest): string | undefined {
+    return (request as any).user?.id || undefined;
   }
 
   /**
@@ -1384,7 +1173,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
   /**
    * Detect suspicious request patterns with secure input handling
    */
-  private detectSuspiciousPatterns(request: Request): boolean {
+  private detectSuspiciousPatterns(request: IHttpRequest): boolean {
     const suspiciousPatterns = [
       /\.\./, // Path traversal
       /<script/i, // XSS attempts
@@ -1395,8 +1184,8 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
     ];
 
     // Safely sanitize inputs before pattern matching
-    const sanitizedPath = this.sanitizeInput(request.path);
-    const sanitizedUA = this.sanitizeInput(request.get("user-agent") || "");
+    const sanitizedPath = this.sanitizeInput(this.httpAdapter.getPath(request));
+    const sanitizedUA = this.sanitizeInput(this.httpAdapter.getUserAgent(request) || "");
     const sanitizedQuery = this.sanitizeQueryParams(request.query);
 
     const checkString = `${sanitizedPath} ${sanitizedUA} ${sanitizedQuery}`;
@@ -1926,7 +1715,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
   getConfigurationStatus(): {
     basic: Record<string, any>;
     enhanced: IEnhancedShieldOptions | null;
-    performance: typeof this.performanceMetrics;
+    performance: ShieldPerformanceMetrics;
     adaptiveStatus: {
       enabled: boolean;
       monitoringActive: boolean;
@@ -1971,7 +1760,10 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown {
   /**
    * Transfer protection info from context to request for parameter decorators
    */
-  private transferProtectionInfoToRequest(context: IProtectionContext, request: Request): void {
+  private transferProtectionInfoToRequest(
+    context: IProtectionContext,
+    request: IHttpRequest,
+  ): void {
     // Transfer all protection info from context.metadata to request object
     // so that parameter decorators (@ThrottleInfo, @RateLimitInfo, etc.) can access them
     if (context.metadata) {

@@ -51,6 +51,8 @@ export interface IStorageAdapter {
    * adapters.
    */
   getClient?: () => unknown;
+  getKeyPrefix?: () => string;
+  getRateLimiterClient?: () => unknown;
 }
 
 export interface ICircuitBreakerConfig {
@@ -152,6 +154,7 @@ export interface IHttpAdapter {
   getPath: (request: any) => string;
   getMethod: (request: any) => string;
   getHeaders: (request: any) => Record<string, string>;
+  getCookies?: (request: any) => Record<string, string>;
   setHeaders: (response: any, headers: Record<string, string>) => void;
   send: (response: any, data: any, statusCode?: number) => void;
 }
@@ -343,6 +346,8 @@ export interface IDistributedSyncConfig {
 }
 
 export interface IProtectionContext {
+  /** Resolved server-side request priority, including zero. */
+  priority?: number;
   request: any;
   response: any;
   handler: any;
