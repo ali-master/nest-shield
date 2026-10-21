@@ -1,10 +1,10 @@
-import type { ShieldLoggerService } from "../../services/shield-logger.service";
+import type { ShieldLoggerService } from "../../services/shield-logger.service.js";
 import type {
   IRollingWindowAggregator,
   IAnomalyDetectionConfig,
   IAnomalyData,
   IAnomaly,
-} from "../types";
+} from "../types/index.js";
 
 export class MetricsAnomalyDetectionService {
   private enabled: boolean;

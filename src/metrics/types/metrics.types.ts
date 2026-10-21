@@ -1,4 +1,4 @@
-import type { IMetricsConfig } from "../../interfaces";
+import type { IMetricsConfig } from "../../interfaces/index.js";
 
 export interface IEnhancedMetricsConfig extends IMetricsConfig {
   windowSize?: number;

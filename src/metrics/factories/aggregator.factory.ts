@@ -1,4 +1,5 @@
-import { OnModuleInit, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
+import type { OnModuleInit } from "@nestjs/common";
 import type {
   TimeWindowAggregatorConstructor,
   RollingWindowAggregatorConstructor,
@@ -7,7 +8,7 @@ import type {
   IRollingWindowAggregator,
   IPercentileAggregator,
   IAggregatorFactory,
-} from "../types";
+} from "../types/index.js";
 
 @Injectable()
 export class AggregatorFactoryService implements IAggregatorFactory, OnModuleInit {
@@ -26,7 +27,7 @@ export class AggregatorFactoryService implements IAggregatorFactory, OnModuleIni
     }
 
     try {
-      const aggregators = await import("../aggregators");
+      const aggregators = await import("../aggregators/index.js");
       // Use unknown first to safely cast
       this.timeWindowAggregatorClass =
         aggregators.TimeWindowAggregator as unknown as TimeWindowAggregatorConstructor;

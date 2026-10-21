@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type { IMetricsCollector } from "../../interfaces";
-import type { ShieldLoggerService } from "../../services/shield-logger.service";
+import type { IMetricsCollector } from "../../interfaces/index.js";
+import type { ShieldLoggerService } from "../../services/shield-logger.service.js";
 import type {
   MetricValue,
   MetricLabels,
@@ -8,17 +8,16 @@ import type {
   IRollingWindowAggregator,
   IPercentileAggregator,
   IMetricsHealth,
-  IMetricsExporter,
   IEnhancedMetricsConfig,
   IAnomaly,
-} from "../types";
+} from "../types/index.js";
 import {
   NoOpMetricsCollector,
   ExporterFactoryService,
   CollectorFactoryService,
   AggregatorFactoryService,
-} from "../factories";
-import { MetricsAnomalyDetectionService } from "./anomaly-detection.service";
+} from "../factories/index.js";
+import { MetricsAnomalyDetectionService } from "./anomaly-detection.service.js";
 
 @Injectable()
 export class MetricsManagerService {
@@ -27,7 +26,6 @@ export class MetricsManagerService {
   private timeWindowAggregator: ITimeWindowAggregator | null = null;
   private rollingWindowAggregator: IRollingWindowAggregator | null = null;
   private percentileAggregator: IPercentileAggregator | null = null;
-  private exporter: IMetricsExporter | null = null;
   private enhancedMode = false;
   private initialized = false;
 
@@ -40,6 +38,7 @@ export class MetricsManagerService {
     private readonly config: IEnhancedMetricsConfig,
     private readonly logger: ShieldLoggerService,
     anomalyConfig?: Record<string, unknown>,
+    private readonly sharedCollector?: IMetricsCollector,
   ) {
     this.prefix = config.prefix || "nest_shield";
     this.aggregatorFactory = new AggregatorFactoryService();
@@ -71,12 +70,7 @@ export class MetricsManagerService {
     }
 
     // Create collector
-    this.collector = this.createCollector();
-
-    // Create exporter if enhanced mode and collector support it
-    if (this.enhancedMode && this.collector) {
-      this.createExporter();
-    }
+    this.collector = this.sharedCollector ?? this.createCollector();
 
     // Connect collector if it supports it
     if (this.collector && typeof (this.collector as any).connect === "function") {
@@ -168,41 +162,6 @@ export class MetricsManagerService {
     }
 
     return collector || new NoOpMetricsCollector();
-  }
-
-  private createExporter(): void {
-    if (!this.enhancedMode || !this.config.enabled) {
-      return;
-    }
-
-    const exporterConfig = {
-      format: (this.config.type || "prometheus") as "prometheus" | "json" | "openmetrics",
-      includeTimestamp: this.config.includeTimestamp,
-      includeHelp: this.config.includeHelp,
-      groupByName: this.config.groupByName,
-    };
-
-    let exporter: IMetricsExporter | null = null;
-
-    switch (exporterConfig.format) {
-      case "prometheus":
-        exporter = this.exporterFactory.createPrometheusExporter(
-          this.collector as any,
-          exporterConfig,
-        );
-        break;
-      case "json":
-        exporter = this.exporterFactory.createJsonExporter(this.collector as any, exporterConfig);
-        break;
-      case "openmetrics":
-        exporter = this.exporterFactory.createOpenMetricsExporter(
-          this.collector as any,
-          exporterConfig,
-        );
-        break;
-    }
-
-    this.exporter = exporter;
   }
 
   // Core metric methods
@@ -364,16 +323,21 @@ export class MetricsManagerService {
   }
 
   // Export methods
+  /** Exports the requested representation regardless of the configured collector transport. */
   async exportMetrics(format: "prometheus" | "json" | "openmetrics" = "json") {
-    if (!this.enhancedMode || !this.exporter) {
-      return { error: "Enhanced export not available" };
-    }
-
+    if (!this.initialized || !this.config.enabled) return { error: "Metrics export not available" };
     try {
-      if (format === "json" && this.exporter.exportJson) {
-        return await this.exporter.exportJson();
-      }
-      return await this.exporter.export();
+      const collector = this.collector as any;
+      const exporter =
+        format === "json"
+          ? this.exporterFactory.createJsonExporter(collector, { format: "json" })
+          : format === "openmetrics"
+            ? this.exporterFactory.createOpenMetricsExporter(collector, { format: "openmetrics" })
+            : this.exporterFactory.createPrometheusExporter(collector, { format: "prometheus" });
+      if (!exporter) return { error: "Requested metrics format is unavailable" };
+      return format === "json" && exporter.exportJson
+        ? await exporter.exportJson()
+        : await exporter.export();
     } catch (error) {
       return { error: (error as Error).message };
     }

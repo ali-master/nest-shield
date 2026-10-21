@@ -6,25 +6,29 @@
  */
 
 import type { Provider } from "@nestjs/common";
-import { DI_TOKENS } from "../core/di-tokens";
-import type { IMetricsConfig } from "../interfaces/shield-config.interface";
-import type { IMetricsCollector, ICollectorConfig } from "./interfaces/collector.interface";
+import { DI_TOKENS } from "../core/di-tokens.js";
+import type { IMetricsConfig } from "../interfaces/shield-config.interface.js";
+import type { IMetricsCollector, ICollectorConfig } from "./interfaces/collector.interface.js";
 
 // Aggregators
-import { TimeWindowAggregator, RollingWindowAggregator, PercentileAggregator } from "./aggregators";
+import {
+  TimeWindowAggregator,
+  RollingWindowAggregator,
+  PercentileAggregator,
+} from "./aggregators/index.js";
 
 // Collectors
-import type { BaseMetricsCollector } from "./collectors";
+import type { BaseMetricsCollector } from "./collectors/index.js";
 import {
   StatsDCollector,
   PrometheusCollector,
   DatadogCollector,
   CustomMetricsCollector,
   CloudWatchCollector,
-} from "./collectors";
+} from "./collectors/index.js";
 
 // Exporters
-import { PrometheusExporter, OpenMetricsExporter, JsonExporter } from "./exporters";
+import { PrometheusExporter, OpenMetricsExporter, JsonExporter } from "./exporters/index.js";
 
 /**
  * Factory interface for metrics providers

@@ -1,15 +1,10 @@
 import { Injectable } from "@nestjs/common";
-import { BaseMetricsCollector } from "./base.collector";
-import type { ICollectorConfig } from "../interfaces/collector.interface";
-import { MetricType } from "../interfaces/metrics.interface";
+import { BaseMetricsCollector } from "./base.collector.js";
+import { MetricType } from "../interfaces/metrics.interface.js";
 
 @Injectable()
 export class PrometheusCollector extends BaseMetricsCollector {
   private registry: Map<string, any> = new Map();
-
-  constructor(config: ICollectorConfig) {
-    super(config);
-  }
 
   async connect(): Promise<void> {
     // Prometheus is pull-based, no connection needed
@@ -61,7 +56,7 @@ export class PrometheusCollector extends BaseMetricsCollector {
       });
     });
 
-    return `${lines.join("\\n")}\\n`;
+    return `${lines.join("\n")}\n`;
   }
 
   private mapMetricType(type: MetricType): string {
@@ -92,7 +87,7 @@ export class PrometheusCollector extends BaseMetricsCollector {
   }
 
   private escapeLabel(value: string): string {
-    return value.replace(/\\\\/g, "\\\\\\\\").replace(/"/g, '\\\\"').replace(/\\n/g, "\\\\n");
+    return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n");
   }
 
   private formatValue(metric: any): string {
@@ -103,16 +98,14 @@ export class PrometheusCollector extends BaseMetricsCollector {
   }
 
   private formatHistogram(lines: string[], name: string, metric: any, labelStr: string): void {
-    const buckets = this.config.buckets || [
-      0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10,
-    ];
+    const buckets = metric.bucketBounds ||
+      this.config.buckets || [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10];
 
     const values = metric.values || [];
-    let _cumulativeCount = 0;
 
-    buckets.forEach((bucket) => {
-      const count = values.filter((v: number) => v <= bucket).length;
-      _cumulativeCount = count;
+    buckets.forEach((bucket: number, index: number) => {
+      const count =
+        metric.bucketCounts?.[index] ?? values.filter((v: number) => v <= bucket).length;
       const bucketLabels = labelStr
         ? `${labelStr.slice(0, -1)},le="${bucket}"}`
         : `{le="${bucket}"}`;
@@ -121,7 +114,7 @@ export class PrometheusCollector extends BaseMetricsCollector {
 
     // +Inf bucket
     const infLabels = labelStr ? `${labelStr.slice(0, -1)},le="+Inf"}` : '{le="+Inf"}';
-    lines.push(`${name}_bucket${infLabels} ${values.length}`);
+    lines.push(`${name}_bucket${infLabels} ${metric.count || 0}`);
 
     // Sum and count
     lines.push(`${name}_sum${labelStr} ${metric.sum || 0}`);

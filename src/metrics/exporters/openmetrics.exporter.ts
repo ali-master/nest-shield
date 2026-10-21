@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import type { IMetricsExporter, IExporterConfig } from "../interfaces/exporter.interface";
-import type { PrometheusCollector } from "../collectors/prometheus.collector";
-import { MetricType } from "../interfaces/metrics.interface";
+import type { IMetricsExporter, IExporterConfig } from "../interfaces/exporter.interface.js";
+import type { PrometheusCollector } from "../collectors/prometheus.collector.js";
+import { MetricType } from "../interfaces/metrics.interface.js";
 
 @Injectable()
 export class OpenMetricsExporter implements IMetricsExporter {
@@ -61,7 +61,7 @@ export class OpenMetricsExporter implements IMetricsExporter {
     // Add EOF marker for OpenMetrics
     lines.push("# EOF");
 
-    return `${lines.join("\\n")}\\n`;
+    return `${lines.join("\n")}\n`;
   }
 
   async exportJson(): Promise<any> {
@@ -109,7 +109,7 @@ export class OpenMetricsExporter implements IMetricsExporter {
   }
 
   private escapeLabel(value: string): string {
-    return value.replace(/\\\\/g, "\\\\\\\\").replace(/"/g, '\\\\"').replace(/\\n/g, "\\\\n");
+    return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n");
   }
 
   private formatValue(metric: any): string {
@@ -127,10 +127,13 @@ export class OpenMetricsExporter implements IMetricsExporter {
     timestamp: string,
   ): void {
     const values = metric.values || [];
-    const buckets = [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10];
+    const buckets = metric.bucketBounds || [
+      0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10,
+    ];
 
-    buckets.forEach((bucket) => {
-      const count = values.filter((v: number) => v <= bucket).length;
+    buckets.forEach((bucket: number, index: number) => {
+      const count =
+        metric.bucketCounts?.[index] ?? values.filter((v: number) => v <= bucket).length;
       const bucketLabels = labelStr
         ? `${labelStr.slice(0, -1)},le="${bucket}"}`
         : `{le="${bucket}"}`;
@@ -139,7 +142,7 @@ export class OpenMetricsExporter implements IMetricsExporter {
 
     // +Inf bucket
     const infLabels = labelStr ? `${labelStr.slice(0, -1)},le="+Inf"}` : '{le="+Inf"}';
-    lines.push(`${name}_bucket${infLabels} ${values.length}${timestamp}`);
+    lines.push(`${name}_bucket${infLabels} ${metric.count || 0}${timestamp}`);
 
     // Sum and count
     lines.push(`${name}_sum${labelStr} ${metric.sum || 0}${timestamp}`);

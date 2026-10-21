@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type { IMetric } from "../interfaces/metrics.interface";
-import { MetricType } from "../interfaces/metrics.interface";
+import type { IMetric } from "../interfaces/metrics.interface.js";
+import { MetricType } from "../interfaces/metrics.interface.js";
 
 interface TimeWindow {
   start: number;
@@ -13,10 +13,6 @@ export class TimeWindowAggregator {
   private windows: Map<string, TimeWindow[]> = new Map();
   private readonly windowSize: number = 60000; // 1 minute default
   private readonly maxWindows: number = 60; // Keep 60 windows (1 hour) default
-
-  constructor() {
-    // No-arg constructor for proper DI
-  }
 
   addMetric(metric: IMetric): void {
     const key = this.getMetricKey(metric);

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type { IMetricsExporter, IExporterConfig } from "../interfaces/exporter.interface";
-import type { PrometheusCollector } from "../collectors/prometheus.collector";
+import type { IMetricsExporter, IExporterConfig } from "../interfaces/exporter.interface.js";
+import type { PrometheusCollector } from "../collectors/prometheus.collector.js";
 
 @Injectable()
 export class PrometheusExporter implements IMetricsExporter {

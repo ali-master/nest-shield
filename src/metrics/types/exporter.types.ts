@@ -1,4 +1,4 @@
-import type { IBaseMetricsCollector } from "./collector.types";
+import type { IBaseMetricsCollector } from "./collector.types.js";
 
 export interface IMetricsExporter {
   export: () => Promise<string>;

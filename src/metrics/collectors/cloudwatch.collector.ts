@@ -1,6 +1,8 @@
+import type { MetricDatum } from "@aws-sdk/client-cloudwatch";
+import { CloudWatchClient, PutMetricDataCommand } from "@aws-sdk/client-cloudwatch";
 import { Logger, Injectable } from "@nestjs/common";
-import { BaseMetricsCollector } from "./base.collector";
-import type { ICollectorConfig } from "../interfaces/collector.interface";
+import { BaseMetricsCollector } from "./base.collector.js";
+import type { ICollectorConfig } from "../interfaces/collector.interface.js";
 
 interface CloudWatchConfig extends ICollectorConfig {
   region?: string;
@@ -10,30 +12,19 @@ interface CloudWatchConfig extends ICollectorConfig {
   dimensions?: Record<string, string>;
 }
 
-interface CloudWatchMetric {
-  MetricName: string;
-  Value?: number;
-  Values?: number[];
-  Counts?: number[];
-  Unit?: string;
-  Timestamp?: Date;
+interface CloudWatchMetric extends MetricDatum {
   Dimensions?: Array<{ Name: string; Value: string }>;
-  StorageResolution?: number;
-  StatisticValues?: {
-    SampleCount: number;
-    Sum: number;
-    Minimum: number;
-    Maximum: number;
-  };
+  StatisticValues?: { SampleCount: number; Sum: number; Minimum: number; Maximum: number };
 }
 
 @Injectable()
 export class CloudWatchCollector extends BaseMetricsCollector {
   private readonly logger = new Logger(CloudWatchCollector.name);
   private metricsBuffer: CloudWatchMetric[] = [];
+  private flushing?: Promise<void>;
   private flushTimer?: NodeJS.Timeout;
   private cloudWatchConfig: CloudWatchConfig;
-  private cloudWatchClient?: any; // AWS CloudWatch client would be injected
+  private cloudWatchClient?: CloudWatchClient;
 
   constructor(config: CloudWatchConfig) {
     super(config);
@@ -47,20 +38,28 @@ export class CloudWatchCollector extends BaseMetricsCollector {
     };
   }
 
+  /** Opens the AWS transport; credentials are resolved by the SDK provider chain. */
   async connect(): Promise<void> {
-    // Initialize AWS CloudWatch client here
-    // this.cloudWatchClient = new AWS.CloudWatch({ region: this.cloudWatchConfig.region });
+    this.cloudWatchClient ||= new CloudWatchClient({
+      region: this.cloudWatchConfig.region,
+      maxAttempts: 3,
+      requestHandler: { requestTimeout: 5000, connectionTimeout: 2000 },
+    });
 
-    // Start flush timer
-    this.startFlushTimer();
+    if (!this.flushTimer) this.startFlushTimer();
   }
 
   async disconnect(): Promise<void> {
     if (this.flushTimer) {
       clearInterval(this.flushTimer);
+      this.flushTimer = undefined;
     }
 
-    await this.flush();
+    try {
+      await this.flush();
+    } finally {
+      this.cloudWatchClient?.destroy();
+    }
   }
 
   private startFlushTimer(): void {
@@ -71,31 +70,40 @@ export class CloudWatchCollector extends BaseMetricsCollector {
     }, this.cloudWatchConfig.flushInterval || 60000);
   }
 
+  /** Serializes flushes so concurrent timers cannot send or remove the same batch twice. */
   async flush(): Promise<void> {
-    if (this.metricsBuffer.length === 0) {
-      return;
-    }
+    this.flushing ||= this.flushBatches().finally(() => {
+      this.flushing = undefined;
+    });
+    await this.flushing;
+  }
 
-    // Process metrics in batches
-    while (this.metricsBuffer.length > 0) {
+  /** Retains failed batches while keeping in-flight samples separate from new observations. */
+  private async flushBatches(): Promise<void> {
+    while (this.metricsBuffer.length) {
       const batch = this.metricsBuffer.splice(0, this.cloudWatchConfig.batchSize || 20);
-      await this.putMetrics(batch);
+      try {
+        await this.putMetrics(batch);
+      } catch (error) {
+        this.metricsBuffer.unshift(...batch);
+        throw error;
+      }
     }
   }
 
+  /** Confirms delivery before removing a batch so transport failures retain pending metrics. */
   private async putMetrics(metrics: CloudWatchMetric[]): Promise<void> {
     if (!this.cloudWatchClient) {
-      this.logger.warn("CloudWatch client not initialized");
-      return;
+      throw new Error("CloudWatch collector must connect before flushing metrics");
     }
 
-    const _params = {
+    const params = {
       Namespace: this.cloudWatchConfig.namespace,
       MetricData: metrics,
     };
 
     try {
-      // await this.cloudWatchClient.putMetricData(params).promise();
+      await this.cloudWatchClient.send(new PutMetricDataCommand(params));
       this.logger.debug(`Sent ${metrics.length} metrics to CloudWatch`);
     } catch (error) {
       this.logger.error("Failed to send metrics to CloudWatch:", error);
@@ -139,7 +147,7 @@ export class CloudWatchCollector extends BaseMetricsCollector {
     // For histograms, we'll aggregate values and send statistics
     const existing = this.findExistingMetric(metric, labels);
 
-    if (existing) {
+    if (existing && (existing.Values?.length ?? 0) < 150) {
       if (!existing.Values) {
         existing.Values = [];
         existing.Counts = [];
@@ -172,8 +180,8 @@ export class CloudWatchCollector extends BaseMetricsCollector {
         existing.StatisticValues = {
           SampleCount: 0,
           Sum: 0,
-          Minimum: Number.MAX_VALUE,
-          Maximum: Number.MIN_VALUE,
+          Minimum: Infinity,
+          Maximum: -Infinity,
         };
       }
 
@@ -249,6 +257,10 @@ export class CloudWatchCollector extends BaseMetricsCollector {
   }
 
   private addToBuffer(metric: CloudWatchMetric): void {
+    if (this.metricsBuffer.length >= (this.cloudWatchConfig.maxBufferSize ?? 10000)) {
+      this.metricsBuffer.shift();
+      this.logger.warn("CloudWatch buffer full; discarded the oldest pending metric");
+    }
     this.metricsBuffer.push(metric);
 
     if (this.metricsBuffer.length >= (this.cloudWatchConfig.batchSize || 20)) {

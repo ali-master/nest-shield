@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { StatsDCollector } from "./statsd.collector";
-import type { ICollectorConfig } from "../interfaces/collector.interface";
+import { StatsDCollector } from "./statsd.collector.js";
+import type { ICollectorConfig } from "../interfaces/collector.interface.js";
 
 interface DatadogConfig extends ICollectorConfig {
   host?: string;

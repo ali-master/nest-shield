@@ -10,10 +10,6 @@ export class RollingWindowAggregator {
   private data: Map<string, DataPoint[]> = new Map();
   private windowSize: number = 300000; // 5 minutes default
 
-  constructor() {
-    // No-arg constructor for proper DI
-  }
-
   addValue(key: string, value: number, timestamp: number = Date.now()): void {
     if (!this.data.has(key)) {
       this.data.set(key, []);

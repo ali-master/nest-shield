@@ -1,4 +1,5 @@
-import { OnModuleInit, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
+import type { OnModuleInit } from "@nestjs/common";
 import type {
   PrometheusExporterConstructor,
   OpenMetricsExporterConstructor,
@@ -9,7 +10,7 @@ import type {
   IExporterFactory,
   IExporterConfig,
   IBaseMetricsCollector,
-} from "../types";
+} from "../types/index.js";
 
 @Injectable()
 export class ExporterFactoryService implements IExporterFactory, OnModuleInit {
@@ -28,7 +29,7 @@ export class ExporterFactoryService implements IExporterFactory, OnModuleInit {
     }
 
     try {
-      const exporters = await import("../exporters");
+      const exporters = await import("../exporters/index.js");
       // Use unknown first to safely cast
       this.prometheusExporterClass =
         exporters.PrometheusExporter as unknown as PrometheusExporterConstructor;

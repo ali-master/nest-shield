@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import type { IMetricsCollector, ICollectorConfig } from "../interfaces/collector.interface";
-import type { IMetric } from "../interfaces/metrics.interface";
-import { MetricType } from "../interfaces/metrics.interface";
+import type { IMetricsCollector, ICollectorConfig } from "../interfaces/collector.interface.js";
+import type { IMetric } from "../interfaces/metrics.interface.js";
+import { MetricType } from "../interfaces/metrics.interface.js";
 
 @Injectable()
 export abstract class BaseMetricsCollector implements IMetricsCollector {
@@ -32,6 +32,8 @@ export abstract class BaseMetricsCollector implements IMetricsCollector {
     let metric = this.metrics.get(key);
 
     if (!metric) {
+      const limit = Math.max(1, this.config.maxBufferSize || 10000);
+      if (this.metrics.size >= limit) this.metrics.delete(this.metrics.keys().next().value!);
       metric = {
         name,
         type,
@@ -70,9 +72,17 @@ export abstract class BaseMetricsCollector implements IMetricsCollector {
       m.count = 0;
     }
 
-    m.values.push(value);
+    const capacity = Math.max(1, this.config.maxBufferSize || 1000);
+    m.values[m.count % capacity] = value;
     m.sum += value;
     m.count++;
+    m.bucketBounds ||= [
+      ...(this.config.buckets || [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]),
+    ].sort((a, b) => a - b);
+    m.bucketCounts ||= m.bucketBounds.map(() => 0);
+    m.bucketBounds.forEach((bound: number, index: number) => {
+      if (value <= bound) m.bucketCounts[index]++;
+    });
     m.timestamp = Date.now();
   }
 
@@ -85,7 +95,8 @@ export abstract class BaseMetricsCollector implements IMetricsCollector {
       m.count = 0;
     }
 
-    m.values.push(value);
+    const capacity = Math.max(1, this.config.maxBufferSize || 1000);
+    m.values[m.count % capacity] = value;
     m.sum += value;
     m.count++;
     m.timestamp = Date.now();

@@ -1,4 +1,4 @@
-import type { IMetric } from "./metrics.interface";
+import type { IMetric } from "./metrics.interface.js";
 
 export interface IMetricsCollector {
   increment: (metric: string, value?: number, labels?: Record<string, string>) => void;

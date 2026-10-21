@@ -1,3 +1,3 @@
-export * from "./aggregator.factory";
-export * from "./collector.factory";
-export * from "./exporter.factory";
+export * from "./aggregator.factory.js";
+export * from "./collector.factory.js";
+export * from "./exporter.factory.js";

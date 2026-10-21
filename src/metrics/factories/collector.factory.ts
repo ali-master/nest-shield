@@ -1,5 +1,6 @@
-import { OnModuleInit, Injectable } from "@nestjs/common";
-import type { IMetricsCollector } from "../../interfaces";
+import { Injectable } from "@nestjs/common";
+import type { OnModuleInit } from "@nestjs/common";
+import type { IMetricsCollector } from "../../interfaces/index.js";
 import type {
   StatsDCollectorConstructor,
   PrometheusCollectorConstructor,
@@ -15,7 +16,7 @@ import type {
   DatadogCollectorConstructor,
   CustomCollectorConstructor,
   CloudWatchCollectorConstructor,
-} from "../types";
+} from "../types/index.js";
 
 export class NoOpMetricsCollector implements IMetricsCollector {
   increment(): void {}
@@ -44,7 +45,7 @@ export class CollectorFactoryService implements ICollectorFactory, OnModuleInit 
     }
 
     try {
-      const collectors = await import("../collectors");
+      const collectors = await import("../collectors/index.js");
       // Use unknown first to safely cast
       this.prometheusCollectorClass =
         collectors.PrometheusCollector as unknown as PrometheusCollectorConstructor;

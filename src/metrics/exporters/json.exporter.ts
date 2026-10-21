@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type { IMetricsExporter, IExporterConfig } from "../interfaces/exporter.interface";
-import type { BaseMetricsCollector } from "../collectors/base.collector";
+import type { IMetricsExporter, IExporterConfig } from "../interfaces/exporter.interface.js";
+import type { BaseMetricsCollector } from "../collectors/base.collector.js";
 
 @Injectable()
 export class JsonExporter implements IMetricsExporter {

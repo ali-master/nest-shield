@@ -1,4 +1,4 @@
-import type { IMetricsCollector } from "../../interfaces";
+import type { IMetricsCollector } from "../../interfaces/index.js";
 
 export interface IEnhancedMetricsCollector extends IMetricsCollector {
   connect?: () => Promise<void>;

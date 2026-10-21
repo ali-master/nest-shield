@@ -1,16 +1,17 @@
 import type { OnModuleInit, OnModuleDestroy } from "@nestjs/common";
-import { Injectable } from "@nestjs/common";
-import type { IMetricsCollector } from "../interfaces";
-import { InjectShieldLogger, InjectShieldConfig } from "../core/injection.decorators";
-import type { ShieldLoggerService } from "./shield-logger.service";
+import { Injectable, Optional, Inject } from "@nestjs/common";
+import { DI_TOKENS } from "../core/di-tokens.js";
+import type { IMetricsCollector } from "../interfaces/index.js";
+import { InjectShieldLogger, InjectShieldConfig } from "../core/injection.decorators.js";
+import type { ShieldLoggerService } from "./shield-logger.service.js";
 import type {
   MetricValue,
   MetricLabels,
   IMetricsServiceOptions,
   IMetricsHealth,
   IEnhancedMetricsConfig,
-} from "../metrics/types";
-import { MetricsManagerService } from "../metrics/services";
+} from "../metrics/types/index.js";
+import { MetricsManagerService } from "../metrics/services/index.js";
 
 @Injectable()
 export class MetricsService implements IMetricsCollector, OnModuleInit, OnModuleDestroy {
@@ -20,6 +21,7 @@ export class MetricsService implements IMetricsCollector, OnModuleInit, OnModule
   constructor(
     @InjectShieldConfig() private readonly options: IMetricsServiceOptions,
     @InjectShieldLogger() private readonly logger: ShieldLoggerService,
+    @Optional() @Inject(DI_TOKENS.METRICS_COLLECTOR) collector?: IMetricsCollector,
   ) {
     this.config = this.options.metrics || { enabled: false, type: "prometheus" };
 
@@ -28,6 +30,7 @@ export class MetricsService implements IMetricsCollector, OnModuleInit, OnModule
       this.config,
       this.logger,
       this.options.advanced?.adaptiveProtection?.anomalyDetection,
+      collector,
     );
   }
 

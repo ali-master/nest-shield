@@ -1,7 +1,7 @@
 import { Logger, Injectable } from "@nestjs/common";
 import * as dgram from "dgram";
-import { BaseMetricsCollector } from "./base.collector";
-import type { ICollectorConfig } from "../interfaces/collector.interface";
+import { BaseMetricsCollector } from "./base.collector.js";
+import type { ICollectorConfig } from "../interfaces/collector.interface.js";
 
 interface StatsDConfig extends ICollectorConfig {
   host?: string;
