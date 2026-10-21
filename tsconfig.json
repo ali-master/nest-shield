@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
-    "module": "commonjs",
-    "declaration": true,
+    "module": "NodeNext",
+    "declaration": false,
     "strict": false,
     "noImplicitAny": false,
     "noUnusedLocals": false,
@@ -9,15 +9,27 @@
     "strictNullChecks": true,
     "forceConsistentCasingInFileNames": true,
     "strictBindCallApply": true,
-    "types": ["node", "jest"],
+    "types": [
+      "node"
+    ],
     "noLib": false,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
-    "target": "ES2021",
+    "target": "ES2022",
     "sourceMap": false,
     "outDir": "./dist",
-    "allowSyntheticDefaultImports": true
+    "allowSyntheticDefaultImports": true,
+    "moduleResolution": "NodeNext",
+    "skipLibCheck": true,
+    "noEmitOnError": true,
+    "verbatimModuleSyntax": true
   },
-  "include": ["src/**/*", "test/**/*"],
-  "exclude": ["node_modules", "examples/**/*"]
+  "include": [
+    "src/**/*",
+    "test/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "examples/**/*"
+  ]
 }

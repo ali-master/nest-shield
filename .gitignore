@@ -17,3 +17,7 @@ npm-debug.log
 .claude
 CLAUDE.md
 .code
+
+# compiled test fixtures
+.test-dist
+venv

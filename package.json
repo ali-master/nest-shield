@@ -28,144 +28,136 @@
     "fastify"
   ],
   "scripts": {
-    "prebuild": "bunx rimraf dist",
+    "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "tsc -p tsconfig.build.json",
-    "test": "jest",
-    "test:unit": "jest --config ./test/jest-unit.json",
-    "test:e2e": "jest --config ./test/jest-e2e.json --runInBand",
-    "format": "vp fmt \"**/*.ts\"",
-    "format:check": "vp fmt --check \"**/*.ts\"",
-    "lint": "vp lint \"src/**/*.ts\"",
-    "lint:fix": "bun run lint --fix",
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "npm run build:test && vp test run",
+    "test:unit": "npm run build:test && vp test run .test-dist/test/services .test-dist/test/storage .test-dist/test/modules .test-dist/test/anomaly-detection .test-dist/test/common .test-dist/test/metrics",
+    "test:e2e": "npm run build:test && vp test run .test-dist/test/e2e",
+    "format": "vp fmt",
+    "format:check": "vp fmt --check",
+    "lint": "vp lint src test",
+    "lint:fix": "npm run lint -- --fix",
     "typecheck": "tsc --noEmit",
-    "prepublish:next": "bun run build",
-    "publish:next": "bun publish --access public --tag next",
-    "prepublish:npm": "bun run build",
-    "publish:npm": "bun publish --access public",
-    "prerelease": "bun run build",
+    "prepublishOnly": "npm run build",
+    "publish:next": "npm publish --access public --tag next",
+    "publish:npm": "npm publish --access public",
+    "prerelease": "npm run build",
     "release": "release-it",
-    "prepare": "simple-git-hooks install",
-    "preinstall": "npx is-ci || npx only-allow bun"
+    "prepare": "simple-git-hooks",
+    "build:all": "npm run build && npm run build --workspace playground",
+    "typecheck:all": "npm run typecheck && npm run typecheck --workspace playground",
+    "lint:all": "vp lint src test playground/src scripts",
+    "test:package": "npm run build && node scripts/check-package.mjs"
   },
   "dependencies": {
-    "@nestjs/platform-express": "^11.1.27",
-    "@nestjs/platform-fastify": "^11.1.27",
-    "ioredis": "^5.11.1",
+    "@aws-sdk/client-cloudwatch": "^3.1154.0",
+    "ioredis": "^6.0.0",
     "memjs": "^1.3.2",
     "node-cache": "^5.1.2",
-    "opossum": "^9.0.0",
-    "rate-limiter-flexible": "^11.2.0",
-    "uuid": "^14.0.0"
-  },
-  "optionalDependencies": {
-    "@nestjs/event-emitter": "^3.1.0",
-    "@nestjs/schedule": "^6.1.3",
-    "@nestjs/swagger": "^11.4.4",
-    "@nestjs/websockets": "^11.1.27",
-    "socket.io": "^4.8.3"
+    "opossum": "^10.0.0",
+    "rate-limiter-flexible": "^11.2.3",
+    "uuid": "^14.0.3",
+    "socket.io": "^4.8.4",
+    "@types/memjs": "^1.3.3",
+    "@types/opossum": "^8.1.9",
+    "class-validator": "^0.15.1",
+    "class-transformer": "^0.5.1"
   },
   "devDependencies": {
-    "@commitlint/cli": "21.0.2",
-    "@commitlint/config-angular": "21.0.2",
-    "@nestjs/common": "11.1.27",
-    "@nestjs/core": "11.1.27",
-    "@nestjs/testing": "11.1.27",
-    "@types/express": "^5.0.6",
-    "@types/jest": "30.0.0",
-    "@types/memjs": "^1.3.3",
-    "@types/node": "25.9.3",
-    "@types/opossum": "^8.1.9",
-    "@types/uuid": "^11.0.0",
-    "fastify": "^5.8.5",
-    "globals": "17.6.0",
-    "jest": "30.4.2",
-    "lint-staged": "17.0.7",
+    "@commitlint/cli": "21.2.4",
+    "@commitlint/config-angular": "21.2.4",
+    "@nestjs/common": "11.2.7",
+    "@nestjs/core": "11.2.7",
+    "@nestjs/testing": "11.2.7",
+    "@types/node": "22.20.5",
+    "fastify": "5.12.7",
+    "lint-staged": "17.6.0",
     "reflect-metadata": "0.2.2",
-    "release-it": "20.2.0",
+    "release-it": "21.1.1",
     "rxjs": "7.8.2",
-    "simple-git-hooks": "2.13.1",
-    "ts-jest": "29.4.11",
-    "typescript": "6.0.3",
-    "vite-plus": "^0.2.1"
+    "simple-git-hooks": "2.14.0",
+    "typescript": "7.0.2",
+    "vite-plus": "1.3.0",
+    "@nestjs/platform-express": "11.2.7",
+    "@nestjs/platform-fastify": "11.2.7",
+    "@types/express": "5.0.6",
+    "@nestjs/event-emitter": "3.1.0",
+    "@nestjs/schedule": "6.1.3",
+    "@nestjs/swagger": "11.4.7",
+    "@nestjs/websockets": "11.2.7",
+    "@nestjs/platform-socket.io": "11.2.7"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "require": "./dist/index.js",
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     },
     "./core": {
-      "require": "./dist/core/index.js",
-      "import": "./dist/core/index.js",
-      "types": "./dist/core/index.d.ts"
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
     },
     "./decorators": {
-      "require": "./dist/decorators/index.js",
-      "import": "./dist/decorators/index.js",
-      "types": "./dist/decorators/index.d.ts"
+      "types": "./dist/decorators/index.d.ts",
+      "default": "./dist/decorators/index.js"
     },
     "./services": {
-      "require": "./dist/services/index.js",
-      "import": "./dist/services/index.js",
-      "types": "./dist/services/index.d.ts"
+      "types": "./dist/services/index.d.ts",
+      "default": "./dist/services/index.js"
     },
     "./metrics": {
-      "require": "./dist/metrics/index.js",
-      "import": "./dist/metrics/index.js",
-      "types": "./dist/metrics/index.d.ts"
+      "types": "./dist/metrics/index.d.ts",
+      "default": "./dist/metrics/index.js"
     },
     "./metrics/aggregators": {
-      "require": "./dist/metrics/aggregators/index.js",
-      "import": "./dist/metrics/aggregators/index.js",
-      "types": "./dist/metrics/aggregators/index.d.ts"
+      "types": "./dist/metrics/aggregators/index.d.ts",
+      "default": "./dist/metrics/aggregators/index.js"
     },
     "./anomaly-detection": {
-      "require": "./dist/anomaly-detection/index.js",
-      "import": "./dist/anomaly-detection/index.js",
-      "types": "./dist/anomaly-detection/index.d.ts"
+      "types": "./dist/anomaly-detection/index.d.ts",
+      "default": "./dist/anomaly-detection/index.js"
     },
     "./storage": {
-      "require": "./dist/storage/index.js",
-      "import": "./dist/storage/index.js",
-      "types": "./dist/storage/index.d.ts"
+      "types": "./dist/storage/index.d.ts",
+      "default": "./dist/storage/index.js"
     },
     "./interfaces": {
-      "require": "./dist/interfaces/index.js",
-      "import": "./dist/interfaces/index.js",
-      "types": "./dist/interfaces/index.d.ts"
+      "types": "./dist/interfaces/index.d.ts",
+      "default": "./dist/interfaces/index.js"
     },
     "./adapters": {
-      "require": "./dist/adapters/index.js",
-      "import": "./dist/adapters/index.js",
-      "types": "./dist/adapters/index.d.ts"
+      "types": "./dist/adapters/index.d.ts",
+      "default": "./dist/adapters/index.js"
     },
     "./interceptors": {
-      "require": "./dist/interceptors/index.js",
-      "import": "./dist/interceptors/index.js",
-      "types": "./dist/interceptors/index.d.ts"
+      "types": "./dist/interceptors/index.d.ts",
+      "default": "./dist/interceptors/index.js"
     },
     "./guards": {
-      "require": "./dist/guards/shield.guard.js",
-      "import": "./dist/guards/shield.guard.js",
-      "types": "./dist/guards/shield.guard.d.ts"
+      "types": "./dist/guards/shield.guard.d.ts",
+      "default": "./dist/guards/shield.guard.js"
     },
     "./monitoring": {
-      "require": "./dist/modules/monitoring.module.js",
-      "import": "./dist/modules/monitoring.module.js",
-      "types": "./dist/modules/monitoring.module.d.ts"
+      "types": "./dist/modules/monitoring.module.d.ts",
+      "default": "./dist/modules/monitoring.module.js"
     }
   },
   "peerDependencies": {
-    "@nestjs/common": "^10.0.0 || ^11.0.0",
-    "@nestjs/core": "^10.0.0 || ^11.0.0",
+    "@nestjs/common": "^10.0.0 || ^11.0.0 || ^12.0.0",
+    "@nestjs/core": "^10.0.0 || ^11.0.0 || ^12.0.0",
     "reflect-metadata": "^0.1.13 || ^0.2.0",
-    "rxjs": "^7.2.0"
+    "rxjs": "^7.2.0",
+    "@nestjs/websockets": "^10.0.0 || ^11.0.0 || ^12.0.0",
+    "@nestjs/platform-socket.io": "^10.0.0 || ^11.0.0 || ^12.0.0",
+    "@nestjs/event-emitter": "^3.1.0 || ^12.0.0",
+    "@nestjs/schedule": "^6.1.0 || ^12.0.0",
+    "@nestjs/swagger": "^8.1.0 || ^11.4.0 || ^12.0.0"
   },
   "simple-git-hooks": {
-    "pre-commit": "bunx lint-staged",
-    "commit-msg": "bunx commitlint --edit $1"
+    "pre-commit": "npx --no-install lint-staged",
+    "commit-msg": "npx --no-install commitlint --edit $1"
   },
   "lint-staged": {
     "*.ts": [
@@ -189,12 +181,31 @@
       "breaking change": "Breaking changes"
     }
   },
-  "packageManager": "bun@1.3.14",
+  "packageManager": "npm@11.16.0",
   "publishConfig": {
     "access": "public"
   },
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || ^26.0.0"
+  },
+  "workspaces": [
+    "playground"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "docs/compatibility.md",
+    "docs/http-adapters.md"
+  ],
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@latest",
-    "vitest": "4.1.9"
+    "basic-ftp": "6.2.3",
+    "vite": "npm:@voidzero-dev/vite-plus-core@1.3.0",
+    "vitest": "5.0.5",
+    "@nestjs/swagger": {
+      "js-yaml": "5.5.0"
+    },
+    "fastify": "$fastify"
   }
 }
