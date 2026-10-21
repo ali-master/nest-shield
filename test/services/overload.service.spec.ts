@@ -1,15 +1,16 @@
+import { describe, it, expect, beforeEach, afterEach, vi as jest } from "vite-plus/test";
 import type { TestingModule } from "@nestjs/testing";
 import { Test } from "@nestjs/testing";
-import { OverloadService } from "../../src/services/overload.service";
-import { MetricsService } from "../../src/services/metrics.service";
-import { OverloadException } from "../../src/core/exceptions";
-import { SHIELD_MODULE_OPTIONS, ShedStrategy } from "../../src/core/constants";
+import { OverloadService } from "../../src/services/overload.service.js";
+import { MetricsService } from "../../src/services/metrics.service.js";
+import { OverloadException } from "../../src/core/exceptions.js";
+import { SHIELD_MODULE_OPTIONS, ShedStrategy } from "../../src/core/constants.js";
 import {
   waitFor,
   MockMetricsCollector,
   createMockProtectionContext,
-} from "../../src/test-utils/mocks";
-import { TEST_OVERLOAD_OPTIONS } from "../../src/test-utils/fixtures";
+} from "../../src/test-utils/mocks.js";
+import { TEST_OVERLOAD_OPTIONS } from "../../src/test-utils/fixtures.js";
 
 describe("OverloadService", () => {
   let service: OverloadService;
@@ -139,15 +140,19 @@ describe("OverloadService", () => {
 
       // Fill queue
       const _queuedRequests = [
-        service.acquire(context, config),
-        service.acquire(context, config),
-        service.acquire(context, config),
+        service.acquire(context, config).catch((error) => error),
+        service.acquire(context, config).catch((error) => error),
+        service.acquire(context, config).catch((error) => error),
       ];
 
       // Next request should be rejected
       await expect(service.acquire(context, config)).rejects.toThrow(OverloadException);
 
       expect(metricsCollector.getMetric("test.overload_queue_full")).toBe(1);
+      service.clearQueue();
+      expect(
+        (await Promise.all(_queuedRequests)).every((error) => error instanceof OverloadException),
+      ).toBe(true);
     });
 
     it("should respect disabled overload protection", async () => {
@@ -179,7 +184,7 @@ describe("OverloadService", () => {
 
       try {
         await timeoutPromise;
-        fail("Should have thrown OverloadException");
+        throw new Error("Should have thrown OverloadException");
       } catch (error) {
         expect(error).toBeInstanceOf(OverloadException);
         expect(error.message).toMatch(/timeout|queue cleared/i);
@@ -369,7 +374,7 @@ describe("OverloadService", () => {
       await service.acquire(context, config);
 
       // Now queue a request that will use the priority function
-      const _queuedPromise = service.acquire(context, config).catch(() => {});
+      void service.acquire(context, config).catch(() => {});
 
       // Give time for request to be queued and processed
       await waitFor(50);
@@ -428,13 +433,13 @@ describe("OverloadService", () => {
       await service.acquire(createMockProtectionContext(), config);
 
       // Queue requests to reach capacity
-      const _promise1 = service.acquire(createMockProtectionContext(), config).catch(() => {});
-      const _promise2 = service.acquire(createMockProtectionContext(), config).catch(() => {});
+      void service.acquire(createMockProtectionContext(), config).catch(() => {});
+      void service.acquire(createMockProtectionContext(), config).catch(() => {});
 
       await waitFor(50);
 
       // This should trigger the custom shed function
-      const _promise3 = service.acquire(createMockProtectionContext(), config).catch(() => {});
+      void service.acquire(createMockProtectionContext(), config).catch(() => {});
 
       await waitFor(50);
 
@@ -480,7 +485,7 @@ describe("OverloadService", () => {
 
       // Initial threshold
       let status = adaptiveService.getStatus();
-      const _initialThreshold = status.adaptiveThreshold;
+      expect(status.adaptiveThreshold).toBeGreaterThan(0);
 
       // Create moderate load to test functionality
       const contexts = Array(5)
@@ -685,7 +690,8 @@ describe("OverloadService", () => {
 
       // Verify queue was shuffled (hard to test randomness directly)
       const status = service.getStatus();
-      expect(status.queueLength).toBeGreaterThanOrEqual(0);
+      expect(status.queueLength).toBe(5);
+      service.clearQueue();
 
       // Wait for promises to resolve
       await Promise.allSettled(promises);

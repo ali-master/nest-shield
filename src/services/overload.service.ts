@@ -1,25 +1,29 @@
 import { Injectable, Inject } from "@nestjs/common";
+import type { OnModuleDestroy } from "@nestjs/common";
 import type {
   IProtectionResult,
   IProtectionContext,
   IOverloadConfig,
-} from "../interfaces/shield-config.interface";
-import { ShedStrategy } from "../core/constants";
-import { DI_TOKENS } from "../core/di-tokens";
-import { OverloadException } from "../core/exceptions";
-import type { IMetricsCollector } from "../interfaces";
+} from "../interfaces/shield-config.interface.js";
+import { ShedStrategy } from "../core/constants.js";
+import { DI_TOKENS } from "../core/di-tokens.js";
+import { OverloadException } from "../core/exceptions.js";
+import type { IMetricsCollector } from "../interfaces/index.js";
 
 interface QueueItem {
   context: IProtectionContext;
+  config: IOverloadConfig;
   priority: number;
   timestamp: number;
   resolve: (value: IProtectionResult) => void;
   reject: (error: any) => void;
   timeoutId?: NodeJS.Timeout;
+  cleanup?: () => void;
 }
 
 @Injectable()
-export class OverloadService {
+export class OverloadService implements OnModuleDestroy {
+  private adjustmentTimer?: ReturnType<typeof setInterval>;
   private globalConfig: IOverloadConfig;
   private currentRequests = 0;
   private queue: QueueItem[] = [];
@@ -38,7 +42,7 @@ export class OverloadService {
     @Inject(DI_TOKENS.METRICS_SERVICE) private readonly metricsService: IMetricsCollector,
   ) {
     this.globalConfig = this.options.overload || {};
-    this.adaptiveThreshold = this.globalConfig.maxConcurrentRequests || 1000;
+    this.adaptiveThreshold = this.globalConfig.maxConcurrentRequests ?? 1000;
 
     if (this.globalConfig.adaptiveThreshold?.enabled) {
       this.startAdaptiveThresholdAdjustment();
@@ -75,7 +79,7 @@ export class OverloadService {
       };
     }
 
-    const maxQueueSize = mergedConfig.maxQueueSize || 1000;
+    const maxQueueSize = mergedConfig.maxQueueSize ?? 1000;
 
     if (this.queue.length >= maxQueueSize) {
       this.metricsService.increment("overload_queue_full");
@@ -120,11 +124,27 @@ export class OverloadService {
       const priority = this.calculatePriority(context, config);
       const queueItem: QueueItem = {
         context,
+        config,
         priority,
         timestamp: Date.now(),
         resolve,
         reject,
       };
+
+      const response = context.response?.raw || context.response;
+      const cancel = (): void => {
+        this.removeFromQueue(queueItem);
+        reject(new OverloadException("Client disconnected while queued"));
+      };
+      queueItem.cleanup = () => {
+        if (queueItem.timeoutId) clearTimeout(queueItem.timeoutId);
+        response?.off?.("close", cancel);
+      };
+      if (response?.destroyed) {
+        reject(new OverloadException("Client disconnected while queued"));
+        return;
+      }
+      response?.once?.("close", cancel);
 
       // Calculate adaptive timeout based on current queue processing speed
       const adaptiveTimeout = this.calculateAdaptiveTimeout(config);
@@ -159,16 +179,16 @@ export class OverloadService {
   private processQueue(): void {
     if (this.queue.length === 0) return;
 
-    const maxConcurrent = this.getMaxConcurrentRequests(this.globalConfig);
     const processStartTime = Date.now();
 
-    while (this.currentRequests < maxConcurrent && this.queue.length > 0) {
+    while (
+      this.queue.length > 0 &&
+      this.currentRequests < this.getMaxConcurrentRequests(this.queue[0].config)
+    ) {
       const item = this.queue.shift();
       if (!item) break;
 
-      if (item.timeoutId) {
-        clearTimeout(item.timeoutId);
-      }
+      item.cleanup?.();
 
       const waitTime = Date.now() - item.timestamp;
 
@@ -193,6 +213,7 @@ export class OverloadService {
   }
 
   private removeFromQueue(item: QueueItem): void {
+    item.cleanup?.();
     const index = this.queue.indexOf(item);
     if (index > -1) {
       this.queue.splice(index, 1);
@@ -205,15 +226,7 @@ export class OverloadService {
       return config.priorityFunction(context);
     }
 
-    const priorityHeader = context.headers["x-priority"] || context.headers["x-request-priority"];
-    if (priorityHeader) {
-      const priority = parseInt(priorityHeader, 10);
-      if (!isNaN(priority)) {
-        return priority;
-      }
-    }
-
-    return context.metadata?.priority || 5;
+    return context.priority ?? context.metadata?.priority ?? 5;
   }
 
   private sortQueue(config: IOverloadConfig): void {
@@ -223,7 +236,7 @@ export class OverloadService {
         break;
 
       case ShedStrategy.LIFO:
-        this.queue.reverse();
+        this.queue.sort((a, b) => b.timestamp - a.timestamp);
         break;
 
       case ShedStrategy.RANDOM:
@@ -249,7 +262,7 @@ export class OverloadService {
     if (config.adaptiveThreshold?.enabled) {
       return Math.floor(this.adaptiveThreshold * this.healthScore);
     }
-    return config.maxConcurrentRequests || 1000;
+    return config.maxConcurrentRequests ?? 1000;
   }
 
   private async updateHealthScore(config: IOverloadConfig): Promise<void> {
@@ -270,7 +283,7 @@ export class OverloadService {
         this.healthScore = 0.5;
       }
     } else {
-      const utilizationRate = this.currentRequests / (config.maxConcurrentRequests || 1000);
+      const utilizationRate = this.currentRequests / (config.maxConcurrentRequests ?? 1000);
       const queuePressure = this.queue.length / (config.maxQueueSize || 1000);
 
       // Factor in queue processing efficiency
@@ -298,7 +311,7 @@ export class OverloadService {
     const config = this.globalConfig.adaptiveThreshold;
     if (!config) return;
 
-    setInterval(() => {
+    this.adjustmentTimer = setInterval(() => {
       const targetUtilization = 0.8;
       const currentUtilization = this.currentRequests / this.adaptiveThreshold;
 
@@ -319,7 +332,7 @@ export class OverloadService {
   }
 
   private calculateAdaptiveTimeout(config: IOverloadConfig): number {
-    const baseTimeout = config.queueTimeout || 30000;
+    const baseTimeout = config.queueTimeout ?? 30000;
 
     // If no processing history, use base timeout
     if (this.processingStats.totalProcessed === 0) {
@@ -369,14 +382,18 @@ export class OverloadService {
         : alpha * waitTime + (1 - alpha) * this.processingStats.averageProcessingTime;
   }
 
+  /** Stops background adjustment and rejects queued work when the application closes. */
+  onModuleDestroy(): void {
+    if (this.adjustmentTimer) clearInterval(this.adjustmentTimer);
+    this.clearQueue();
+  }
+
   clearQueue(): void {
     const clearedCount = this.queue.length;
     while (this.queue.length > 0) {
       const item = this.queue.shift();
       if (item) {
-        if (item.timeoutId) {
-          clearTimeout(item.timeoutId);
-        }
+        item.cleanup?.();
         item.reject(new OverloadException("Queue cleared"));
       }
     }
