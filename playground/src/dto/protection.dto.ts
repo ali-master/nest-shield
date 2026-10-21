@@ -9,7 +9,7 @@ import {
   Min,
   Max,
 } from "class-validator";
-import { ProtectionLevel } from "./common.dto";
+import { ProtectionLevel } from "./common.dto.js";
 
 export enum SheddingStrategy {
   FIFO = "fifo",

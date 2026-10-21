@@ -1,8 +1,7 @@
 import { Controller, Post, Body, Get, Logger, Inject } from "@nestjs/common";
 import { ApiOperation, ApiTags, ApiResponse, ApiBody } from "@nestjs/swagger";
 import { Shield } from "@usex/nest-shield";
-import type { IAnomalyData } from "@usex/nest-shield/anomaly-detection/interfaces/anomaly.interface";
-import type { IAnomalyDetector } from "@usex/nest-shield/anomaly-detection/interfaces/detector.interface";
+import type { IAnomalyData } from "@usex/nest-shield/anomaly-detection";
 
 @ApiTags("KNN Anomaly Detection")
 @Controller("knn")

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Query } from "@nestjs/common";
+import { Controller, Get, Post, Body } from "@nestjs/common";
 import { Shield, ShieldContext, Priority, BypassShield } from "@usex/nest-shield/decorators";
 import type { IProtectionContext } from "@usex/nest-shield/interfaces";
 import {
@@ -155,7 +155,7 @@ export class AdvancedController {
           rejected: queue.rejectedRequests,
           lastProcessed: new Date(queue.lastProcessedTime).toISOString(),
           utilization: queue.level.maxConcurrent
-            ? ((queue.currentRequests / queue.level.maxConcurrent) * 100).toFixed(2) + "%"
+            ? `${((queue.currentRequests / queue.level.maxConcurrent) * 100).toFixed(2)}%`
             : "0%",
         })),
       },

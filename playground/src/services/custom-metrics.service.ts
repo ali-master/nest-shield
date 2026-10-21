@@ -245,7 +245,7 @@ export class CustomMetricsService {
     for (const [key, histogram] of Object.entries(metrics.histograms)) {
       for (const [bucket, count] of Object.entries(histogram.buckets)) {
         const bucketKey =
-          bucket === "+Inf" ? key + '_bucket{le="+Inf"}' : key + `_bucket{le="${bucket}"}`;
+          bucket === "+Inf" ? `${key}_bucket{le="+Inf"}` : `${key}_bucket{le="${bucket}"}`;
         output += `${bucketKey} ${count}\n`;
       }
       output += `${key}_sum ${histogram.sum}\n`;
@@ -271,7 +271,7 @@ export class CustomMetricsService {
     output += "# TYPE histogram histogram\n";
     output += "# TYPE summary summary\n";
 
-    return output + this.formatPrometheus(metrics) + "# EOF\n";
+    return `${output + this.formatPrometheus(metrics)}# EOF\n`;
   }
 
   private formatStatsd(metrics: MetricData): string[] {

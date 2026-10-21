@@ -8,7 +8,7 @@ import {
   HttpException,
   HttpStatus,
 } from "@nestjs/common";
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam } from "@nestjs/swagger";
+import { ApiTags, ApiOperation, ApiQuery, ApiParam } from "@nestjs/swagger";
 import { Shield } from "@usex/nest-shield";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 

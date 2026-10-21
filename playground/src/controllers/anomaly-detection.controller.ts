@@ -172,7 +172,7 @@ export class AnomalyDetectionController {
       message: "Z-Score anomaly detection test",
       threshold: thresholdValue,
       totalDataPoints: allData.length,
-      detectionResults: detectionResults,
+      detectionResults,
       anomaliesDetected: detectionResults.length,
       timestamp: new Date().toISOString(),
     };

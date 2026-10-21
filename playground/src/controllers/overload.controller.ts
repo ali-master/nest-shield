@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Query } from "@nestjs/common";
 import { Overload, Priority, ShieldContext, OverloadInfo } from "@usex/nest-shield";
 import type { IProtectionContext } from "@usex/nest-shield";
-import { MockExternalService } from "../services/mock-external.service";
+import { MockExternalService } from "../services/mock-external.service.js";
 
 @Controller("overload")
 export class OverloadController {

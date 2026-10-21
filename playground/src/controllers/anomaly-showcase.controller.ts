@@ -115,7 +115,7 @@ export class AnomalyShowcaseController {
 
     // Simulate Z-Score detection via DI injection
     const mean = values.reduce((sum, val) => sum + val, 0) / values.length;
-    const variance = values.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / values.length;
+    const variance = values.reduce((sum, val) => sum + (val - mean) ** 2, 0) / values.length;
     const stdDev = Math.sqrt(variance);
 
     const detectionResults = values.map((value, index) => {
@@ -173,7 +173,7 @@ export class AnomalyShowcaseController {
     if (adaptive) {
       const mean = values.reduce((sum, val) => sum + val, 0) / values.length;
       const stdDev = Math.sqrt(
-        values.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / values.length,
+        values.reduce((sum, val) => sum + (val - mean) ** 2, 0) / values.length,
       );
       actualUpperThreshold = mean + 2 * stdDev;
       actualLowerThreshold = mean - 2 * stdDev;
@@ -585,7 +585,7 @@ export class AnomalyShowcaseController {
   private simulateZScoreDetection(values: number[]) {
     const mean = values.reduce((sum, val) => sum + val, 0) / values.length;
     const stdDev = Math.sqrt(
-      values.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / values.length,
+      values.reduce((sum, val) => sum + (val - mean) ** 2, 0) / values.length,
     );
     return values.map((value) => ({ isAnomaly: Math.abs(value - mean) / stdDev > 2 }));
   }

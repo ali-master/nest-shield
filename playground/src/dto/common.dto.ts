@@ -1,14 +1,4 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import {
-  IsNumber,
-  IsString,
-  IsOptional,
-  IsBoolean,
-  IsEnum,
-  IsArray,
-  Min,
-  Max,
-} from "class-validator";
 
 export enum ProtectionLevel {
   LOW = "low",

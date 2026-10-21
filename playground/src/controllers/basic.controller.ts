@@ -17,7 +17,7 @@ Demonstrates basic NestShield protection with both rate limiting and throttling.
 
 **Protection Configuration:**
 - Rate Limit: 10 requests per minute (fixed window)
-- Throttle: 5 requests per 30 seconds (token bucket)
+- Throttle: 5 requests per 30 seconds (fixed window)
 
 **Test this endpoint by:**
 1. Send multiple rapid requests to see throttling in action
@@ -137,13 +137,13 @@ Demonstrates the @BypassShield decorator that completely disables NestShield pro
   }
 
   @Get("health")
+  @BypassShield()
   @ApiOperation({
     summary: "Health check endpoint",
     description: `
 Simple health check endpoint that shows server status and uptime.
 
-**Note:** This endpoint has no explicit protection configuration,
-so it uses the global protection settings (if any).
+**Note:** Liveness checks bypass request quotas.
 `,
   })
   @ApiResponse({

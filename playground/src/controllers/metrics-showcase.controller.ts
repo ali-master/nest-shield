@@ -12,7 +12,7 @@ import type {
   RollingWindowAggregator,
   PercentileAggregator,
 } from "@usex/nest-shield/metrics/aggregators";
-import { CustomMetricsService } from "../services/custom-metrics.service";
+import { CustomMetricsService } from "../services/custom-metrics.service.js";
 
 /**
  * Metrics Showcase Controller
@@ -510,8 +510,7 @@ nest_shield_circuit_breaker_state{name="database"} 0.5
       standardDeviation: parseFloat(
         Math.sqrt(
           values.reduce(
-            (sum, val) =>
-              sum + Math.pow(val - values.reduce((s, v) => s + v, 0) / values.length, 2),
+            (sum, val) => sum + (val - values.reduce((s, v) => s + v, 0) / values.length) ** 2,
             0,
           ) / values.length,
         ).toFixed(4),

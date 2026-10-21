@@ -6,7 +6,7 @@ import {
   CircuitBreakerInfo,
 } from "@usex/nest-shield";
 import type { IProtectionContext, ICircuitBreakerInfo } from "@usex/nest-shield";
-import { MockExternalService } from "../services/mock-external.service";
+import { MockExternalService } from "../services/mock-external.service.js";
 
 @Controller("circuit-breaker")
 export class CircuitBreakerController {

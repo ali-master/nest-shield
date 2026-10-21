@@ -1,7 +1,6 @@
 import { Controller, Get, Post, Body, Query } from "@nestjs/common";
 import {
   Shield,
-  ProtectEndpoint,
   Priority,
   ShieldContext,
   ShieldMetrics,
@@ -18,8 +17,8 @@ import type {
   IOverloadInfo,
   IShieldMetrics,
 } from "@usex/nest-shield";
-import { MockExternalService } from "../services/mock-external.service";
-import { TestService } from "../services/test.service";
+import { MockExternalService } from "../services/mock-external.service.js";
+import { TestService } from "../services/test.service.js";
 
 @Controller("combined")
 export class CombinedProtectionController {

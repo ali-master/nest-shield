@@ -9,7 +9,7 @@ import {
   Min,
   Max,
 } from "class-validator";
-import { AttackType, DetectorType } from "./common.dto";
+import { AttackType, DetectorType } from "./common.dto.js";
 
 /**
  * DTO for custom metric collection in anomaly detection

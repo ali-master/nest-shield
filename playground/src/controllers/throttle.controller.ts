@@ -129,12 +129,12 @@ export class ThrottleController {
     ttl: 300, // 5 minutes
     limit: 10,
     keyGenerator: (context: IProtectionContext) => {
-      const sessionId = context.headers["x-session-id"] || context.headers["authorization"];
+      const sessionId = context.headers["x-session-id"] || context.headers.authorization;
       return `throttle:session:${sessionId || "anonymous"}`;
     },
   })
   perSessionThrottle(@ShieldContext() context: IProtectionContext) {
-    const sessionId = context.headers["x-session-id"] || context.headers["authorization"];
+    const sessionId = context.headers["x-session-id"] || context.headers.authorization;
 
     return {
       message: "Throttling per session: 10 requests per 5 minutes",

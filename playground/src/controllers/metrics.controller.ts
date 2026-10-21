@@ -3,7 +3,7 @@ import { ApiTags, ApiOperation, ApiResponse } from "@nestjs/swagger";
 import { ShieldMetrics } from "@usex/nest-shield";
 import { InjectMetrics } from "@usex/nest-shield/core";
 import type { MetricsService } from "@usex/nest-shield";
-import { CustomMetricsService } from "../services/custom-metrics.service";
+import { CustomMetricsService } from "../services/custom-metrics.service.js";
 
 @ApiTags("Metrics")
 @Controller("metrics")

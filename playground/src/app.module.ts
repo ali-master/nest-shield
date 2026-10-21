@@ -4,26 +4,26 @@ import { ScheduleModule } from "@nestjs/schedule";
 import { ShieldModule, DI_TOKENS, AnomalyDetectionService } from "@usex/nest-shield";
 
 // Controllers
-import { BasicController } from "./controllers/basic.controller";
-import { RateLimitController } from "./controllers/rate-limit.controller";
-import { ThrottleController } from "./controllers/throttle.controller";
-import { CircuitBreakerController } from "./controllers/circuit-breaker.controller";
-import { OverloadController } from "./controllers/overload.controller";
-import { MetricsController } from "./controllers/metrics.controller";
-import { AnomalyDetectionController } from "./controllers/anomaly-detection.controller";
-import { ConfigController } from "./controllers/config.controller";
-import { CombinedProtectionController } from "./controllers/combined-protection.controller";
-// import { AdvancedController } from "./controllers/advanced.controller";
-// import { DIShowcaseController } from "./controllers/di-showcase.controller";
-// import { AnomalyShowcaseController } from "./controllers/anomaly-showcase.controller";
-import { MetricsShowcaseController } from "./controllers/metrics-showcase.controller";
-import { KNNShowcaseController } from "./controllers/knn-showcase.controller";
-import { MonitoringDemoController } from "./controllers/monitoring-demo.controller";
+import { BasicController } from "./controllers/basic.controller.js";
+import { RateLimitController } from "./controllers/rate-limit.controller.js";
+import { ThrottleController } from "./controllers/throttle.controller.js";
+import { CircuitBreakerController } from "./controllers/circuit-breaker.controller.js";
+import { OverloadController } from "./controllers/overload.controller.js";
+import { MetricsController } from "./controllers/metrics.controller.js";
+import { AnomalyDetectionController } from "./controllers/anomaly-detection.controller.js";
+import { ConfigController } from "./controllers/config.controller.js";
+import { CombinedProtectionController } from "./controllers/combined-protection.controller.js";
+// import { AdvancedController } from "./controllers/advanced.controller.js";
+// import { DIShowcaseController } from "./controllers/di-showcase.controller.js";
+// import { AnomalyShowcaseController } from "./controllers/anomaly-showcase.controller.js";
+import { MetricsShowcaseController } from "./controllers/metrics-showcase.controller.js";
+import { KNNShowcaseController } from "./controllers/knn-showcase.controller.js";
+import { MonitoringDemoController } from "./controllers/monitoring-demo.controller.js";
 
 // Services
-import { TestService } from "./services/test.service";
-import { MockExternalService } from "./services/mock-external.service";
-import { CustomMetricsService } from "./services/custom-metrics.service";
+import { TestService } from "./services/test.service.js";
+import { MockExternalService } from "./services/mock-external.service.js";
+import { CustomMetricsService } from "./services/custom-metrics.service.js";
 
 @Module({
   imports: [

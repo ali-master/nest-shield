@@ -1,4 +1,5 @@
 import { Controller, Get, Post, Body, Query, Inject } from "@nestjs/common";
+import { hostname } from "node:os";
 import { Shield, ShieldContext, Priority, BypassShield } from "@usex/nest-shield/decorators";
 import {
   InjectCircuitBreaker,
@@ -352,7 +353,7 @@ export class DIShowcaseController {
   @Get("distributed-sync-status")
   async getDistributedSyncStatus() {
     const syncStatus = {
-      nodeId: process.env.NODE_ID || require("os").hostname(),
+      nodeId: process.env.NODE_ID || hostname(),
       clusterId: "nest-shield-playground",
       connectedNodes: ["node-1", "node-2", "node-3"],
       lastSyncTime: new Date().toISOString(),
