@@ -1,9 +1,9 @@
 import { Logger } from "@nestjs/common";
-import { IStorageAdapter } from "../interfaces/shield-config.interface";
-import { ErrorHandlerUtil } from "../common/utils";
+import type { IStorageAdapter } from "../interfaces/shield-config.interface.js";
+import { ErrorHandlerUtil } from "../common/utils/index.js";
 
 // Re-export the interface for convenience
-export { IStorageAdapter };
+export type { IStorageAdapter };
 
 /**
  * Base class for storage adapters with common error handling
@@ -18,6 +18,11 @@ export abstract class BaseStorageAdapter implements IStorageAdapter {
   ) {
     this.logger = new Logger(adapterName);
     this.keyPrefix = keyPrefix;
+  }
+
+  /** Keeps distributed counters inside the same application namespace as storage records. */
+  getKeyPrefix(): string {
+    return this.keyPrefix;
   }
 
   /**
@@ -81,7 +86,7 @@ export abstract class BaseStorageAdapter implements IStorageAdapter {
     for (const key of keys) {
       try {
         const value = await this.get(key);
-        if (value !== null) {
+        if (value !== null && value !== undefined) {
           results.set(key, value);
         }
       } catch {

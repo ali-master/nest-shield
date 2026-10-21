@@ -1,10 +1,10 @@
 import { Injectable } from "@nestjs/common";
-import type { IStorageConfig, IStorageAdapter } from "../interfaces/shield-config.interface";
-import { StorageType } from "../core/constants";
-import { ConfigurationException } from "../core/exceptions";
-import { MemoryStorageAdapter } from "./memory-storage.adapter";
-import { RedisStorageAdapter } from "./redis-storage.adapter";
-import { MemcachedStorageAdapter } from "./memcached-storage.adapter";
+import type { IStorageConfig, IStorageAdapter } from "../interfaces/shield-config.interface.js";
+import { StorageType } from "../core/constants.js";
+import { ConfigurationException } from "../core/exceptions.js";
+import { MemoryStorageAdapter } from "./memory-storage.adapter.js";
+import { RedisStorageAdapter } from "./redis-storage.adapter.js";
+import { MemcachedStorageAdapter } from "./memcached-storage.adapter.js";
 
 @Injectable()
 export class StorageFactory {

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { RedisOptions } from "ioredis";
 import { Redis } from "ioredis";
-import { BaseStorageAdapter } from "./base-storage.adapter";
+import { BaseStorageAdapter } from "./base-storage.adapter.js";
 
 export interface RedisStorageOptions extends RedisOptions {
   keyPrefix?: string;
@@ -10,14 +10,17 @@ export interface RedisStorageOptions extends RedisOptions {
 @Injectable()
 export class RedisStorageAdapter extends BaseStorageAdapter {
   private client: Redis;
-  private readonly parseCache = new Map<string, any>();
-  private readonly MAX_PARSE_CACHE_SIZE = 1000;
+  private readonly ownsClient: boolean;
+  private readonly onError = (error: Error): void => {
+    this.logger.error("Redis client error", error);
+  };
 
   constructor(options?: RedisStorageOptions | Redis) {
     // Pass keyPrefix to base class constructor if provided
     const redisOptions = options && !("get" in options) ? options : undefined;
-    super("RedisStorageAdapter", redisOptions?.keyPrefix || "redis");
+    super("RedisStorageAdapter", redisOptions?.keyPrefix ?? "shield");
 
+    this.ownsClient = !(options && "get" in options && "set" in options);
     if (options && "get" in options && "set" in options) {
       this.client = options;
     } else {
@@ -40,9 +43,7 @@ export class RedisStorageAdapter extends BaseStorageAdapter {
       });
     }
 
-    this.client.on("error", (error) => {
-      console.error("Redis client error:", error);
-    });
+    this.client.on("error", this.onError);
   }
 
   async get(key: string): Promise<any> {
@@ -51,25 +52,7 @@ export class RedisStorageAdapter extends BaseStorageAdapter {
       const value = await this.client.get(fullKey);
       if (!value) return null;
 
-      // Use cached parsing for frequently accessed data
-      if (this.parseCache.has(value)) {
-        return this.parseCache.get(value);
-      }
-
-      const parsed = this.safeJsonParse(value);
-
-      // Cache parsed result with size limit
-      if (this.parseCache.size >= this.MAX_PARSE_CACHE_SIZE) {
-        // Remove oldest 10% of entries
-        const keysToRemove = Array.from(this.parseCache.keys()).slice(
-          0,
-          Math.floor(this.MAX_PARSE_CACHE_SIZE * 0.1),
-        );
-        keysToRemove.forEach((k) => this.parseCache.delete(k));
-      }
-
-      this.parseCache.set(value, parsed);
-      return parsed;
+      return this.safeJsonParse(value);
     } catch (error) {
       this.handleError(error as Error, "get");
       return null;
@@ -152,18 +135,12 @@ export class RedisStorageAdapter extends BaseStorageAdapter {
 
   async clear(): Promise<void> {
     try {
-      const pattern = `${this.keyPrefix}*`;
-      // Use SCAN instead of KEYS to avoid blocking Redis
+      if (!this.keyPrefix) throw new Error("Refusing to clear Redis without a key prefix");
+      const pattern = `${this.keyPrefix.replace(/[\\*?[\]]/g, "\\$&")}:*`;
       const stream = this.client.scanStream({ match: pattern, count: 100 });
-      const pipeline = this.client.pipeline();
-
       for await (const keys of stream) {
-        if (keys.length > 0) {
-          pipeline.del(...keys);
-        }
+        if (keys.length) await this.client.del(...keys);
       }
-
-      await pipeline.exec();
     } catch (error) {
       this.handleError(error as Error, "clear");
     }
@@ -172,8 +149,9 @@ export class RedisStorageAdapter extends BaseStorageAdapter {
   async mget(keys: string[]): Promise<any[]> {
     try {
       const fullKeys = keys.map((key) => this.getKey(key));
+      if (!fullKeys.length) return [];
       const values = await this.client.mget(...fullKeys);
-      return values.map((value) => (value ? JSON.parse(value) : null));
+      return values.map((value) => (value ? this.safeJsonParse(value) : null));
     } catch (error) {
       this.handleError(error as Error, "mget");
       return [];
@@ -204,7 +182,7 @@ export class RedisStorageAdapter extends BaseStorageAdapter {
       if (results) {
         for (const [error] of results) {
           if (error) {
-            console.error("Redis pipeline operation failed:", error);
+            throw error;
           }
         }
       }
@@ -213,8 +191,14 @@ export class RedisStorageAdapter extends BaseStorageAdapter {
     }
   }
 
+  /** Releases the connection opened by this adapter on application shutdown. */
+  async onModuleDestroy(): Promise<void> {
+    this.client.off("error", this.onError);
+    if (this.ownsClient) await this.disconnect();
+  }
+
   async disconnect(): Promise<void> {
-    await this.client.quit();
+    if (this.client.status !== "end") await this.client.quit();
   }
 
   getClient(): Redis {
@@ -226,7 +210,8 @@ export class RedisStorageAdapter extends BaseStorageAdapter {
   }
 
   async scan(pattern: string, count: number = 100): Promise<string[]> {
-    const fullPattern = this.getKey(pattern);
+    const prefix = this.keyPrefix.replace(/[\\*?[\]]/g, "\\$&");
+    const fullPattern = prefix ? `${prefix}:${pattern}` : pattern;
     const keys: string[] = [];
     const stream = this.client.scanStream({
       match: fullPattern,
@@ -238,7 +223,7 @@ export class RedisStorageAdapter extends BaseStorageAdapter {
         keys.push(...resultKeys);
       });
       stream.on("end", () => {
-        resolve(keys.map((key) => key.replace(this.keyPrefix, "")));
+        resolve(keys.map((key) => key.slice(this.keyPrefix ? this.keyPrefix.length + 1 : 0)));
       });
       stream.on("error", reject);
     });

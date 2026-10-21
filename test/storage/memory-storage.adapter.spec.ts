@@ -1,5 +1,6 @@
-import { MemoryStorageAdapter } from "../../src/storage/memory-storage.adapter";
-import { waitFor } from "../../src/test-utils/mocks";
+import { describe, it, expect, beforeEach, afterEach } from "vite-plus/test";
+import { MemoryStorageAdapter } from "../../src/storage/memory-storage.adapter.js";
+import { waitFor } from "../../src/test-utils/mocks.js";
 
 describe("MemoryStorageAdapter", () => {
   let adapter: MemoryStorageAdapter;
@@ -111,7 +112,7 @@ describe("MemoryStorageAdapter", () => {
     });
 
     it("should not throw when deleting non-existent key", async () => {
-      await expect(adapter.delete("non-existent")).resolves.not.toThrow();
+      await expect(adapter.delete("non-existent")).resolves.toBeUndefined();
     });
   });
 
@@ -212,9 +213,9 @@ describe("MemoryStorageAdapter", () => {
       expect(ttl).toBe(-1);
     });
 
-    it("should return -1 for non-existent key", async () => {
+    it("should return -2 for non-existent key", async () => {
       const ttl = await adapter.ttl("non-existent");
-      expect(ttl).toBe(-1);
+      expect(ttl).toBe(-2);
     });
   });
 

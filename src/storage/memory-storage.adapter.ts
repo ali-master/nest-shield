@@ -1,11 +1,10 @@
 import { Injectable } from "@nestjs/common";
-import { BaseStorageAdapter } from "./base-storage.adapter";
-
-// eslint-disable-next-line ts/no-require-imports
-const NodeCache = require("node-cache");
+import NodeCache from "node-cache";
+import { BaseStorageAdapter } from "./base-storage.adapter.js";
 
 export interface MemoryStorageOptions {
   stdTTL?: number;
+  keyPrefix?: string;
   checkperiod?: number;
   maxKeys?: number;
   deleteOnExpire?: boolean;
@@ -17,11 +16,11 @@ export class MemoryStorageAdapter extends BaseStorageAdapter {
   private cache: any;
 
   constructor(options?: MemoryStorageOptions) {
-    super("MemoryStorageAdapter", options?.stdTTL?.toString() || "0");
+    super("MemoryStorageAdapter", options?.keyPrefix ?? "shield");
     this.cache = new NodeCache({
-      stdTTL: options?.stdTTL || 0,
-      checkperiod: options?.checkperiod || 120, // Reduced from 600 for better cleanup
-      maxKeys: options?.maxKeys || 50000, // Set reasonable default limit
+      stdTTL: options?.stdTTL ?? 0,
+      checkperiod: options?.checkperiod ?? 120, // Reduced from 600 for better cleanup
+      maxKeys: options?.maxKeys ?? 50000, // Set reasonable default limit
       deleteOnExpire: options?.deleteOnExpire ?? true,
       useClones: options?.useClones ?? false, // Disable cloning for better performance
       errorOnMissing: false, // Don't throw errors on missing keys
@@ -42,7 +41,7 @@ export class MemoryStorageAdapter extends BaseStorageAdapter {
   async set(key: string, value: any, ttl?: number): Promise<void> {
     try {
       const fullKey = this.getKey(key);
-      this.cache.set(fullKey, value, ttl || 0);
+      this.cache.set(fullKey, value, ttl);
     } catch (error) {
       this.handleError(error as Error, "set");
     }
@@ -63,7 +62,12 @@ export class MemoryStorageAdapter extends BaseStorageAdapter {
       // Direct cache access for better performance
       const current = this.cache.get(fullKey) || 0;
       const newValue = Number(current) + value;
-      this.cache.set(fullKey, newValue);
+      const expiration = this.cache.getTtl(fullKey);
+      this.cache.set(
+        fullKey,
+        newValue,
+        expiration ? Math.max(0.001, (expiration - Date.now()) / 1000) : 0,
+      );
       return newValue;
     } catch (error) {
       this.handleError(error as Error, "increment");
@@ -77,7 +81,12 @@ export class MemoryStorageAdapter extends BaseStorageAdapter {
       // Direct cache access for better performance
       const current = this.cache.get(fullKey) || 0;
       const newValue = Number(current) - value;
-      this.cache.set(fullKey, newValue);
+      const expiration = this.cache.getTtl(fullKey);
+      this.cache.set(
+        fullKey,
+        newValue,
+        expiration ? Math.max(0.001, (expiration - Date.now()) / 1000) : 0,
+      );
       return newValue;
     } catch (error) {
       this.handleError(error as Error, "decrement");
@@ -108,7 +117,8 @@ export class MemoryStorageAdapter extends BaseStorageAdapter {
     try {
       const fullKey = this.getKey(key);
       const ttl = this.cache.getTtl(fullKey);
-      if (!ttl) return -1;
+      if (ttl === undefined) return -2;
+      if (ttl === 0) return -1;
       return Math.floor((ttl - Date.now()) / 1000);
     } catch (error) {
       this.handleError(error as Error, "ttl");
@@ -140,7 +150,7 @@ export class MemoryStorageAdapter extends BaseStorageAdapter {
       const items = entries.map(([key, value]) => ({
         key: this.getKey(key),
         val: value,
-        ttl: ttl || 0,
+        ttl,
       }));
       this.cache.mset(items);
     } catch (error) {
@@ -185,7 +195,7 @@ export class MemoryStorageAdapter extends BaseStorageAdapter {
       sanitized = sanitized.replace(/(\.\*){3,}/g, ".*");
     }
 
-    return sanitized;
+    return `^${this.keyPrefix ? `${this.keyPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:` : ""}${sanitized}$`;
   }
 
   /**
@@ -212,7 +222,7 @@ export class MemoryStorageAdapter extends BaseStorageAdapter {
           try {
             for (let i = index; i < endIndex; i++) {
               if (regex.test(keys[i])) {
-                results.push(keys[i].replace(this.keyPrefix, ""));
+                results.push(keys[i].slice(this.keyPrefix ? this.keyPrefix.length + 1 : 0));
               }
             }
 
@@ -259,6 +269,11 @@ export class MemoryStorageAdapter extends BaseStorageAdapter {
     } catch (error) {
       this.handleError(error as Error, "deleteMultiple");
     }
+  }
+
+  /** Stops cache maintenance when Nest disposes the storage provider. */
+  async onModuleDestroy(): Promise<void> {
+    await this.close();
   }
 
   async close(): Promise<void> {

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import * as memjs from "memjs";
-import { BaseStorageAdapter } from "./base-storage.adapter";
+import { BaseStorageAdapter } from "./base-storage.adapter.js";
 
 export interface MemcachedStorageOptions {
   servers?: string | string[];
@@ -12,6 +12,7 @@ export interface MemcachedStorageOptions {
   failover?: boolean;
   timeout?: number;
   keepAlive?: boolean;
+  keyPrefix?: string;
 }
 
 @Injectable()
@@ -20,7 +21,7 @@ export class MemcachedStorageAdapter extends BaseStorageAdapter {
   private defaultTTL: number;
 
   constructor(options?: MemcachedStorageOptions) {
-    super("MemcachedStorageAdapter", options?.servers?.toString() || "localhost:11211");
+    super("MemcachedStorageAdapter", options?.keyPrefix ?? "shield");
 
     const servers = options?.servers || "localhost:11211";
     const serverString = Array.isArray(servers) ? servers.join(",") : servers;
@@ -37,6 +38,38 @@ export class MemcachedStorageAdapter extends BaseStorageAdapter {
     });
 
     this.defaultTTL = options?.expires || 0;
+  }
+
+  /** Adapts memjs atomic commands to the counter library without read-modify-write fallbacks. */
+  getRateLimiterClient() {
+    return {
+      get: (key: string, callback: (error: Error | null, value?: number | false | null) => void) =>
+        this.client.get(key, (error, value) =>
+          callback(error, value ? Number(value.toString()) : false),
+        ),
+      set: (
+        key: string,
+        value: number,
+        ttl: number,
+        callback: (error: Error | null, success?: boolean | null) => void,
+      ) => this.client.set(key, String(value), { expires: ttl }, callback),
+      add: (
+        key: string,
+        value: number,
+        ttl: number,
+        callback: (error: Error | null, success?: boolean | null) => void,
+      ) => this.client.add(key, String(value), { expires: ttl }, callback),
+      incr: (
+        key: string,
+        value: number,
+        callback: (error: Error | null, value?: number | false | null) => void,
+      ) =>
+        this.client.increment(key, value, { expires: 0xffffffff }, (error, success, result) =>
+          callback(error, success ? result : false),
+        ),
+      del: (key: string, callback: (error: Error | null, success?: boolean | null) => void) =>
+        this.client.delete(key, callback),
+    };
   }
 
   async get(key: string): Promise<any> {
@@ -65,7 +98,7 @@ export class MemcachedStorageAdapter extends BaseStorageAdapter {
     try {
       const fullKey = this.getKey(key);
       const serialized = JSON.stringify(value);
-      const expiration = ttl || this.defaultTTL;
+      const expiration = ttl ?? this.defaultTTL;
 
       await new Promise<void>((resolve, reject) => {
         this.client.set(fullKey, serialized, { expires: expiration }, (err) => {
@@ -92,43 +125,36 @@ export class MemcachedStorageAdapter extends BaseStorageAdapter {
     }
   }
 
+  /** Atomically adds to a counter, initializing a missing counter without a read/write race. */
   async increment(key: string, value: number = 1): Promise<number> {
-    try {
-      const fullKey = this.getKey(key);
-      const result = await new Promise<number>((resolve, reject) => {
-        this.client.increment(fullKey, value, (err, success, resultValue) => {
-          if (err) reject(err);
-          else if (!success) reject(new Error("Increment failed"));
-          else resolve(resultValue || 0);
-        });
-      });
-      return result;
-    } catch {
-      // Fallback to get-increment-set pattern
-      const current = (await this.get(key)) || 0;
-      const newValue = Number(current) + value;
-      await this.set(key, newValue);
-      return newValue;
-    }
+    return await new Promise<number>((resolve, reject) => {
+      this.client.increment(
+        this.getKey(key),
+        value,
+        { initial: value, expires: this.defaultTTL },
+        (error, success, result) => {
+          if (error) reject(error);
+          else if (!success) reject(new Error("Memcached increment failed"));
+          else resolve(result ?? 0);
+        },
+      );
+    });
   }
 
+  /** Atomically decreases a counter; Memcached floors negative results at zero. */
   async decrement(key: string, value: number = 1): Promise<number> {
-    try {
-      const fullKey = this.getKey(key);
-      return await new Promise<number>((resolve, reject) => {
-        this.client.decrement(fullKey, value, (err, success, resultValue) => {
-          if (err) reject(err);
-          else if (!success) reject(new Error("Decrement failed"));
-          else resolve(resultValue || 0);
-        });
-      });
-    } catch {
-      // Fallback to get-decrement-set pattern
-      const current = (await this.get(key)) || 0;
-      const newValue = Math.max(0, Number(current) - value);
-      await this.set(key, newValue);
-      return newValue;
-    }
+    return await new Promise<number>((resolve, reject) => {
+      this.client.decrement(
+        this.getKey(key),
+        value,
+        { initial: 0, expires: this.defaultTTL },
+        (error, success, result) => {
+          if (error) reject(error);
+          else if (!success) reject(new Error("Memcached decrement failed"));
+          else resolve(result ?? 0);
+        },
+      );
+    });
   }
 
   async exists(key: string): Promise<boolean> {
@@ -161,26 +187,25 @@ export class MemcachedStorageAdapter extends BaseStorageAdapter {
     return -1;
   }
 
+  /** Refuses a server-wide flush because Memcached cannot enumerate this application's keys. */
   async clear(): Promise<void> {
-    try {
-      await new Promise<void>((resolve, reject) => {
-        this.client.flush((err) => {
-          if (err) reject(err);
-          else resolve();
-        });
-      });
-    } catch (error) {
-      this.handleError(error as Error, "clear");
-    }
+    throw new Error(
+      "Memcached cannot safely clear a namespace; delete known keys or let them expire",
+    );
   }
 
   async mget(keys: string[]): Promise<any[]> {
     // Use parallel processing for better performance
-    return await Promise.all(keys.map((key) => this.get(key).catch(() => null)));
+    return await Promise.all(keys.map((key) => this.get(key)));
   }
 
   async mset(entries: Array<[string, any]>, ttl?: number): Promise<void> {
     await Promise.all(entries.map(([key, value]) => this.set(key, value, ttl)));
+  }
+
+  /** Closes pooled sockets when Nest disposes the adapter. */
+  async onModuleDestroy(): Promise<void> {
+    await this.disconnect();
   }
 
   async disconnect(): Promise<void> {
@@ -190,15 +215,9 @@ export class MemcachedStorageAdapter extends BaseStorageAdapter {
     });
   }
 
+  /** Checks the server response instead of treating callback registration as a healthy connection. */
   async isConnected(): Promise<boolean> {
-    try {
-      await this.client.stats((err) => {
-        if (err) throw err;
-      });
-      return true;
-    } catch {
-      return false;
-    }
+    return new Promise((resolve) => this.client.stats((error) => resolve(!error)));
   }
 
   async stats(): Promise<Record<string, any>> {
