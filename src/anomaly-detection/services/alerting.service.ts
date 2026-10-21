@@ -1,3 +1,6 @@
+import type { OnModuleDestroy } from "@nestjs/common";
+import { setTimeout as delay } from "node:timers/promises";
+import { deliverNotification, NotificationDeliveryError } from "./notification-transport.js";
 import { evaluateExpression } from "../../common/utils/expression.util.js";
 import { Logger, Injectable } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
@@ -7,6 +10,8 @@ import type {
   IEscalationPolicy,
   IAnomalyAlert,
   IAlertRule,
+  INotification,
+  IEscalationLevel,
 } from "../interfaces/alert.interface.js";
 import {
   NotificationStatus,
@@ -22,7 +27,7 @@ export interface INotificationChannel {
   enabled?: boolean;
 }
 
-interface IAlertingServiceConfig {
+export interface IAlertingServiceConfig {
   enabled: boolean;
   channels: INotificationChannel[];
   escalationPolicy: IEscalationPolicy;
@@ -48,7 +53,10 @@ export interface ISimpleSuppressionRule {
 }
 
 @Injectable()
-export class AlertingService {
+export class AlertingService implements OnModuleDestroy {
+  private readonly escalationTimers = new Map<string, Set<ReturnType<typeof setTimeout>>>();
+  private readonly deliveries = new Map<string, Set<AbortController>>();
+  private stopped = false;
   private readonly logger = new Logger(AlertingService.name);
   private alerts: Map<string, IAnomalyAlert> = new Map();
   private alertRules: Map<string, IAlertRule> = new Map();
@@ -113,7 +121,7 @@ export class AlertingService {
   }
 
   async processAnomaly(anomaly: IAnomaly): Promise<IAnomalyAlert | null> {
-    if (!this.config.enabled) {
+    if (!this.config.enabled || this.stopped) {
       return null;
     }
 
@@ -123,18 +131,8 @@ export class AlertingService {
       return null;
     }
 
-    // Check rate limiting
-    if (!this.isWithinRateLimit()) {
-      this.logger.warn("Alert rate limit exceeded, dropping alert");
-      return null;
-    }
-
-    // Find matching alert rule
     const alertRule = this.findMatchingAlertRule(anomaly);
-    if (!alertRule) {
-      this.logger.debug(`No alert rule found for anomaly ${anomaly.id}`);
-      return null;
-    }
+    if (!alertRule || !this.isWithinRateLimit()) return null;
 
     // Create alert
     const alert = this.createAlert(anomaly, alertRule);
@@ -271,78 +269,123 @@ export class AlertingService {
   }
 
   private async triggerNotifications(alert: IAnomalyAlert): Promise<void> {
-    const escalationLevel = this.config.escalationPolicy.levels[0];
-
-    for (const channelType of escalationLevel.channels) {
-      try {
-        await this.sendNotification(
-          alert,
-          channelType,
-          escalationLevel.recipients.map((r: any) => r.id || r),
-        );
-      } catch (error) {
-        this.logger.error(`Failed to send notification via ${channelType}: ${error.message}`);
-      }
+    const level = this.config.escalationPolicy.levels[0];
+    const channels = alert.alertRule.notificationChannels.length
+      ? (alert.alertRule.notificationChannels as NotificationChannel[])
+      : level?.channels || [];
+    for (const channel of channels) {
+      await this.sendNotification(
+        alert,
+        channel,
+        level?.recipients.map((r) => r.contact || r.id) || [],
+      );
     }
   }
 
+  /** Records each recipient separately; failures never masquerade as successful sends. */
   private async sendNotification(
     alert: IAnomalyAlert,
     channelType: NotificationChannel,
     recipients: string[],
   ): Promise<void> {
-    const channel = this.config.channels.find((c) => c.type === channelType);
-    if (!channel || !channel.enabled) {
-      return;
+    const channel = this.config.channels.find((c) => c.type === channelType && c.enabled);
+    if (!channel || this.stopped || alert.status !== AlertStatus.OPEN) return;
+    const config = channel.config || {};
+    const targets: string[] =
+      channelType === NotificationChannel.EMAIL
+        ? recipients.length
+          ? recipients
+          : config.recipients || []
+        : channelType === NotificationChannel.SMS
+          ? recipients.length
+            ? recipients
+            : config.phoneNumbers || []
+          : ["system"];
+    // Missing destinations must remain visible as failures rather than silently disappearing.
+    for (const recipient of Array.isArray(targets) && targets.length
+      ? [...new Set(targets)]
+      : [""]) {
+      const notification: INotification = {
+        id: uuidv4(),
+        channel: channelType,
+        recipient,
+        sentAt: 0,
+        status: NotificationStatus.PENDING,
+        retryCount: 0,
+        content: {
+          subject: config.subject || "Anomaly Alert",
+          body: this.formatAlertMessage(alert),
+          format: ContentFormat.TEXT,
+        },
+        metadata: {},
+      };
+      alert.notifications.push(notification);
+      const controller = new AbortController();
+      const active = this.deliveries.get(alert.id) || new Set<AbortController>();
+      active.add(controller);
+      this.deliveries.set(alert.id, active);
+      const retries = config.maxRetries ?? 0;
+      const timeout = config.timeoutMs ?? 5000;
+      const retryDelay = config.retryDelayMs ?? 250;
+      try {
+        if (
+          !Number.isInteger(retries) ||
+          retries < 0 ||
+          retries > 5 ||
+          !Number.isInteger(timeout) ||
+          timeout < 1 ||
+          timeout > 60000 ||
+          !Number.isInteger(retryDelay) ||
+          retryDelay < 0 ||
+          retryDelay > 60000
+        ) {
+          throw new NotificationDeliveryError(
+            "Invalid notification timeout or retry configuration",
+          );
+        }
+        for (let attempt = 0; ; attempt++) {
+          notification.retryCount = attempt;
+          try {
+            controller.signal.throwIfAborted();
+            if (channelType === NotificationChannel.LOG) {
+              this.logger.warn(`ALERT: ${notification.content.body}`);
+            } else {
+              notification.metadata = await deliverNotification(
+                channelType,
+                config,
+                recipient,
+                alert,
+                notification.content.body,
+                notification.id,
+                AbortSignal.any([controller.signal, AbortSignal.timeout(timeout)]),
+              );
+            }
+            notification.status = NotificationStatus.SENT;
+            notification.sentAt = Date.now();
+            break;
+          } catch (error) {
+            const retryable = error instanceof NotificationDeliveryError ? error.retryable : true;
+            if (!retryable || attempt >= retries || controller.signal.aborted) throw error;
+            notification.status = NotificationStatus.RETRYING;
+            await delay(retryDelay * (attempt + 1), undefined, { signal: controller.signal });
+          }
+        }
+      } catch (error) {
+        notification.status = NotificationStatus.FAILED;
+        notification.metadata = {
+          error:
+            error instanceof NotificationDeliveryError
+              ? error.message
+              : "Notification transport failed or cancelled",
+        };
+        this.logger.warn(`Notification ${notification.id} via ${channelType} failed`);
+      } finally {
+        active.delete(controller);
+        if (!active.size) this.deliveries.delete(alert.id);
+        alert.updatedAt = Date.now();
+      }
+      if (this.stopped || alert.status !== AlertStatus.OPEN) break;
     }
-
-    const message = this.formatAlertMessage(alert);
-
-    switch (channelType) {
-      case NotificationChannel.LOG:
-        this.logger.warn(`ALERT: ${message}`);
-        break;
-
-      case NotificationChannel.WEBHOOK:
-        if (channel.config.url) {
-          await this.sendWebhookNotification(channel.config.url, alert);
-        }
-        break;
-
-      case NotificationChannel.EMAIL:
-        if (channel.config.recipients?.length > 0) {
-          await this.sendEmailNotification(channel.config.recipients, alert);
-        }
-        break;
-
-      case NotificationChannel.SLACK:
-        if (channel.config.webhook) {
-          await this.sendSlackNotification(channel.config.webhook, alert);
-        }
-        break;
-
-      case NotificationChannel.SMS:
-        if (channel.config.phoneNumbers?.length > 0) {
-          await this.sendSMSNotification(channel.config.phoneNumbers, alert);
-        }
-        break;
-    }
-
-    // Record notification
-    alert.notifications.push({
-      id: uuidv4(),
-      channel: channelType,
-      recipient: recipients[0] || "system",
-      sentAt: Date.now(),
-      status: NotificationStatus.SENT,
-      retryCount: 0,
-      content: {
-        subject: "Anomaly Alert",
-        body: this.formatAlertMessage(alert),
-        format: ContentFormat.TEXT,
-      },
-      metadata: {},
-    });
   }
 
   private formatAlertMessage(alert: IAnomalyAlert): string {
@@ -353,56 +396,57 @@ Severity: ${anomaly.severity}
 Type: ${anomaly.type}
 Score: ${anomaly.score.toFixed(3)}
 Value: ${anomaly.actualValue}
-Expected: ${anomaly.expectedValue || "N/A"}
+Expected: ${anomaly.expectedValue ?? "N/A"}
 Deviation: ${anomaly.deviation.toFixed(3)}
 Timestamp: ${new Date(anomaly.timestamp).toISOString()}
 Description: ${anomaly.description}`;
   }
 
-  private async sendWebhookNotification(url: string, _alert: IAnomalyAlert): Promise<void> {
-    // Implementation would use HTTP client to send webhook
-    this.logger.debug(`Sending webhook notification to ${url}`);
-  }
-
-  private async sendEmailNotification(recipients: string[], _alert: IAnomalyAlert): Promise<void> {
-    // Implementation would integrate with email service
-    this.logger.debug(`Sending email notification to ${recipients.join(", ")}`);
-  }
-
-  private async sendSlackNotification(webhook: string, _alert: IAnomalyAlert): Promise<void> {
-    // Implementation would send Slack webhook
-    this.logger.debug(`Sending Slack notification to ${webhook}`);
-  }
-
-  private async sendSMSNotification(phoneNumbers: string[], _alert: IAnomalyAlert): Promise<void> {
-    // Implementation would integrate with SMS service
-    this.logger.debug(`Sending SMS notification to ${phoneNumbers.join(", ")}`);
-  }
-
+  /** Schedules cumulative escalation delays and cancels them when an alert is handled. */
   private scheduleEscalations(alert: IAnomalyAlert): void {
     const policy = this.config.escalationPolicy;
-
+    if (!policy.enabled || this.stopped || alert.status !== AlertStatus.OPEN) return;
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    this.escalationTimers.set(alert.id, timers);
+    let elapsed = 0;
     for (let i = 1; i < policy.levels.length; i++) {
+      if (policy.levels[i - 1].stopEscalation) break;
       const level = policy.levels[i];
-
-      setTimeout(
-        async () => {
-          // Check if alert is still open and not acknowledged
-          const currentAlert = this.alerts.get(alert.id);
-          if (
-            currentAlert &&
-            currentAlert.status === AlertStatus.OPEN &&
-            !currentAlert.acknowledgedAt
-          ) {
-            await this.escalateAlert(currentAlert, level);
-          }
-        },
-        level.delay * 60 * 1000,
-      ); // delay is in minutes
+      elapsed += level.delay * 60000;
+      if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed > 2147483647) break;
+      const timer = setTimeout(() => {
+        timers.delete(timer);
+        if (!timers.size) this.escalationTimers.delete(alert.id);
+        if (!this.stopped && alert.status === AlertStatus.OPEN) {
+          void this.escalateAlert(alert, level).catch(() =>
+            this.logger.warn("Alert escalation failed"),
+          );
+        }
+      }, elapsed);
+      timer.unref();
+      timers.add(timer);
     }
+    if (!timers.size) this.escalationTimers.delete(alert.id);
   }
 
-  private async escalateAlert(alert: IAnomalyAlert, escalationLevel: any): Promise<void> {
+  /** Cancels queued escalations and in-flight attempts for a handled alert. */
+  private cancelAlertWork(id: string): void {
+    for (const timer of this.escalationTimers.get(id) || []) clearTimeout(timer);
+    this.escalationTimers.delete(id);
+    for (const controller of this.deliveries.get(id) || []) controller.abort();
+  }
+
+  /** Stops notifications and timers when the application closes. */
+  onModuleDestroy(): void {
+    this.stopped = true;
+    for (const id of new Set([...this.escalationTimers.keys(), ...this.deliveries.keys()]))
+      this.cancelAlertWork(id);
+  }
+
+  private async escalateAlert(
+    alert: IAnomalyAlert,
+    escalationLevel: IEscalationLevel,
+  ): Promise<void> {
     this.logger.warn(`Escalating alert ${alert.id} to level ${escalationLevel.level}`);
 
     // Send notifications for this escalation level
@@ -411,7 +455,7 @@ Description: ${anomaly.description}`;
         await this.sendNotification(
           alert,
           channelType,
-          escalationLevel.recipients.map((r: any) => r.id || r),
+          escalationLevel.recipients.map((r: any) => r.contact || r.id),
         );
       } catch (error) {
         this.logger.error(
@@ -424,7 +468,7 @@ Description: ${anomaly.description}`;
     alert.escalations.push({
       level: escalationLevel.level,
       triggeredAt: Date.now(),
-      recipients: escalationLevel.recipients.map((r: any) => r.id || r),
+      recipients: escalationLevel.recipients.map((r: any) => r.contact || r.id),
       channels: escalationLevel.channels.map((c: any) => c.toString()),
       reason: "Auto-escalation due to unacknowledged alert",
       acknowledged: false,
@@ -441,6 +485,7 @@ Description: ${anomaly.description}`;
       return false;
     }
 
+    this.cancelAlertWork(alertId);
     alert.status = AlertStatus.ACKNOWLEDGED;
     alert.acknowledgedAt = Date.now();
     alert.acknowledgedBy = acknowledgedBy;
@@ -457,6 +502,7 @@ Description: ${anomaly.description}`;
       return false;
     }
 
+    this.cancelAlertWork(alertId);
     alert.status = AlertStatus.RESOLVED;
     alert.resolvedAt = Date.now();
     alert.updatedAt = Date.now();
