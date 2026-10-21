@@ -1,20 +1,20 @@
+import { describe, it, expect, beforeEach, afterEach, vi as jest } from "vite-plus/test";
 import type { TestingModule } from "@nestjs/testing";
 import { Test } from "@nestjs/testing";
-import { CircuitBreakerService } from "../../src/services/circuit-breaker.service";
-import { MetricsService } from "../../src/services/metrics.service";
-import type { ShieldLoggerService } from "../../src/services/shield-logger.service";
-import { CircuitBreakerException } from "../../src/core/exceptions";
-import { DI_TOKENS } from "../../src/core/di-tokens";
+import { CircuitBreakerService } from "../../src/services/circuit-breaker.service.js";
+import { MetricsService } from "../../src/services/metrics.service.js";
+import type { ShieldLoggerService } from "../../src/services/shield-logger.service.js";
+import { CircuitBreakerException } from "../../src/core/exceptions.js";
+import { DI_TOKENS } from "../../src/core/di-tokens.js";
 import {
   waitFor,
   MockMetricsCollector,
   createMockProtectionContext,
-} from "../../src/test-utils/mocks";
-import { TEST_CIRCUIT_BREAKER_OPTIONS } from "../../src/test-utils/fixtures";
+} from "../../src/test-utils/mocks.js";
+import { TEST_CIRCUIT_BREAKER_OPTIONS } from "../../src/test-utils/fixtures.js";
 
 describe("CircuitBreakerService", () => {
   let service: CircuitBreakerService;
-  let _metricsService: MetricsService;
   let metricsCollector: MockMetricsCollector;
 
   beforeEach(async () => {
@@ -96,7 +96,6 @@ describe("CircuitBreakerService", () => {
     }).compile();
 
     service = module.get<CircuitBreakerService>(CircuitBreakerService);
-    _metricsService = module.get<MetricsService>(MetricsService);
   });
 
   afterEach(() => {
@@ -535,7 +534,7 @@ describe("CircuitBreakerService", () => {
       service.createBreaker("warmup-error", handler, { allowWarmUp: true });
 
       // Should not throw
-      await expect(service.warmUp("warmup-error", 3)).resolves.not.toThrow();
+      await expect(service.warmUp("warmup-error", 3)).resolves.toBeUndefined();
     });
   });
 

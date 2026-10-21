@@ -1,16 +1,17 @@
-import { OnModuleDestroy, Injectable } from "@nestjs/common";
-import CircuitBreaker = require("opossum");
+import { Injectable } from "@nestjs/common";
+import type { OnModuleDestroy } from "@nestjs/common";
+import CircuitBreaker from "opossum";
 import type {
   IProtectionContext,
   ICircuitBreakerConfig,
-} from "../interfaces/shield-config.interface";
+} from "../interfaces/shield-config.interface.js";
 import {
   InjectShieldLogger,
   InjectShieldConfig,
   InjectMetrics,
-} from "../core/injection.decorators";
-import { CircuitBreakerException } from "../core/exceptions";
-import type { ShieldLoggerService, MetricsService } from "./";
+} from "../core/injection.decorators.js";
+import { CircuitBreakerException } from "../core/exceptions.js";
+import type { ShieldLoggerService, MetricsService } from "./index.js";
 
 interface CircuitBreakerInstance {
   breaker: CircuitBreaker;
@@ -41,6 +42,7 @@ export class CircuitBreakerService implements OnModuleDestroy {
     handler: (...args: any[]) => Promise<any>,
     config?: Partial<ICircuitBreakerConfig>,
   ): CircuitBreaker {
+    if (typeof handler !== "function") throw new TypeError("Circuit breaker requires a handler");
     const mergedConfig = { ...this.globalConfig, ...config };
 
     if (!mergedConfig.enabled) {
@@ -70,13 +72,18 @@ export class CircuitBreakerService implements OnModuleDestroy {
       enabled: true,
     };
 
-    const breaker = new CircuitBreaker(handler, breakerOptions);
+    // Each fire may supply its own request handler; the circuit state remains shared.
+    const breaker = new CircuitBreaker(
+      (context: IProtectionContext, action?: () => Promise<unknown>) =>
+        action ? action() : handler(context),
+      breakerOptions,
+    );
 
     // Use async event handler setup to avoid blocking
-    setImmediate(() => this.setupEventHandlers(breaker, key));
+    this.setupEventHandlers(breaker, key);
 
     if (mergedConfig.fallback) {
-      breaker.fallback(mergedConfig.fallback);
+      breaker.fallback((context, _action, error) => mergedConfig.fallback!(error, [], context));
     }
 
     const instance: CircuitBreakerInstance = {
@@ -98,7 +105,7 @@ export class CircuitBreakerService implements OnModuleDestroy {
     const breaker = this.createBreaker(key, handler, config);
 
     try {
-      const result = await breaker.fire(context);
+      const result = await breaker.fire(context, handler);
       return result as T;
     } catch (error) {
       if (error instanceof Error && error.message === "Breaker is open") {
@@ -204,42 +211,34 @@ export class CircuitBreakerService implements OnModuleDestroy {
   private setupEventHandlers(breaker: CircuitBreaker, key: string): void {
     // Use async metrics and logging to avoid blocking circuit breaker operations
     breaker.on("fire", () => {
-      setImmediate(() => {
-        this.metricsService.increment("circuit_breaker_fires", 1, { key });
-        this.logger.circuitBreakerDebug(`Circuit breaker fired`, {
-          operation: "fire",
-          metadata: { key },
-        });
+      this.metricsService.increment("circuit_breaker_fires", 1, { key });
+      this.logger.circuitBreakerDebug(`Circuit breaker fired`, {
+        operation: "fire",
+        metadata: { key },
       });
     });
 
     breaker.on("success", (_result: any) => {
-      setImmediate(() => {
-        this.metricsService.increment("circuit_breaker_successes", 1, { key });
-        this.logger.circuitBreakerDebug(`Circuit breaker success`, {
-          operation: "success",
-          metadata: { key },
-        });
+      this.metricsService.increment("circuit_breaker_successes", 1, { key });
+      this.logger.circuitBreakerDebug(`Circuit breaker success`, {
+        operation: "success",
+        metadata: { key },
       });
     });
 
     breaker.on("failure", (error: Error) => {
-      setImmediate(() => {
-        this.metricsService.increment("circuit_breaker_failures", 1, { key });
-        this.logger.circuitBreakerWarn(`Circuit breaker failure`, {
-          operation: "failure",
-          metadata: { key, error: error.message },
-        });
+      this.metricsService.increment("circuit_breaker_failures", 1, { key });
+      this.logger.circuitBreakerWarn(`Circuit breaker failure`, {
+        operation: "failure",
+        metadata: { key, error: error.message },
       });
     });
 
     breaker.on("timeout", () => {
-      setImmediate(() => {
-        this.metricsService.increment("circuit_breaker_timeouts", 1, { key });
-        this.logger.circuitBreakerWarn(`Circuit breaker timeout`, {
-          operation: "timeout",
-          metadata: { key },
-        });
+      this.metricsService.increment("circuit_breaker_timeouts", 1, { key });
+      this.logger.circuitBreakerWarn(`Circuit breaker timeout`, {
+        operation: "timeout",
+        metadata: { key },
       });
     });
 
@@ -289,7 +288,8 @@ export class CircuitBreakerService implements OnModuleDestroy {
     if (!breaker) return undefined;
 
     if (!breaker.enabled) return "disabled";
-    if (breaker.opened) return breaker.halfOpen ? "half-open" : "open";
+    if (breaker.halfOpen) return "half-open";
+    if (breaker.opened) return "open";
     return "closed";
   }
 
@@ -302,7 +302,7 @@ export class CircuitBreakerService implements OnModuleDestroy {
 
     for (let i = 0; i < requests; i++) {
       try {
-        await breaker.fire(dummyHandler);
+        await breaker.fire(undefined, dummyHandler);
       } catch {
         // Ignore warm-up errors
       }

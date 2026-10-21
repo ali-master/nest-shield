@@ -1,16 +1,20 @@
 import type { NestInterceptor, ExecutionContext, CallHandler } from "@nestjs/common";
+import { SSE_METADATA } from "@nestjs/common/constants.js";
 import { Injectable } from "@nestjs/common";
-import { throwError, Observable, firstValueFrom } from "rxjs";
-import { tap, catchError } from "rxjs/operators";
+import { Observable, defer, lastValueFrom } from "rxjs";
+import { tap } from "rxjs/operators";
 import type { Reflector } from "@nestjs/core";
-import { SHIELD_DECORATORS } from "../core/constants";
+import { SHIELD_DECORATORS } from "../core/constants.js";
 import {
   InjectShieldConfig,
   InjectReflector,
   InjectCircuitBreaker,
-} from "../core/injection.decorators";
-import type { IShieldConfig, ICircuitBreakerConfig } from "../interfaces/shield-config.interface";
-import type { CircuitBreakerService } from "../services";
+} from "../core/injection.decorators.js";
+import type {
+  IShieldConfig,
+  ICircuitBreakerConfig,
+} from "../interfaces/shield-config.interface.js";
+import type { CircuitBreakerService } from "../services/index.js";
 
 @Injectable()
 export class CircuitBreakerInterceptor implements NestInterceptor {
@@ -21,6 +25,10 @@ export class CircuitBreakerInterceptor implements NestInterceptor {
   ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+    if (context.getType() !== "http" || !this.options.global?.enabled) return next.handle();
+    const request = context.switchToHttp().getRequest();
+    if (request.shieldBypassed || this.reflector.get<boolean>(SSE_METADATA, context.getHandler()))
+      return next.handle();
     const config = this.getConfig(context);
 
     if (!config?.enabled) {
@@ -30,51 +38,23 @@ export class CircuitBreakerInterceptor implements NestInterceptor {
     const handler = context.getHandler();
     const classRef = context.getClass();
     const key = `${classRef.name}.${handler.name}`;
-    const request = context.switchToHttp().getRequest();
     const protectionContext = request.shieldContext;
 
-    const breaker = this.circuitBreakerService.createBreaker(
-      key,
-      () => firstValueFrom(next.handle()),
-      config,
-    );
-
-    return new Observable((subscriber) => {
-      breaker
-        .fire(protectionContext)
-        .then((result) => {
-          if (result instanceof Observable) {
-            result.subscribe({
-              next: (value) => subscriber.next(value),
-              error: (err) => subscriber.error(err),
-              complete: () => subscriber.complete(),
-            });
-          } else {
-            subscriber.next(result);
-            subscriber.complete();
-          }
-        })
-        .catch((error) => {
+    return defer(() =>
+      this.circuitBreakerService.execute(
+        key,
+        () => lastValueFrom(next.handle(), { defaultValue: undefined }),
+        protectionContext,
+        config,
+      ),
+    ).pipe(
+      tap({
+        finalize: () => {
           request.circuitBreakerInfo = {
             state: this.circuitBreakerService.getState(key),
             stats: this.circuitBreakerService.getStats(key),
           };
-          subscriber.error(error);
-        });
-    }).pipe(
-      tap(() => {
-        request.circuitBreakerInfo = {
-          state: this.circuitBreakerService.getState(key),
-          stats: this.circuitBreakerService.getStats(key),
-        };
-      }),
-      catchError((error) => {
-        request.circuitBreakerInfo = {
-          state: this.circuitBreakerService.getState(key),
-          stats: this.circuitBreakerService.getStats(key),
-          error: error.message,
-        };
-        return throwError(() => error);
+        },
       }),
     );
   }
