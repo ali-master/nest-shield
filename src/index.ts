@@ -5,20 +5,20 @@
  * MIT Licensed
  */
 
-export * from "./adapters";
-export type { IAnomaly, IAnomalyData } from "./anomaly-detection/interfaces/anomaly.interface";
-export { AnomalyDetectionModule } from "./anomaly-detection/anomaly-detection.module";
-export * from "./controllers";
-export * from "./core/constants";
-export { DI_TOKENS } from "./core/di-tokens";
-export * from "./core/exceptions";
-export * from "./decorators";
-export * from "./gateways";
-export * from "./guards/shield.guard";
-export * from "./interceptors";
-export * from "./interfaces";
-export * from "./modules/monitoring.module";
-export * from "./modules/optional-monitoring.module";
-export * from "./modules/shield.module";
-export * from "./services";
-export * from "./storage";
+export * from "./adapters/index.js";
+export type { IAnomaly, IAnomalyData } from "./anomaly-detection/interfaces/anomaly.interface.js";
+export { AnomalyDetectionModule } from "./anomaly-detection/anomaly-detection.module.js";
+export * from "./controllers/index.js";
+export * from "./core/constants.js";
+export { DI_TOKENS } from "./core/di-tokens.js";
+export * from "./core/exceptions.js";
+export * from "./decorators/index.js";
+export * from "./gateways/index.js";
+export * from "./guards/shield.guard.js";
+export * from "./interceptors/index.js";
+export * from "./interfaces/index.js";
+export * from "./modules/monitoring.module.js";
+export * from "./modules/optional-monitoring.module.js";
+export * from "./modules/shield.module.js";
+export * from "./services/index.js";
+export * from "./storage/index.js";

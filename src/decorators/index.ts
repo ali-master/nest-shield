@@ -1,2 +1,2 @@
-export * from "./param.decorator";
-export * from "./shield.decorator";
+export * from "./param.decorator.js";
+export * from "./shield.decorator.js";

@@ -1,16 +1,16 @@
 import { Logger, Injectable } from "@nestjs/common";
-import type { IAnomalyData, IAnomaly } from "../anomaly-detection/interfaces/anomaly.interface";
-import { AnomalySeverity } from "../anomaly-detection/interfaces/anomaly.interface";
-import type { IDetectorContext } from "../anomaly-detection/interfaces/detector.interface";
-import { BusinessRuleAction } from "../anomaly-detection/interfaces/detector.interface";
-import type { IAnalysisResult } from "../anomaly-detection/interfaces/analyzer.interface";
+import type { IAnomalyData, IAnomaly } from "../anomaly-detection/interfaces/anomaly.interface.js";
+import { AnomalySeverity } from "../anomaly-detection/interfaces/anomaly.interface.js";
+import type { IDetectorContext } from "../anomaly-detection/interfaces/detector.interface.js";
+import { BusinessRuleAction } from "../anomaly-detection/interfaces/detector.interface.js";
+import type { IAnalysisResult } from "../anomaly-detection/interfaces/analyzer.interface.js";
 import type {
   IMetricsCollector,
   IAnomalyDetectionConfig,
-} from "../interfaces/shield-config.interface";
+} from "../interfaces/shield-config.interface.js";
 
 // Import all detectors
-import type { BaseAnomalyDetector } from "../anomaly-detection/detectors";
+import type { BaseAnomalyDetector } from "../anomaly-detection/detectors/index.js";
 import {
   ZScoreDetector,
   ThresholdAnomalyDetector,
@@ -19,7 +19,7 @@ import {
   MachineLearningDetector,
   IsolationForestDetector,
   CompositeAnomalyDetector,
-} from "../anomaly-detection/detectors";
+} from "../anomaly-detection/detectors/index.js";
 
 @Injectable()
 export class AnomalyDetectionService {

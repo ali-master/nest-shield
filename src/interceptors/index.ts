@@ -1,2 +1,2 @@
-export * from "./circuit-breaker.interceptor";
-export * from "./overload-release.interceptor";
+export * from "./circuit-breaker.interceptor.js";
+export * from "./overload-release.interceptor.js";

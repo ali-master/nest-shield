@@ -8,7 +8,7 @@
 
 import { Inject } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { DI_TOKENS } from "./di-tokens";
+import { DI_TOKENS } from "./di-tokens.js";
 
 // =============================================================================
 // CORE CONFIGURATION DECORATORS

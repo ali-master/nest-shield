@@ -1,2 +1,2 @@
-export * from "./shield-config.interface";
-export * from "./shield-info.interface";
+export * from "./shield-config.interface.js";
+export * from "./shield-info.interface.js";

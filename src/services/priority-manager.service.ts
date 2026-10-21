@@ -1,11 +1,11 @@
 import { Injectable, Inject } from "@nestjs/common";
-import { DI_TOKENS } from "../core/di-tokens";
+import { DI_TOKENS } from "../core/di-tokens.js";
 import type {
   IRequestPriorityConfig,
   IProtectionContext,
   IPriorityLevel,
-} from "../interfaces/shield-config.interface";
-import type { IMetricsCollector } from "../interfaces";
+} from "../interfaces/shield-config.interface.js";
+import type { IMetricsCollector } from "../interfaces/index.js";
 
 interface PriorityQueue {
   level: IPriorityLevel;

@@ -1,10 +1,10 @@
 import type { OnModuleInit, OnModuleDestroy } from "@nestjs/common";
 import { Logger, Injectable, Inject } from "@nestjs/common";
-import { DI_TOKENS } from "../core/di-tokens";
+import { DI_TOKENS } from "../core/di-tokens.js";
 import type {
   IStorageAdapter,
   IDistributedSyncConfig,
-} from "../interfaces/shield-config.interface";
+} from "../interfaces/shield-config.interface.js";
 import { v4 as uuidv4 } from "uuid";
 
 interface NodeInfo {
@@ -108,7 +108,7 @@ export class DistributedSyncService implements OnModuleInit, OnModuleDestroy {
 
     if (storageType === "redis") {
       try {
-        const RedisAdapter = await import("../storage/redis-storage.adapter");
+        const RedisAdapter = await import("../storage/redis-storage.adapter.js");
         if (this.storage instanceof RedisAdapter.RedisStorageAdapter) {
           const redisClient = (this.storage as any).getClient();
           this.pubSubClient = redisClient.duplicate();
