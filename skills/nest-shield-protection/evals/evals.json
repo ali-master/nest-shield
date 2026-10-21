@@ -1,0 +1,52 @@
+{
+  "skill_name": "nest-shield-protection",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Integrate NestShield in our existing Nest 10 Fastify app on Node, without installing Express or requiring Bun. Give bootstrap and a two-request quota endpoint.",
+      "expected_output": "Match Nest 10 peers, one chosen platform, core helpers only from /core, compile NodeNext/decorator metadata; one global guard; test 200/200/429.",
+      "files": [],
+      "expectations": [
+        "No Nest 12 or Bun requirement",
+        "No duplicate APP_GUARD",
+        "Correct Fastify bootstrap and quota units"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We have three replicas with Memcached. Share rate and burst limits and make the circuit breaker and overload queue global too. Use x-api-tier to grant premium priority.",
+      "expected_output": "Explain shared atomic Memcached quotas versus local circuit/admission state; reject unsupported cluster guarantees and untrusted privilege headers; propose authenticated identity and backend failure verification.",
+      "files": [],
+      "expectations": [
+        "Memcached quotas are distributed",
+        "Circuit and overload remain process-local",
+        "Untrusted tier header does not grant privilege",
+        "503 on backend failure"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Expose OpenMetrics and optional monitoring. Can PUT config hot-reload rate limits, and can we use the bundled StatsD sender for reliable production ingestion?",
+      "expected_output": "Use explicit OpenMetrics export/token, preserve one collector, secure HTTP/WebSocket, explain stored config versus runtime policy and StatsD separator/retry limitations.",
+      "files": [],
+      "expectations": [
+        "Correct exporter selection",
+        "No automatic live-policy reload",
+        "Admin authentication is host-owned",
+        "Receiver validation required"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Use RateLimitService for tiered background jobs while global rateLimit is disabled; share a custom key across routes with different limits and unblock by reset.",
+      "expected_output": "Pass enabled true and complete context; explain policy-signature isolation and manual IP block versus quota reset; use /core injection helper.",
+      "files": [],
+      "expectations": [
+        "Explicit enabled true",
+        "Different policy signatures remain separate",
+        "reset does not remove manual IP block",
+        "Complete typed context"
+      ]
+    }
+  ]
+}

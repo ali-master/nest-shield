@@ -1,124 +1,70 @@
 ---
 name: nest-shield-protection
-description: Add or fix @usex/nest-shield protection in a NestJS app — rate limiting, throttling, circuit breakers, overload/load-shedding, request priority. Use whenever the user wants to protect, rate-limit, throttle, debounce, or shield NestJS endpoints; handle traffic spikes, bursts, DDoS/abuse, or cascade failures; configure ShieldModule; apply @RateLimit/@Throttle/@CircuitBreaker/@Overload/@Shield decorators; or inject RateLimitService/CircuitBreakerService for programmatic limits — even if they don't name the library.
+description: Integrate, configure, debug, or operate @usex/nest-shield in NestJS applications. Use for ShieldModule, Express/Fastify compatibility, Node.js/Bun installation, rate limits and throttling, circuit breakers, overload queues and priorities, Redis/Memcached quotas, DI, graceful shutdown, metrics/exporters, monitoring HTTP/WebSocket APIs, and production verification. Also use when diagnosing unexpected 429/503 responses, bypasses, quota identity, or cluster behavior in NestShield.
 ---
 
-# Protecting a NestJS app with NestShield
+# NestShield protection and operations
 
-NestShield guards a NestJS app with four protection mechanisms — **rate limit**, **throttle**, **circuit breaker**, **overload** — configured once globally and overridden per route with decorators.
-
-Two facts shape everything below; internalize them before writing code:
-
-1. **The guard is global.** `ShieldModule.forRoot()` registers an `APP_GUARD`, so **every route is already protected** by the global config. You don't add a guard per controller — you tune the global config and override specific routes.
-2. **A decorator overrides the global config for that route, and each route's limit is isolated.** `@RateLimit({ points: 5 })` on a route gives that route its *own* 5-request budget keyed by `method:path:identity` — it does not share a counter with other routes. So per-route `points`/`limit` mean what they say.
+Use the installed package's exported contracts and implementation as the authority. These instructions describe the repository's 1.0.0 implementation, supporting NestJS 10/11/12 and Node.js; they are not promises about future majors. Do not copy older conceptual examples without checking their fields and behavior.
 
 ## Workflow
 
-### 1. Install
+1. **Establish the integration.** Read the application's Nest major, runtime, HTTP platform, module registration, authentication ordering, proxy topology and deployment replica count. Inspect only relevant files. In this repository use the codebase graph first for code discovery; use package/config files directly for version and script information.
+2. **Choose the reference before editing.** Read the matching entries below. Resolve public imports and options before generating code; a declared option is not proof that a runtime consumes it.
+3. **Register once.** `ShieldModule.forRoot()` or `forRootAsync()` registers a global HTTP guard and interceptors, and imports metrics. Do not add another `APP_GUARD`, manually instantiate its services, or import a second metrics root merely to expose the same measurements. The master switch defaults on, but the four protection mechanisms and metrics default off.
+4. **Set a baseline, then route overrides.** Choose a measurable quota, burst window, concurrency budget or dependency failure policy. Decorators enable their mechanism unless explicitly disabled. Test overrides rather than assuming another independent global quota is also consumed.
+5. **Preserve trust boundaries.** Derive identity and priority from authenticated server state. Configure only actual trusted proxies. Choose bypasses intentionally; an exempt webhook still needs signature validation and other abuse controls.
+6. **Verify the requested path.** Compile examples against public package exports, boot the chosen adapter, and exercise successful, rejected and recovery requests. For shared quotas use two independent instances against a dedicated backend. Report what was actually observed, including skipped integration paths.
 
-```bash
-npm install @usex/nest-shield        # or: bun add / pnpm add / yarn add
-```
+## Reference map
 
-Peer dependencies (usually already present in a Nest app): `@nestjs/common`, `@nestjs/core`, `reflect-metadata`, `rxjs`. Redis-backed storage pulls in `ioredis`; rate limiting is backed by `rate-limiter-flexible` (both ship with the library).
+| Task | Read |
+| --- | --- |
+| Installation, Nest peers, Node.js, Express/Fastify, TypeScript and package exports | [Runtime and adapters](references/runtime-and-adapters.md) |
+| Defaults, units, all top-level configuration sections, async configuration and unsupported options | [Configuration](references/configuration.md) |
+| Route/class decorators, metadata, parameter decorators, keys, service APIs and DI | [Decorators and services](references/decorators.md) |
+| Memory/Redis/Memcached/custom storage, cluster boundaries, shutdown and deployment verification | [Storage and scaling](references/storage-and-scaling.md) |
+| Collectors/exporters/aggregators, monitoring modules, admin endpoints, WebSockets and expressions | [Observability](references/observability.md) |
 
-**Done when** the package resolves and the app still compiles.
+For advanced anomaly detectors, training, data collection, notifications and detector management, use the separate `nest-shield-anomaly-detection` skill if available. It distinguishes the advanced module from Shield's basic adaptive service and the metrics anomaly service; they are not interchangeable.
 
-### 2. Register `ShieldModule` once, in the root module
-
-Synchronous:
+## Minimal integration
 
 ```typescript
-import { Module } from "@nestjs/common";
-import { ShieldModule } from "@usex/nest-shield";
+import { Controller, Get, Module } from '@nestjs/common';
+import { BypassShield, RateLimit, ShieldModule } from '@usex/nest-shield';
+
+@Controller('api')
+export class ApiController {
+  @Get('search')
+  @RateLimit({ points: 10, duration: 60 })
+  search() { return { ok: true }; }
+
+  @Get('health')
+  @BypassShield()
+  health() { return { status: 'ok' }; }
+}
 
 @Module({
-  imports: [
-    ShieldModule.forRoot({
-      global: { enabled: true },
-      storage: { type: "memory" },               // memory | redis | memcached
-      rateLimit: { enabled: true, points: 100, duration: 60 },
-    }),
-  ],
+  imports: [ShieldModule.forRoot({
+    adapters: { type: 'auto' },
+    storage: { type: 'memory' },
+    rateLimit: { enabled: true, points: 100, duration: 60 },
+  })],
+  controllers: [ApiController],
 })
 export class AppModule {}
 ```
 
-Use `forRootAsync({ imports, inject, useFactory })` when config depends on `ConfigService` or other providers. See [references/configuration.md](references/configuration.md) for the full options tree (`global`, `storage`, `rateLimit`, `throttle`, `circuitBreaker`, `overload`, `metrics`, `adapters`, `advanced`) and the async form.
+This gives search its own 10-request window; other protected routes inherit 100. Default identity combines method, matched route template and authenticated `request.user.id` (otherwise framework-resolved IP). Rate limiting and throttling both use **fixed windows**, not token buckets, debounce, or delayed execution.
 
-Pick storage by deployment: `memory` for a single instance, `redis` for multiple instances (counters are shared across the cluster automatically). See [references/storage-and-scaling.md](references/storage-and-scaling.md).
+Regression scenarios for future revisions are in [evals/evals.json](evals/evals.json). These are evaluation prompts and expected assertions, not a claim that a comparative model benchmark has run.
 
-**Done when** the app boots and logs the NestShield startup line; one request to any route succeeds.
+## Completion criteria
 
-### 3. Decide what each route needs, then decorate
-
-The global config is the baseline. Reach for a decorator only when a route needs *different* limits or a mechanism the global config leaves off. Match the mechanism to the threat:
-
-| Goal | Decorator | Rejects with |
-|------|-----------|--------------|
-| Cap requests per window (quota/abuse) | `@RateLimit({ points, duration })` | `429` + `retryAfter` |
-| Smooth bursts (token bucket) | `@Throttle({ limit, ttl })` | `429` |
-| Stop calling a failing dependency | `@CircuitBreaker({ timeout, fallback })` | fallback result, else error |
-| Bound in-flight load / shed | `@Overload({ maxConcurrentRequests, maxQueueSize })` | `503` |
-| Rank requests under load | `@Priority(n)` (higher = served first) | — |
-| Several at once | `@Shield({ rateLimit, throttle, circuitBreaker, overload, priority })` | per mechanism |
-| Opt a route out of all protection | `@BypassShield()` | never blocks |
-
-```typescript
-import { Controller, Get } from "@nestjs/common";
-import { RateLimit, CircuitBreaker, Shield, Priority } from "@usex/nest-shield";
-
-@Controller("api")
-export class ApiController {
-  @Get("search")
-  @RateLimit({ points: 10, duration: 60 }) // 10 req / 60s, just this route
-  search() {}
-
-  @Get("external")
-  @CircuitBreaker({ timeout: 5000, fallback: async () => ({ cached: true }) })
-  external() {} // returns the fallback when the call times out / the breaker is open
-
-  @Post("checkout")
-  @Priority(10)
-  @Shield({
-    rateLimit: { points: 100, duration: 3600 },
-    overload: { maxConcurrentRequests: 20 },
-  })
-  checkout() {}
-}
-```
-
-Full decorator and option reference (including `Quick*` helpers, `ProtectEndpoint`, and `keyGenerator` for per-user/per-tier limits): [references/decorators.md](references/decorators.md).
-
-**Done when** every route that needs non-default protection carries a decorator, and routes that must never be blocked (health checks, webhooks) are excluded via `global.excludePaths` or `@BypassShield()`.
-
-### 4. Surface limit state to the client (optional but recommended)
-
-Read the protection result inside a handler with a param decorator, so the client learns its remaining quota:
-
-```typescript
-import { RateLimitInfo } from "@usex/nest-shield";
-
-@Get("feed")
-@RateLimit({ points: 50, duration: 60 })
-feed(@RateLimitInfo() info: any) {
-  return { remaining: info?.remaining, reset: info?.reset };
-}
-```
-
-Param decorators: `@ShieldContext`, `@RateLimitInfo`, `@ThrottleInfo`, `@CircuitBreakerInfo`, `@OverloadInfo`, `@ShieldMetrics`.
-
-For limits computed at runtime (e.g. tier-based), inject the service instead of decorating — call `RateLimitService.consume(context, config)` directly. See the "Programmatic use" section of [references/decorators.md](references/decorators.md).
-
-### 5. Verify the protection actually triggers
-
-Don't assume — exercise it. For a `@RateLimit({ points: N })` route, send `N+2` requests and confirm the first `N` return `2xx` and the rest return `429`. For overload, fire concurrent requests beyond `maxConcurrentRequests + maxQueueSize` and confirm `503`. A protection you didn't watch reject is a protection you haven't confirmed works.
-
-**Done when** you've observed the intended reject code for at least the strictest route.
-
-## Common pitfalls
-
-- **Forgot it's global** — adding `@RateLimit` to "turn on" rate limiting while the global config already rate-limits every route, producing a stricter combined effect than intended. Check the global config first.
-- **Health checks getting throttled** — load balancers hammer `/health`; exclude it (`global.excludePaths`) or `@BypassShield()` it.
-- **Per-instance limits in a cluster** — `memory` storage counts per process, so N instances allow N× the limit. Switch to `redis` for a shared count.
-- **Circuit breaker with no fallback** — when the breaker opens or times out, the request errors unless `fallback` is set. Provide one wherever a degraded response beats a 500.
+- The app builds and boots without duplicate providers or mismatched framework peers.
+- The configured quota produces the intended successes, then HTTP 429 and `Retry-After`; backend failure produces HTTP 503, not unlimited admission.
+- Overrides, bypasses, identity and proxy behavior match the application's intended policy.
+- Concurrency/circuit changes include rejection, completion/error release, and recovery checks; do not equate a successful boot with production load validation.
+- Metrics/monitoring work is checked at the actual collector/exporter/receiver boundary and protected by host authentication.
+- State the remaining implementation and environment limits. Do not advertise shared circuit state, live policy reload, guaranteed alert delivery, or trained production anomaly models without proving those paths.
