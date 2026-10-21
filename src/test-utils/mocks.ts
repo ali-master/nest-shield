@@ -1,10 +1,11 @@
+import { vi as jest } from "vite-plus/test";
 import type {
   IStorageAdapter,
   IProtectionContext,
   IMetricsCollector,
   IHttpAdapter,
-} from "../interfaces";
-import { BaseAnomalyDetector } from "../anomaly-detection/detectors/base.detector";
+} from "../interfaces/index.js";
+import { BaseAnomalyDetector } from "../anomaly-detection/detectors/base.detector.js";
 import type { Observable } from "rxjs";
 import { of } from "rxjs";
 
@@ -16,7 +17,7 @@ export const createMockExecutionContext = (
   switchToHttp: () => {
     getRequest: () => any;
     getResponse: () => any;
-    getNext: () => jest.Mock<any, any, any>;
+    getNext: () => ReturnType<typeof jest.fn>;
   };
   getClass: () => { name: string };
   getHandler: () => any;
@@ -164,7 +165,6 @@ export class MockStorageAdapter implements IStorageAdapter {
 
   async expire(key: string, ttl: number): Promise<void> {
     if (this.storage.has(key)) {
-      const _value = this.storage.get(key);
       setTimeout(() => this.storage.delete(key), ttl * 1000);
     }
   }
@@ -468,7 +468,7 @@ export const createMockReflector = (metadata: any = {}) => ({
     return Object.assign({}, ...values);
   }),
   getAllAndOverride: jest.fn((key: string, targets: any[]) => {
-    for (const _target of targets) {
+    if (targets.length) {
       const value = metadata[key];
       if (value !== undefined) return value;
     }

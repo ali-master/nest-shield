@@ -1,3 +1,4 @@
+import { vi as jest } from "vite-plus/test";
 import type {
   IShieldConfig,
   IRateLimitConfig,
@@ -5,7 +6,7 @@ import type {
   IMetricsConfig,
   ICircuitBreakerConfig,
   IAnomalyDetectionConfig,
-} from "../interfaces";
+} from "../interfaces/index.js";
 
 export const DEFAULT_TEST_OPTIONS: IShieldConfig = {
   global: {

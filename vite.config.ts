@@ -1,6 +1,12 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  test: {
+    include: [".test-dist/test/**/*.spec.js"],
+    setupFiles: [".test-dist/test/setup.js"],
+    testTimeout: 15000,
+    fileParallelism: false,
+  },
   lint: {
     plugins: ["oxc", "typescript", "unicorn", "react", "import"],
     jsPlugins: [
@@ -30,6 +36,7 @@ export default defineConfig({
       "**/npm-debug.log",
       "**/.DS_Store",
       "coverage",
+      ".test-dist",
       ".nyc_output",
       "**/dist",
       "**/.claude",
@@ -68,7 +75,6 @@ export default defineConfig({
       "**/.*/skills",
       "README.md",
       "*/examples/**/*",
-      "playground/**/*",
       "dashboard/**/*",
       "**/*.md",
     ],
