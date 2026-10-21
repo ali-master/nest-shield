@@ -1,12 +1,13 @@
+import { evaluateExpression } from "../../common/utils/expression.util.js";
 import { Logger, Injectable } from "@nestjs/common";
 import type {
   IModelInfo,
   IDetectorContext,
   IDetectorConfig,
   IAnomalyDetector,
-} from "../interfaces/detector.interface";
-import type { IAnomalyData, IAnomaly, AnomalyType } from "../interfaces/anomaly.interface";
-import { AnomalySeverity } from "../interfaces/anomaly.interface";
+} from "../interfaces/detector.interface.js";
+import type { IAnomalyData, IAnomaly, AnomalyType } from "../interfaces/anomaly.interface.js";
+import { AnomalySeverity } from "../interfaces/anomaly.interface.js";
 import { v4 as uuidv4 } from "uuid";
 
 @Injectable()
@@ -216,18 +217,7 @@ export abstract class BaseAnomalyDetector implements IAnomalyDetector {
         deviation: anomaly.deviation,
       };
 
-      // Replace variables in condition
-      let evaluableCondition = condition;
-      Object.entries(context).forEach(([key, value]) => {
-        evaluableCondition = evaluableCondition.replace(
-          new RegExp(`\\b${key}\\b`, "g"),
-          JSON.stringify(value),
-        );
-      });
-
-      // Evaluate the condition (use a safe evaluator in production)
-      // oxlint-disable-next-line no-new-func
-      return new Function(`return ${evaluableCondition}`)();
+      return Boolean(evaluateExpression(condition, context));
     } catch (error) {
       this.logger.warn(`Failed to evaluate business rule: ${condition}`, error);
       return false;

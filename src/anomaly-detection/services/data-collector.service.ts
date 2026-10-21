@@ -1,6 +1,7 @@
+import { evaluateExpression } from "../../common/utils/expression.util.js";
 import { Logger, Injectable } from "@nestjs/common";
 import type { EventEmitter2 } from "@nestjs/event-emitter";
-import type { IAnomalyData } from "../interfaces/anomaly.interface";
+import type { IAnomalyData } from "../interfaces/anomaly.interface.js";
 
 export interface IDataSource {
   id: string;
@@ -313,7 +314,7 @@ export class DataCollectorService {
   }
 
   private aggregateData(data: any[], config: any): any[] {
-    const { groupBy, aggregations, timeWindow: _timeWindow } = config;
+    const { groupBy, aggregations } = config;
 
     if (!groupBy || !aggregations) {
       return data;
@@ -333,7 +334,7 @@ export class DataCollectorService {
 
     const result: any[] = [];
 
-    for (const [_groupKey, groupData] of groups) {
+    for (const groupData of groups.values()) {
       const aggregated: any = {};
 
       // Copy group by fields
@@ -395,7 +396,6 @@ export class DataCollectorService {
   private async enrichData(data: any[], config: any): Promise<any[]> {
     // This would typically fetch additional data from external sources
     // For now, just add some basic enrichment
-    const { enrichments: _enrichments } = config;
 
     return data.map((item) => {
       const enriched = { ...item };
@@ -639,17 +639,8 @@ export class DataCollectorService {
   }
 
   private evaluateExpression(expression: string, context: any): any {
-    // Simple expression evaluator - in production use a proper expression library
     try {
-      // Replace variables with actual values
-      let evaluableExpression = expression;
-      for (const [key, value] of Object.entries(context)) {
-        const regex = new RegExp(`\\b${key}\\b`, "g");
-        evaluableExpression = evaluableExpression.replace(regex, JSON.stringify(value));
-      }
-
-      // oxlint-disable-next-line no-new-func
-      return Function(`"use strict"; return (${evaluableExpression})`)();
+      return evaluateExpression(expression, context);
     } catch (error) {
       this.logger.error(`Error evaluating expression: ${expression}`, error);
       return null;

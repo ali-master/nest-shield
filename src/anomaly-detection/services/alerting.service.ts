@@ -1,14 +1,19 @@
+import { evaluateExpression } from "../../common/utils/expression.util.js";
 import { Logger, Injectable } from "@nestjs/common";
 import type { EventEmitter2 } from "@nestjs/event-emitter";
-import type { IAnomaly } from "../interfaces/anomaly.interface";
-import { AnomalySeverity } from "../interfaces/anomaly.interface";
-import type { IEscalationPolicy, IAnomalyAlert, IAlertRule } from "../interfaces/alert.interface";
+import type { IAnomaly } from "../interfaces/anomaly.interface.js";
+import { AnomalySeverity } from "../interfaces/anomaly.interface.js";
+import type {
+  IEscalationPolicy,
+  IAnomalyAlert,
+  IAlertRule,
+} from "../interfaces/alert.interface.js";
 import {
   NotificationStatus,
   NotificationChannel,
   ContentFormat,
   AlertStatus,
-} from "../interfaces/alert.interface";
+} from "../interfaces/alert.interface.js";
 import { v4 as uuidv4 } from "uuid";
 
 export interface INotificationChannel {
@@ -516,18 +521,8 @@ Description: ${anomaly.description}`;
   }
 
   private evaluateCondition(condition: string, context: any): boolean {
-    // Simple expression evaluator - in production, use a proper expression engine
     try {
-      // Replace variables in condition with actual values
-      let evaluableCondition = condition;
-      for (const [key, value] of Object.entries(context)) {
-        const regex = new RegExp(`\\b${key}\\b`, "g");
-        evaluableCondition = evaluableCondition.replace(regex, JSON.stringify(value));
-      }
-
-      // This is a simplified evaluation - use a proper expression library in production
-      // oxlint-disable-next-line no-new-func
-      return Function(`"use strict"; return (${evaluableCondition})`)();
+      return Boolean(evaluateExpression(condition, context));
     } catch (error) {
       this.logger.error(`Error evaluating condition: ${condition}`, error);
       return false;
