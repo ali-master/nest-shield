@@ -10,13 +10,9 @@ import {
   Body,
 } from "@nestjs/common";
 import { ApiTags, ApiResponse, ApiQuery, ApiParam, ApiOperation } from "@nestjs/swagger";
-import {
-  SystemMetrics,
-  ServiceHealth,
-  MonitoringService,
-  Alert,
-} from "../services/monitoring.service";
-import { MetricsService } from "../services/metrics.service";
+import { MonitoringService } from "../services/monitoring.service.js";
+import type { SystemMetrics, ServiceHealth, Alert } from "../services/monitoring.service.js";
+import { MetricsService } from "../services/metrics.service.js";
 
 @ApiTags("Monitoring & Observability")
 @Controller("api/shield/monitoring")

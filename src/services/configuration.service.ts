@@ -1,9 +1,8 @@
-import { Logger, Injectable, BadRequestException } from "@nestjs/common";
+import { Logger, Injectable, BadRequestException, Inject } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
-import { IStorageAdapter } from "../storage/base-storage.adapter";
-import { Inject } from "@nestjs/common";
-import { STORAGE_ADAPTER } from "../core/di-tokens";
-import { ShieldLoggerService } from "./shield-logger.service";
+import type { IStorageAdapter } from "../storage/base-storage.adapter.js";
+import { STORAGE_ADAPTER } from "../core/di-tokens.js";
+import { ShieldLoggerService } from "./shield-logger.service.js";
 
 export interface RateLimitConfig {
   id: string;

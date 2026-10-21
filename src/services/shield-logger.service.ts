@@ -1,5 +1,8 @@
 import type { LogLevel } from "@nestjs/common";
-import { Logger, Injectable } from "@nestjs/common";
+import { Logger, Injectable, Optional, Inject } from "@nestjs/common";
+
+import { DI_TOKENS } from "../core/di-tokens.js";
+import type { IShieldConfig } from "../interfaces/index.js";
 
 export interface LogContext {
   component?: string;
@@ -34,9 +37,14 @@ export class ShieldLoggerService {
   private enabledComponents: Set<string> = new Set();
   private disabledComponents: Set<string> = new Set();
 
-  constructor() {
+  /** Applies application logging policy without changing Nest logging for other modules. */
+  constructor(
+    @Optional() @Inject(DI_TOKENS.SHIELD_MODULE_OPTIONS) private readonly config?: IShieldConfig,
+  ) {
     // Initialize with all components enabled by default
     this.enableAllComponents();
+    const level = config?.global?.logging?.level;
+    this.logLevel = level === "info" ? "log" : (level ?? "log");
   }
 
   /**
@@ -44,7 +52,6 @@ export class ShieldLoggerService {
    */
   setLogLevel(level: LogLevel): void {
     this.logLevel = level;
-    this.logger.localInstance?.setLogLevels?.([level]);
   }
 
   /**
@@ -71,6 +78,7 @@ export class ShieldLoggerService {
     this.disabledComponents.clear();
     // Add all known components
     const components = [
+      "General",
       "ShieldModule",
       "CircuitBreaker",
       "RateLimit",
@@ -132,7 +140,12 @@ export class ShieldLoggerService {
     context?: LogContext,
     error?: Error,
   ): void {
-    if (!this.isComponentEnabled(component)) {
+    const levels: LogLevel[] = ["verbose", "debug", "log", "warn", "error", "fatal"];
+    if (
+      this.config?.global?.logging?.enabled === false ||
+      levels.indexOf(level) < levels.indexOf(this.logLevel) ||
+      !this.isComponentEnabled(component)
+    ) {
       return;
     }
 

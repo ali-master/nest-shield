@@ -1,78 +1,19 @@
-import { Module, DynamicModule } from "@nestjs/common";
-import { EventEmitterModule } from "@nestjs/event-emitter";
-import { ScheduleModule } from "@nestjs/schedule";
-import { MonitoringService } from "../services/monitoring.service";
-import { ConfigurationService } from "../services/configuration.service";
-import { MonitoringGateway } from "../gateways/monitoring.gateway";
-import { MonitoringController } from "../controllers/monitoring.controller";
-import { ConfigurationController } from "../controllers/configuration.controller";
-import { MetricsService } from "../services/metrics.service";
-import { ShieldLoggerService } from "../services/shield-logger.service";
-import { StorageFactory } from "../storage/storage.factory";
-import { STORAGE_ADAPTER } from "../core/di-tokens";
+import { Module } from "@nestjs/common";
+import type { DynamicModule } from "@nestjs/common";
+import { OptionalMonitoringModule } from "./optional-monitoring.module.js";
 
+/** Enables monitoring with the same shared providers as the configurable monitoring module. */
 @Module({})
 export class MonitoringModule {
+  /** Registers HTTP, scheduling and WebSocket monitoring alongside ShieldModule. */
   static forRoot(): DynamicModule {
-    return {
-      module: MonitoringModule,
-      imports: [EventEmitterModule.forRoot(), ScheduleModule.forRoot()],
-      controllers: [MonitoringController, ConfigurationController],
-      providers: [
-        MonitoringService,
-        ConfigurationService,
-        MonitoringGateway,
-        MetricsService,
-        ShieldLoggerService,
-        {
-          provide: STORAGE_ADAPTER,
-          useFactory: () => {
-            return StorageFactory.create({
-              type: "memory",
-              options: { maxSize: 10000, ttl: 3600000 },
-            });
-          },
-        },
-      ],
-      exports: [MonitoringService, ConfigurationService, MonitoringGateway],
-    };
+    return { ...OptionalMonitoringModule.forRoot(), module: MonitoringModule };
   }
 
-  static forRootAsync(options: {
-    imports?: any[];
-    useFactory?: (...args: any[]) => any;
-    inject?: any[];
-  }): DynamicModule {
-    return {
-      module: MonitoringModule,
-      imports: [EventEmitterModule.forRoot(), ScheduleModule.forRoot(), ...(options.imports || [])],
-      controllers: [MonitoringController, ConfigurationController],
-      providers: [
-        MonitoringService,
-        ConfigurationService,
-        MonitoringGateway,
-        MetricsService,
-        ShieldLoggerService,
-        {
-          provide: STORAGE_ADAPTER,
-          useFactory: () => {
-            return StorageFactory.create({
-              type: "memory",
-              options: { maxSize: 10000, ttl: 3600000 },
-            });
-          },
-        },
-        ...(options.useFactory
-          ? [
-              {
-                provide: "MONITORING_CONFIG",
-                useFactory: options.useFactory,
-                inject: options.inject || [],
-              },
-            ]
-          : []),
-      ],
-      exports: [MonitoringService, ConfigurationService, MonitoringGateway],
-    };
+  /** Resolves monitoring options through the existing async configuration contract. */
+  static forRootAsync(
+    options: Parameters<typeof OptionalMonitoringModule.forRootAsync>[0],
+  ): DynamicModule {
+    return { ...OptionalMonitoringModule.forRootAsync(options), module: MonitoringModule };
   }
 }

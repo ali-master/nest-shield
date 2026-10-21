@@ -1,1 +1,1 @@
-export * from "./monitoring.gateway";
+export * from "./monitoring.gateway.js";

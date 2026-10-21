@@ -1,11 +1,15 @@
-import { Logger, Injectable } from "@nestjs/common";
+import { Logger, Injectable, Inject } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { SchedulerRegistry, Interval } from "@nestjs/schedule";
-import { MetricsService } from "./metrics.service";
-import { ShieldLoggerService } from "./shield-logger.service";
-import { IStorageAdapter } from "../storage/base-storage.adapter";
-import { Inject } from "@nestjs/common";
-import { STORAGE_ADAPTER } from "../core/di-tokens";
+import { MetricsService } from "./metrics.service.js";
+import { ShieldLoggerService } from "./shield-logger.service.js";
+import type { IStorageAdapter } from "../storage/base-storage.adapter.js";
+import { DI_TOKENS, STORAGE_ADAPTER } from "../core/di-tokens.js";
+
+import { MetricType } from "../metrics/interfaces/metrics.interface.js";
+import type { IHistogramMetric } from "../metrics/interfaces/metrics.interface.js";
+import type { BaseMetricsCollector } from "../metrics/collectors/base.collector.js";
+import type { OverloadService } from "./overload.service.js";
 
 export interface SystemMetrics {
   timestamp: Date;
@@ -20,9 +24,10 @@ export interface SystemMetrics {
     usage: number;
   };
   network: {
-    bytesIn: number;
-    bytesOut: number;
-    connectionsActive: number;
+    available: boolean;
+    bytesIn: number | null;
+    bytesOut: number | null;
+    connectionsActive: number | null;
   };
   process: {
     pid: number;
@@ -67,6 +72,8 @@ export class MonitoringService {
   private serviceHealthCache = new Map<string, ServiceHealth>();
   private activeAlerts = new Map<string, Alert>();
   private readonly maxHistorySize = 1000;
+  private previousCpuUsage = process.cpuUsage();
+  private previousCpuSampleAt = performance.now();
 
   constructor(
     private readonly eventEmitter: EventEmitter2,
@@ -74,6 +81,7 @@ export class MonitoringService {
     private readonly shieldLogger: ShieldLoggerService,
     private readonly schedulerRegistry: SchedulerRegistry,
     @Inject(STORAGE_ADAPTER) private readonly storage: IStorageAdapter,
+    @Inject(DI_TOKENS.OVERLOAD_SERVICE) private readonly overload: OverloadService,
   ) {}
 
   /**
@@ -84,6 +92,14 @@ export class MonitoringService {
 
     // CPU metrics
     const cpuUsage = process.cpuUsage();
+    const sampleAt = performance.now();
+    const cpuPercent =
+      (cpuUsage.user -
+        this.previousCpuUsage.user +
+        (cpuUsage.system - this.previousCpuUsage.system)) /
+      (Math.max(1, sampleAt - this.previousCpuSampleAt) * 10);
+    this.previousCpuUsage = cpuUsage;
+    this.previousCpuSampleAt = sampleAt;
     const os = await import("os");
     const loadAverage = os.loadavg();
 
@@ -106,7 +122,7 @@ export class MonitoringService {
     const metrics: SystemMetrics = {
       timestamp,
       cpu: {
-        usage: (cpuUsage.user + cpuUsage.system) / 1000000, // Convert to seconds
+        usage: cpuPercent, // Percentage of one CPU core over the sampling interval
         loadAverage,
       },
       memory: {
@@ -421,16 +437,11 @@ export class MonitoringService {
   async performHealthChecks(): Promise<void> {
     const healthChecks = [
       {
-        name: "database",
-        check: () => this.checkDatabaseHealth(),
-      },
-      {
-        name: "redis",
-        check: () => this.checkRedisHealth(),
-      },
-      {
-        name: "external-api",
-        check: () => this.checkExternalApiHealth(),
+        name: "shield-storage",
+        check: async () => {
+          await this.storage.get("health:probe");
+          return { status: "responsive" };
+        },
       },
     ];
 
@@ -443,42 +454,37 @@ export class MonitoringService {
     }
   }
 
-  private async getNetworkMetrics() {
-    // In a real implementation, you would collect actual network metrics
-    // For now, return mock data
+  /** Reports unsupported process-network counters explicitly instead of fabricating observations. */
+  private async getNetworkMetrics(): Promise<SystemMetrics["network"]> {
+    return { available: false, bytesIn: null, bytesOut: null, connectionsActive: null };
+  }
+
+  /** Summarizes actual protection observations, including labeled routes, for the monitoring API. */
+  private async getShieldMetrics(): Promise<SystemMetrics["shield"]> {
+    const collector = this.metricsService.getCollector() as Partial<BaseMetricsCollector>;
+    const metrics = Array.from(collector.getMetrics?.().values() ?? []);
+    const prefix = this.metricsService.getConfiguration().prefix || "nest_shield";
+    const total = (name: string): number =>
+      metrics
+        .filter((metric) => metric.name === `${prefix}_${name}`)
+        .reduce((sum, metric) => sum + metric.value, 0);
+    const allowed = total("shield_requests_allowed");
+    const blocked = total("shield_requests_rejected");
+    const timings = metrics.filter(
+      (metric): metric is IHistogramMetric =>
+        metric.type === MetricType.HISTOGRAM &&
+        metric.name === `${prefix}_shield_priority_processing_time`,
+    );
+    const count = timings.reduce((sum, metric) => sum + (metric.count ?? 0), 0);
     return {
-      bytesIn: Math.floor(Math.random() * 1000000),
-      bytesOut: Math.floor(Math.random() * 1000000),
-      connectionsActive: Math.floor(Math.random() * 100),
+      requestsTotal: allowed + blocked,
+      requestsBlocked: blocked,
+      averageResponseTime: count
+        ? timings.reduce((sum, metric) => sum + (metric.sum ?? 0), 0) / count
+        : 0,
+      errorRate: allowed + blocked ? blocked / (allowed + blocked) : 0,
+      activeConnections: this.overload.getStatus().currentRequests,
     };
-  }
-
-  private async getShieldMetrics() {
-    // Get metrics from the metrics service
-    const metricsData = await this.metricsService.getMetrics();
-
-    return {
-      requestsTotal: (metricsData.requests_total as number) || 0,
-      requestsBlocked: (metricsData.requests_blocked as number) || 0,
-      averageResponseTime: (metricsData.response_time_avg as number) || 0,
-      errorRate: (metricsData.error_rate as number) || 0,
-      activeConnections: (metricsData.active_connections as number) || 0,
-    };
-  }
-
-  private async checkDatabaseHealth(): Promise<any> {
-    // Implement database health check
-    return { status: "connected", queries: "responsive" };
-  }
-
-  private async checkRedisHealth(): Promise<any> {
-    // Implement Redis health check
-    return { status: "connected", latency: "low" };
-  }
-
-  private async checkExternalApiHealth(): Promise<any> {
-    // Implement external API health check
-    return { status: "available", response: "ok" };
   }
 
   private generateAlertId(): string {

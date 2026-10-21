@@ -12,14 +12,14 @@ import {
   Body,
 } from "@nestjs/common";
 import { ApiTags, ApiResponse, ApiParam, ApiOperation, ApiBody } from "@nestjs/swagger";
-import {
+import { ConfigurationService } from "../services/configuration.service.js";
+import type {
   ThrottleConfig,
   ShieldGlobalConfig,
   RateLimitConfig,
-  ConfigurationService,
   CircuitBreakerConfig,
   AnomalyDetectionConfig,
-} from "../services/configuration.service";
+} from "../services/configuration.service.js";
 
 // DTOs for validation
 export class CreateRateLimitConfigDto {

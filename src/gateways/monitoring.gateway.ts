@@ -2,22 +2,18 @@ import {
   WebSocketServer,
   WebSocketGateway,
   SubscribeMessage,
-  OnGatewayDisconnect,
-  OnGatewayConnection,
   MessageBody,
   ConnectedSocket,
 } from "@nestjs/websockets";
+import type { OnGatewayDisconnect, OnGatewayConnection } from "@nestjs/websockets";
 import { Socket, Server } from "socket.io";
 import { Logger, Injectable } from "@nestjs/common";
 import { OnEvent } from "@nestjs/event-emitter";
-import {
-  SystemMetrics,
-  ServiceHealth,
-  MonitoringService,
-  Alert,
-} from "../services/monitoring.service";
-import { ConfigurationService, ConfigurationChangeEvent } from "../services/configuration.service";
-import { MetricsService } from "../services/metrics.service";
+import { MonitoringService } from "../services/monitoring.service.js";
+import type { SystemMetrics, ServiceHealth, Alert } from "../services/monitoring.service.js";
+import { ConfigurationService } from "../services/configuration.service.js";
+import type { ConfigurationChangeEvent } from "../services/configuration.service.js";
+import { MetricsService } from "../services/metrics.service.js";
 
 interface ClientSubscription {
   socketId: string;
