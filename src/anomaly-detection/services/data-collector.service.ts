@@ -1,6 +1,7 @@
+import type { OnModuleDestroy } from "@nestjs/common";
 import { evaluateExpression } from "../../common/utils/expression.util.js";
 import { Logger, Injectable } from "@nestjs/common";
-import type { EventEmitter2 } from "@nestjs/event-emitter";
+import { EventEmitter2 } from "@nestjs/event-emitter";
 import type { IAnomalyData } from "../interfaces/anomaly.interface.js";
 
 export interface IDataSource {
@@ -69,7 +70,7 @@ export interface IDataBatch {
 }
 
 @Injectable()
-export class DataCollectorService {
+export class DataCollectorService implements OnModuleDestroy {
   private readonly logger = new Logger(DataCollectorService.name);
   private dataSources: Map<string, IDataSource> = new Map();
   private dataBuffer: Map<string, IAnomalyData[]> = new Map();
@@ -582,7 +583,15 @@ export class DataCollectorService {
     this.logger.debug(`Flushed buffer for source ${sourceId}: ${batch.data.length} items`);
   }
 
+  /** Stops source timers when the host closes the module. */
+  onModuleDestroy(): void {
+    for (const timer of this.flushTimers.values()) clearInterval(timer);
+    this.flushTimers.clear();
+  }
+
   private startFlushTimer(sourceId: string): void {
+    const previous = this.flushTimers.get(sourceId);
+    if (previous) clearInterval(previous);
     const timer = setInterval(async () => {
       await this.flushBuffer(sourceId);
     }, this.config.flushInterval);

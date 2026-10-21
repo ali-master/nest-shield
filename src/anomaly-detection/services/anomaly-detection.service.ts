@@ -1,6 +1,6 @@
 import type { OnModuleInit, OnModuleDestroy } from "@nestjs/common";
 import { Logger, Injectable, Inject } from "@nestjs/common";
-import type { EventEmitter2 } from "@nestjs/event-emitter";
+import { EventEmitter2 } from "@nestjs/event-emitter";
 import { CronExpression, Cron } from "@nestjs/schedule";
 import type { IAnomalyData, IAnomaly } from "../interfaces/anomaly.interface.js";
 import { AnomalySeverity } from "../interfaces/anomaly.interface.js";
@@ -107,6 +107,8 @@ export class AnomalyDetectionService implements OnModuleInit, OnModuleDestroy {
   private anomalyHistory: Map<string, IAnomaly[]> = new Map();
   private detectionStats: Map<string, any> = new Map();
   private clusterState: Map<string, any> = new Map();
+  private clusterTimer?: ReturnType<typeof setInterval>;
+  private readonly listeners: Array<[string, (data: any) => void]> = [];
   private readonly maxAnomalyHistory = 10000;
 
   constructor(
@@ -308,30 +310,36 @@ export class AnomalyDetectionService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  /** Retains listener ownership so closing one module cannot leak subscriptions. */
+  private listen(event: string, listener: (data: any) => void): void {
+    this.listeners.push([event, listener]);
+    this.eventEmitter.on(event, listener);
+  }
+
   private setupEventListeners(): void {
     // Listen to performance events
-    this.eventEmitter.on("detector.performance.recorded", (data) => {
+    this.listen("detector.performance.recorded", (data) => {
       this.handlePerformanceEvent(data);
     });
 
     // Listen to data quality events
-    this.eventEmitter.on("data.quality.anomaly", (data) => {
+    this.listen("data.quality.anomaly", (data) => {
       this.handleDataQualityAnomaly(data);
     });
 
     // Listen to alerting events
-    this.eventEmitter.on("anomaly.alert.created", (alert) => {
+    this.listen("anomaly.alert.created", (alert) => {
       this.handleAlertCreated(alert);
     });
 
     // Listen to scaling events
-    this.eventEmitter.on("detector.scaled.up", (data) => {
+    this.listen("detector.scaled.up", (data) => {
       this.logger.warn(
         `Detector ${data.detectorName} scaled up: ${data.oldInstances} -> ${data.newInstances}`,
       );
     });
 
-    this.eventEmitter.on("detector.scaled.down", (data) => {
+    this.listen("detector.scaled.down", (data) => {
       this.logger.log(
         `Detector ${data.detectorName} scaled down: ${data.oldInstances} -> ${data.newInstances}`,
       );
@@ -583,7 +591,8 @@ export class AnomalyDetectionService implements OnModuleInit, OnModuleDestroy {
     this.logger.log(`Initializing cluster mode with node ID: ${this.config.clustering.nodeId}`);
 
     // Set up periodic sync with other nodes
-    setInterval(async () => {
+    if (this.clusterTimer) clearInterval(this.clusterTimer);
+    this.clusterTimer = setInterval(async () => {
       await this.syncWithCluster();
     }, this.config.clustering.syncInterval);
   }
@@ -845,6 +854,9 @@ export class AnomalyDetectionService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async shutdown(): Promise<void> {
+    if (this.clusterTimer) clearInterval(this.clusterTimer);
+    for (const [event, listener] of this.listeners) this.eventEmitter.off(event, listener);
+    this.listeners.length = 0;
     this.logger.log("Shutting down Anomaly Detection Service");
 
     // Perform final backup if enabled

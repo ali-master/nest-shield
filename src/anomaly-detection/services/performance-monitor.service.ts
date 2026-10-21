@@ -1,5 +1,5 @@
 import { Logger, Injectable } from "@nestjs/common";
-import type { EventEmitter2 } from "@nestjs/event-emitter";
+import { EventEmitter2 } from "@nestjs/event-emitter";
 
 export interface IPerformanceMetrics {
   detectionLatency: number; // Time to detect anomaly (ms)

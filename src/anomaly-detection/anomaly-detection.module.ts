@@ -8,6 +8,7 @@ import { DetectorManagementController } from "./controllers/detector-management.
 
 // Import provider factory and DI tokens
 import { anomalyDetectionProviderFactory } from "./providers.factory.js";
+import { AnomalyDetectionService, AlertingService } from "./services/index.js";
 import { DI_TOKENS } from "../core/di-tokens.js";
 
 /**
@@ -38,6 +39,8 @@ import { DI_TOKENS } from "../core/di-tokens.js";
     ...anomalyDetectionProviderFactory.createAllProviders(),
   ],
   exports: [
+    AnomalyDetectionService,
+    AlertingService,
     // Core services needed for external usage
     DI_TOKENS.ANOMALY_DETECTION_SERVICE,
     DI_TOKENS.ALERTING_SERVICE,

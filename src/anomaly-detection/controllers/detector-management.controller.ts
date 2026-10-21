@@ -1,4 +1,5 @@
 import {
+  Inject,
   Query,
   Put,
   Post,
@@ -9,12 +10,16 @@ import {
   Controller,
   Body,
 } from "@nestjs/common";
+import { DI_TOKENS } from "../../core/di-tokens.js";
 import type { DetectorManagementService } from "../services/index.js";
 import type { IAnomalyData } from "../interfaces/index.js";
 
 @Controller("anomaly-detection/detectors")
 export class DetectorManagementController {
-  constructor(private readonly detectorManagementService: DetectorManagementService) {}
+  constructor(
+    @Inject(DI_TOKENS.DETECTOR_MANAGEMENT_SERVICE)
+    private readonly detectorManagementService: DetectorManagementService,
+  ) {}
 
   @Get("stats")
   getDetectorStats(@Query("detectorName") detectorName?: string) {

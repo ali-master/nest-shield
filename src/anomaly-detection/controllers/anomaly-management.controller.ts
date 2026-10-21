@@ -1,4 +1,15 @@
-import { Put, Post, Param, HttpStatus, HttpException, Get, Controller, Body } from "@nestjs/common";
+import {
+  Inject,
+  Put,
+  Post,
+  Param,
+  HttpStatus,
+  HttpException,
+  Get,
+  Controller,
+  Body,
+} from "@nestjs/common";
+import { DI_TOKENS } from "../../core/di-tokens.js";
 import type { DetectorManagementService } from "../services/index.js";
 import type { IAnomalyData } from "../interfaces/index.js";
 
@@ -27,7 +38,10 @@ interface IBaselineRequest {
 
 @Controller("api/anomaly-detection/management")
 export class AnomalyManagementController {
-  constructor(private readonly detectorManagement: DetectorManagementService) {}
+  constructor(
+    @Inject(DI_TOKENS.DETECTOR_MANAGEMENT_SERVICE)
+    private readonly detectorManagement: DetectorManagementService,
+  ) {}
 
   /**
    * Get statistics for all detectors

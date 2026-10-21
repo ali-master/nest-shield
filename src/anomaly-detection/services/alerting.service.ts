@@ -1,6 +1,6 @@
 import { evaluateExpression } from "../../common/utils/expression.util.js";
 import { Logger, Injectable } from "@nestjs/common";
-import type { EventEmitter2 } from "@nestjs/event-emitter";
+import { EventEmitter2 } from "@nestjs/event-emitter";
 import type { IAnomaly } from "../interfaces/anomaly.interface.js";
 import { AnomalySeverity } from "../interfaces/anomaly.interface.js";
 import type {

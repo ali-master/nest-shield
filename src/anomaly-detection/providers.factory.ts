@@ -48,6 +48,9 @@ export class AnomalyDetectionProviderFactory implements IAnomalyDetectionProvide
    */
   createServiceProviders(): Provider[] {
     return [
+      // Class aliases keep advanced injection unambiguous alongside Shield's basic service.
+      { provide: AnomalyDetectionService, useExisting: DI_TOKENS.ANOMALY_DETECTION_SERVICE },
+      { provide: AlertingService, useExisting: DI_TOKENS.ALERTING_SERVICE },
       // Core services with Symbol tokens
       {
         provide: DI_TOKENS.ANOMALY_DETECTION_SERVICE,
