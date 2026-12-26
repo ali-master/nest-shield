@@ -184,7 +184,9 @@ Measure reliability, inspect decisions, investigate correlated failures and esti
 - [x] 48. **Capacity forecasting** — Estimate when capacity will run out.
 - [x] 49. **Cost analytics** — Estimate resource use and costs avoided by protection.
 
-## 2.6.0 · Testing, setup and migration · Planned
+## 2.6.0 · Testing, setup and migration · Unreleased
+
+See the [integration guide](docs/features/tooling.md).
 
 Make policies reproducible under test, then automate diagnosis, installation, linting and migration.
 

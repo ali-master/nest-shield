@@ -252,6 +252,7 @@
     "docs/features/dependencies.md",
     "docs/features/workers.md",
     "docs/features/operations.md",
+    "docs/features/tooling.md",
     "dashboards/*.json",
     "dashboards/policies.html",
     "ROADMAP.md"
