@@ -165,7 +165,7 @@ Protect message handlers, workers, queries and connections with the shared admis
 
 - [x] 54. **NestJS microservices** — Cover Kafka, RabbitMQ, NATS and TCP handlers.
 - [x] 55. **BullMQ** — Limit worker concurrency and job consumption.
-- [ ] 58. **Prisma** — Limit query concurrency and duration.
+- [x] 58. **Prisma** — Limit query concurrency and duration.
 - [ ] 59. **TypeORM** — Protect connection pool capacity.
 
 ## 2.5.0 · Operational insights · Planned
