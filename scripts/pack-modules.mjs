@@ -40,7 +40,9 @@ for (const [id, { entries, dependencies }] of Object.entries(definitions)) {
     for (const name of entries) copy(`engine/${name}`);
     const exportsText = `${entries.map((name) => `export * from "./engine/${name}.js";`).join("\n")}\n`;
     for (const name of ["index.js", "index.d.ts"]) writeFileSync(join(dir, name), exportsText);
+    if (id === "cli") copyFileSync("scripts/policy-cli.mjs", join(dir, "cli.mjs"));
     const pkg = {
+      ...(id === "cli" ? { bin: { "shield-policy": "./cli.mjs" } } : {}),
       name: `@usex/nest-shield-${id}`,
       version: "4.0.0",
       type: "module",
@@ -52,7 +54,10 @@ for (const [id, { entries, dependencies }] of Object.entries(definitions)) {
     };
     writeFileSync(join(dir, "package.json"), JSON.stringify(pkg, null, 2));
     copyFileSync("LICENSE", join(dir, "LICENSE"));
-    copyFileSync(definitions[id].symbol ? "docs/features/universal.md" : "docs/features/platform.md", join(dir, "README.md"));
+    copyFileSync(
+      definitions[id].symbol ? "docs/features/universal.md" : "docs/features/platform.md",
+      join(dir, "README.md"),
+    );
     execFileSync("npm", ["pack", "--ignore-scripts", "--pack-destination", out, "--silent"], {
       cwd: dir,
       stdio: "inherit",

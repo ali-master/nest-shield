@@ -1,36 +1,74 @@
 {
-  "express": {"entries":["express"],"dependencies":[],"symbol":"expressProtection"},
-  "fastify": {"entries":["fastify"],"dependencies":[],"symbol":"fastifyProtection"},
-  "hono": {"entries":["hono"],"dependencies":[],"symbol":"honoProtection"},
-  "elysia": {"entries":["elysia"],"dependencies":[],"symbol":"elysiaProtection"},
-  "edge": {"entries":["edge"],"dependencies":[],"symbol":"edgeProtection"},
-  "sidecar": {"entries":["sidecar"],"dependencies":[],"symbol":"protectionSidecar"},
-  "control-plane": {"entries":["control-api"],"dependencies":[],"symbol":"controlApi"},
+  "express": {
+    "entries": ["express"],
+    "dependencies": [],
+    "symbol": "expressProtection"
+  },
+  "fastify": {
+    "entries": ["fastify"],
+    "dependencies": [],
+    "symbol": "fastifyProtection"
+  },
+  "hono": {
+    "entries": ["hono"],
+    "dependencies": [],
+    "symbol": "honoProtection"
+  },
+  "elysia": {
+    "entries": ["elysia"],
+    "dependencies": [],
+    "symbol": "elysiaProtection"
+  },
+  "edge": {
+    "entries": ["edge"],
+    "dependencies": [],
+    "symbol": "edgeProtection"
+  },
+  "sidecar": {
+    "entries": ["sidecar"],
+    "dependencies": [],
+    "symbol": "protectionSidecar"
+  },
+  "control-plane": {
+    "entries": ["control-api"],
+    "dependencies": [],
+    "symbol": "controlApi"
+  },
   "plugin-sdk": {
     "entries": ["plugin-sdk"],
     "dependencies": []
   },
   "engine": {
-    "entries": [
-      "index"
-    ],
-    "dependencies": [
-      "zod",
-      "yaml",
-      "ipaddr.js",
-      "rate-limiter-flexible",
-      "@opentelemetry/api"
-    ]
+    "entries": ["index"],
+    "dependencies": ["zod", "yaml", "ipaddr.js", "rate-limiter-flexible", "@opentelemetry/api"]
   },
   "policies": {
-    "entries": [
-      "policies",
-      "quotas",
-      "policy-diff"
-    ],
-    "dependencies": [
-      "zod",
-      "yaml"
-    ]
+    "entries": ["policies", "quotas", "policy-diff"],
+    "dependencies": ["zod", "yaml"]
+  },
+  "storage-redis": {
+    "entries": ["redis-functions", "valkey-state", "redis-state"],
+    "symbol": "functionState",
+    "dependencies": []
+  },
+  "storage-postgres": {
+    "entries": ["postgres-state"],
+    "symbol": "postgresState",
+    "dependencies": []
+  },
+  "storage-dynamodb": {
+    "entries": ["dynamo-state"],
+    "symbol": "dynamoState",
+    "dependencies": []
+  },
+  "testing": {
+    "entries": ["test-services", "generate-tests"],
+    "symbol": "startTestService",
+    "dependencies": ["zod", "yaml"]
+  },
+  "cli": {
+    "entries": ["policy-types", "generate-tests", "openapi-import"],
+    "symbol": "policyTypes",
+    "dependencies": ["zod", "yaml"]
   }
 }
