@@ -88,3 +88,4 @@ export * from "./inflate.js";
 export * from "./redaction.js";
 export * from "./key-lifecycle.js";
 export * from "./sessions.js";
+export * from "./egress.js";
