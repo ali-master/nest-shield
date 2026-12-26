@@ -7,6 +7,7 @@ export interface QuotaSubject {
   user?: string;
   tenant?: string;
   apiKey?: string;
+  operation?: string;
 }
 export interface QuotaRule {
   id: string;
@@ -111,10 +112,10 @@ export class UsageMeter {
   }
 
   record(at: number, subject: QuotaSubject, units: number, quotas: QuotaUsage[]) {
-    const { organization, team, tenant, user, apiKey } = subject;
+    const { organization, team, tenant, user, apiKey, operation } = subject;
     this.history.set(++this.sequence, {
       at,
-      subject: { organization, team, tenant, user, apiKey },
+      subject: { organization, team, tenant, user, apiKey, operation },
       units,
       quotas: quotas.map((row) => ({ ...row })),
     });
@@ -128,4 +129,18 @@ export class UsageMeter {
       .filter((row) => Object.entries(filter).every(([key, value]) => row.subject[key] === value))
       .map((row) => structuredClone(row));
   }
+}
+export function spendCredits(
+  ledger: QuotaLedger,
+  subject: QuotaSubject,
+  rules: readonly QuotaRule[],
+  prices: Readonly<Record<string, number>>,
+  operation: string,
+  count = 1,
+) {
+  if (!Object.hasOwn(prices, identity(operation))) throw new BudgetExceeded("unknown operation");
+  const cost = positive(prices[operation], "price") * positive(count, "count");
+  return ledger
+    .consume({ ...subject, operation }, rules, cost)
+    .map((row) => ({ ...row, remaining: row.limit - row.used }));
 }
