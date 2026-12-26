@@ -1,5 +1,5 @@
+import { CostBudget, TokenBudget } from "../../src/index.js";
 import { expect, it, vi } from "vite-plus/test";
-import { TokenBudget } from "../../src/index.js";
 const account = { tenant: "acme", user: "alice" };
 const tokens = { input: 2, output: 4 };
 it("prevents overlapping reservations, reconciles actuals once and expires windows", () => {
@@ -26,4 +26,19 @@ it("counts actual overruns against future calls", () => {
   const budget = new TokenBudget({ limit: 10, windowMs: 1000 });
   budget.reserve(account, tokens)({ input: 10, output: 10 });
   expect(() => budget.reserve(account, tokens)).toThrow("tokens");
+});
+
+it("shares integer spend across model prices and enforces both caps before charging", () => {
+  const money = new CostBudget({ perUser: 12, perTenant: 15, windowMs: 60000 });
+  const standard = money.priced({ input: 1, output: 2 });
+  const premium = money.priced({ input: 2, output: 3 });
+  const settle = standard.reserve(account, tokens);
+  expect(() => premium.reserve(account, { input: 0, output: 1 })).toThrow("user spend");
+  const other = { ...account, user: "bob" };
+  expect(() => standard.reserve(other, tokens)).toThrow("tenant spend");
+  expect(money.usage(other)).toEqual({ user: 0, tenant: 10 });
+  settle({ input: 1, output: 1 });
+  premium.reserve(other, { input: 0, output: 4 });
+  expect(money.usage(account)).toEqual({ user: 3, tenant: 15 });
+  expect(() => money.priced({ input: 0.1, output: 1 })).toThrow("Invalid");
 });

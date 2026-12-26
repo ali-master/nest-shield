@@ -15,3 +15,16 @@ console.log(tokens.usage(account));
 Derive the account from authentication. Reserve a conservative upper bound before starting the model and settle exactly once from reported totals. Input and output are non-negative safe integers with a positive combined estimate. Outstanding reservations count immediately. Reconcile to zeros only when no usage occurred. If usage is unknown, leaving the reservation charged is conservative. Actual overruns count against future calls. Set provider limits too, since already generated work cannot be undone.
 
 Use a singleton per budget. Fixed windows start at reservation and reset after `windowMs`. Late settlements belong to the original window. Counters are process-local with a capacity of `maxKeys` (default 10,000). Route a budget to a single owner across replicas. No prompts or model responses are stored.
+
+
+## Cost budgets
+
+```ts
+import { CostBudget } from "@usex/nest-shield";
+const spend = new CostBudget({ perUser: 100_000, perTenant: 500_000, windowMs: 3_600_000 });
+const priced = spend.priced({ input: 2, output: 6 });
+const settleCost = priced.reserve({ user: "alice", tenant: "acme" }, { input: 200, output: 500 });
+settleCost({ input: 160, output: 440 });
+```
+
+Choose one integer unit such as nanodollars for caps and per-token prices. Prices are illustrative. No provider pricing is fetched. Use one `CostBudget` with multiple `priced` views to share spend across models. Both user-within-tenant and tenant caps must admit the estimate. `spend.usage(account)` includes pending reservations. Reset windows start separately for each user and tenant. Account for caching, other modalities and fees separately if your provider charges them differently.
