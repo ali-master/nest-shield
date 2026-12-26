@@ -614,7 +614,7 @@ Strategic priority.
 - [x] 286. **Official Express & Fastify Packages** — Install standalone Express and Fastify adapters without NestJS.
 - [x] 287. **Hono & Elysia Integration** — Support Hono, Elysia and Bun applications independently.
 - [x] 288. **Edge Runtime Engine** — Provide a lightweight Web Standards engine for edge runtimes.
-- [ ] 289. **Protection Sidecar** — Expose protection to non-JavaScript services.
+- [x] 289. **Protection Sidecar** — Expose protection to non-JavaScript services.
 - [ ] 290. **Extensible Control Plane API** — Offer versioned management APIs for dashboards, CLI and external SDKs.
 
 ## Release process
