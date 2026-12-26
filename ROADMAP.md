@@ -258,7 +258,9 @@ Critical priority.
 - [x] 107. **Response-Based Charging** — Calculate cost from response status, size or duration.
 - [x] 108. **Quota Borrowing** — Lend unused tenant allowances within configured limits.
 
-## 2.9.0 · Reliable delivery and persistence · Planned
+## 2.9.0 · Reliable delivery and persistence · Unreleased
+
+See the [integration guide](docs/features/delivery.md).
 
 Critical priority.
 
