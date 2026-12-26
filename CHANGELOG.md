@@ -1,5 +1,28 @@
 # NestShield changelog
 
+## [1.5.0](https://github.com/ali-master/nest-shield/releases/tag/1.5.0) — Tenant quotas and metering
+
+Charge the same request against multiple limits and meter usage across subscription plans, teams and organizations.
+
+### Added
+
+- **Multi-dimensional rate limiting** — Evaluate simultaneous IP, user, tenant and API key limits.
+- **Hierarchical quotas** — Apply organization, team and user budgets together.
+- **Subscription-based quotas** — Assign limits by plan.
+- **Usage metering** — Record attributable API usage.
+- **Credit-based consumption** — Deduct credits by operation cost.
+- **Calendar quotas** — Support daily, weekly and monthly reset boundaries.
+- **Quota rollover** — Carry eligible unused credits into the next period.
+- **Overage policies** — Define what happens when included usage runs out.
+- **Usage webhooks** — Notify applications at configured usage thresholds.
+- **Tenant isolation** — Prevent one tenant from consuming another tenant's reserved capacity.
+
+### Upgrade notes
+
+Map authenticated identities to dimensions and choose calendar or fixed periods. Keep tenant capacity separate from billing totals. The in-memory ledger needs a single owner per key across replicas.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/1.5.0/docs/features/quotas.md) · [All changes](https://github.com/ali-master/nest-shield/compare/1.4.0...1.5.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/1.5.0)
+
 ## [1.4.0](https://github.com/ali-master/nest-shield/releases/tag/1.4.0) — NestJS transports
 
 Apply admission controls beyond HTTP to GraphQL operations, WebSocket events and gRPC calls.

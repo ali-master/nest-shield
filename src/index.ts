@@ -29,3 +29,6 @@ export type { WindowLimit } from "./engine/window.js";
 export * from "./transports/graphql.js";
 export * from "./transports/websocket.js";
 export * from "./transports/grpc.js";
+export * from "./guards/quota.guard.js";
+export * from "./engine/quotas.js";
+export * from "./services/tenant-capacity.js";

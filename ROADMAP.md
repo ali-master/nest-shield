@@ -60,18 +60,20 @@ See the [integration guide](docs/features/transports.md) for setup and limitatio
 - [x] 52. **WebSocket protection** — Limit connections, messages and events per identity.
 - [x] 53. **gRPC protection** — Apply policies to unary calls and streams.
 
-## 1.5.0 · Tenant quotas and metering
+## 1.5.0 · Tenant quotas and metering · Released
 
-- [ ] 02. **Multi-dimensional rate limiting** — Evaluate simultaneous IP, user, tenant and API key limits.
-- [ ] 03. **Hierarchical quotas** — Apply organization, team and user budgets together.
-- [ ] 63. **Subscription-based quotas** — Assign limits by plan.
-- [ ] 64. **Usage metering** — Record attributable API usage.
-- [ ] 65. **Credit-based consumption** — Deduct credits by operation cost.
-- [ ] 66. **Calendar quotas** — Support daily, weekly and monthly reset boundaries.
-- [ ] 67. **Quota rollover** — Carry eligible unused credits into the next period.
-- [ ] 68. **Overage policies** — Define what happens when included usage runs out.
-- [ ] 69. **Usage webhooks** — Notify applications at configured usage thresholds.
-- [ ] 70. **Tenant isolation** — Prevent one tenant from consuming another tenant's reserved capacity.
+See the [integration guide](docs/features/quotas.md) for setup and limitations.
+
+- [x] 02. **Multi-dimensional rate limiting** — Evaluate simultaneous IP, user, tenant and API key limits.
+- [x] 03. **Hierarchical quotas** — Apply organization, team and user budgets together.
+- [x] 63. **Subscription-based quotas** — Assign limits by plan.
+- [x] 64. **Usage metering** — Record attributable API usage.
+- [x] 65. **Credit-based consumption** — Deduct credits by operation cost.
+- [x] 66. **Calendar quotas** — Support daily, weekly and monthly reset boundaries.
+- [x] 67. **Quota rollover** — Carry eligible unused credits into the next period.
+- [x] 68. **Overage policies** — Define what happens when included usage runs out.
+- [x] 69. **Usage webhooks** — Notify applications at configured usage thresholds.
+- [x] 70. **Tenant isolation** — Prevent one tenant from consuming another tenant's reserved capacity.
 
 ## 1.6.0 · Policy management
 

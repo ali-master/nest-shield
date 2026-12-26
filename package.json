@@ -1,6 +1,6 @@
 {
   "name": "@usex/nest-shield",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Enterprise-grade overload protection and traffic management for NestJS applications with distributed rate limiting, circuit breakers, and comprehensive monitoring",
   "license": "MIT",
   "url": "https://github.com/ali-master/nest-shield#readme",
@@ -32,8 +32,8 @@
     "build": "tsc -p tsconfig.build.json",
     "build:test": "tsc -p tsconfig.test.json",
     "test": "npm run build:test && vp test run",
-    "test:unit": "npm run build:test && vp test run .test-dist/test/services .test-dist/test/storage .test-dist/test/modules .test-dist/test/anomaly-detection .test-dist/test/common .test-dist/test/metrics",
-    "test:e2e": "npm run build:test && vp test run .test-dist/test/e2e",
+    "test:unit": "npm run build:test && vp test run .test-dist/test/services .test-dist/test/storage .test-dist/test/modules .test-dist/test/anomaly-detection .test-dist/test/common .test-dist/test/metrics .test-dist/test/engine",
+    "test:e2e": "npm run build:test && vp test run .test-dist/test/e2e .test-dist/test/transports",
     "format": "vp fmt",
     "format:check": "vp fmt --check",
     "lint": "vp lint src test",
@@ -213,6 +213,7 @@
     "docs/features/resilience.md",
     "docs/features/observability.md",
     "docs/features/transports.md",
+    "docs/features/quotas.md",
     "dashboards/*.json",
     "ROADMAP.md"
   ],
