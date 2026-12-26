@@ -170,7 +170,9 @@ Protect message handlers, workers, queries and connections with the shared admis
 - [x] 58. **Prisma** — Limit query concurrency and duration.
 - [x] 59. **TypeORM** — Protect connection pool capacity.
 
-## 2.5.0 · Operational insights · Planned
+## 2.5.0 · Operational insights · Unreleased
+
+See the [integration guide](docs/features/operations.md).
 
 Measure reliability, inspect decisions, investigate correlated failures and estimate future capacity and avoided costs.
 
