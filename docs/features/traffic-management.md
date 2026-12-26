@@ -37,3 +37,9 @@ Pass an enabled Node monitorEventLoopDelay histogram to loopCapacity(max, histog
 Set separate heap and resident byte limits in memoryCapacity(max, heapLimit, rssLimit). By default the function samples process.memoryUsage(). Optionally pass a sample and an external pressure fraction. The most constrained signal determines the ceiling.
 
 [Executable example](../../test/engine/memory-pressure.spec.ts)
+
+## 241. CPU Pressure Protection
+
+Use cpuCapacity(max, process.cpuUsage(previous), elapsedMs, allocatedCores) with a monotonic wall-time interval. Supply fractional container CPU quotas when applicable. It converts the process microsecond delta to utilization and returns an admission ceiling.
+
+[Executable example](../../test/engine/cpu-pressure.spec.ts)
