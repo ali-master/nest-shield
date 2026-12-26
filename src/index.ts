@@ -267,3 +267,4 @@ export * from "./engine/temporary-grants.js";
 export * from "./engine/immutable-audit.js";
 export * from "./engine/retention.js";
 export * from "./engine/evidence.js";
+export * from "./engine/adapter.js";

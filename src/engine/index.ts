@@ -231,3 +231,4 @@ export * from "./temporary-grants.js";
 export * from "./immutable-audit.js";
 export * from "./retention.js";
 export * from "./evidence.js";
+export * from "./adapter.js";
