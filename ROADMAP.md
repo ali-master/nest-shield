@@ -595,7 +595,7 @@ Medium priority.
 - [x] 277. **Framework Migration Codemods** — Transform existing third-party protection configuration.
 - [x] 278. **Performance Regression CI** — Detect latency, memory and throughput regressions in pull requests.
 
-## 3.12.0 · Governance & Compliance · Planned
+## 3.12.0 · Governance & Compliance · Unreleased
 
 Medium priority.
 
