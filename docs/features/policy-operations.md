@@ -21,3 +21,7 @@ Expose only `new ReviewedDeployment(channel)` to a constrained deployment workfl
 ## Policy RBAC
 
 Build `new PolicyAccess(channel, roleGrants)` with a server-owned Map. Resolve each request with `access.as(principal.id, principal.roles)` from the identity provider. A missing grant throws synchronously. Edit and approval bind the actor automatically. Publishing still requires independent review. Never accept role grants or an actor from the request body.
+
+## Scheduled Policy Deployment
+
+An authorized scheduler calls `schedule(version, unixMs)` to replace the pending job per service. Poll `tick()` from a durable worker. Redis time controls when publication becomes eligible. Approval is mandatory. An intervening deployment invalidates the job and concurrent publishers can receive a stale-generation error.
