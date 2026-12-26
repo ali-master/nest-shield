@@ -25,3 +25,9 @@ Call volumePrice(totalUnits, bands) once per billing period and currency. All un
 Use one in-process CreditWallet per account and currency. Call topUp(units, expiryMs), draw(units) or keep the function returned by reserve(units). Call it exactly once with true to commit or false to refund unexpired lots. Earliest expiry is consumed first. Persist financial records in your own ledger.
 
 [Executable example](../../test/engine/credit-wallet.spec.ts)
+
+## 231. Spending Caps
+
+Call spendWithin(state, org, account, cost, caps) once per charge. It atomically increments account daily, account monthly and organization monthly totals, in that order. UTC boundaries use backend time. Deduplicate charge events before calling.
+
+[Executable example](../../test/engine/spending-caps.spec.ts)
