@@ -83,3 +83,11 @@ export function hierarchicalQuotas(
     by: levels.slice(0, index + 1),
   }));
 }
+export function subscriptionQuotas(
+  plans: Readonly<Record<string, readonly QuotaRule[]>>,
+  plan: string,
+): QuotaRule[] {
+  if (!Object.hasOwn(plans, identity(plan)) || !plans[plan].length)
+    throw new BudgetExceeded("unknown subscription");
+  return plans[plan].map((rule) => ({ ...rule, by: [...rule.by] }));
+}
