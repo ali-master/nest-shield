@@ -45,3 +45,4 @@ export * from "./causes.js";
 export * from "./forecast.js";
 export * from "./costs.js";
 export * from "./fixtures.js";
+export * from "./chaos.js";
