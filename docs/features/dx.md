@@ -19,3 +19,9 @@ Pass a dereferenced OpenAPI paths object, default limit and periodMs to importPr
 Save policyTests(document) as a .test.mjs file in a consumer with Nest Shield installed. Execute with node --test. The generated cases fill each fresh rule to its ceiling and verify rejection of one extra unit. A combined case exercises the tightest rule with a fixed clock.
 
 [Executable example](../../test/engine/generate-tests.spec.ts)
+
+## 276. Protection Testcontainers
+
+Install testcontainers as a development dependency. Call `await startTestService(GenericContainer, "redis")` with Docker available. Other choices are postgres, rabbitmq and nats. Connect to the returned host and mapped port. PostgreSQL uses user postgres and the returned random password. Await stop in finally.
+
+[Executable example](../../test/engine/test-services.spec.ts)
