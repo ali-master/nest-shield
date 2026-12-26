@@ -25,3 +25,9 @@ Save policyTests(document) as a .test.mjs file in a consumer with Nest Shield in
 Install testcontainers as a development dependency. Call `await startTestService(GenericContainer, "redis")` with Docker available. Other choices are postgres, rabbitmq and nats. Connect to the returned host and mapped port. PostgreSQL uses user postgres and the returned random password. Await stop in finally.
 
 [Executable example](../../test/engine/test-services.spec.ts)
+
+## 277. Framework Migration Codemods
+
+Pass TypeScript source to migrateThrottle and review the returned code and plan before saving. Only literal default @nestjs/throttler rules with whole-second durations change. Dynamic rules and SkipThrottle remain untouched. Remove unused imports after review and verify tracking keys, guard setup and window semantics.
+
+[Executable example](../../test/e2e/codemod.spec.ts)
