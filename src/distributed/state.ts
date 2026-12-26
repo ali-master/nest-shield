@@ -7,11 +7,11 @@ export interface ScriptClient {
 }
 export class StorageUnavailable extends Error {}
 type Write = { value: unknown; until?: number } | null;
-const readScript = `
+export const readScript = `
 local t=redis.call('TIME')
 local data=redis.call('MGET',unpack(KEYS))
 return {t[1]*1000+math.floor(t[2]/1000),data}`;
-const commitScript = `
+export const commitScript = `
 local n=#KEYS
 local t=redis.call('TIME')
 local now=t[1]*1000+math.floor(t[2]/1000)
