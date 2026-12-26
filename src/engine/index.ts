@@ -175,3 +175,4 @@ export * from "./persisted-query.js";
 export * from "./socket-schema.js";
 export * from "./outbound-address.js";
 export * from "./entitlements.js";
+export * from "./tier-price.js";
