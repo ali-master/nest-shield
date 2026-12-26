@@ -273,7 +273,9 @@ Critical priority.
 - [x] 115. **Usage Reconciliation** — Compare recorded and settled amounts and apply corrections.
 - [x] 116. **State Snapshot & Restore** — Export and restore validated service state.
 
-## 2.10.0 · Advanced resilience · Planned
+## 2.10.0 · Advanced resilience · Unreleased
+
+See the [integration guide](docs/features/recovery.md).
 
 Critical priority.
 
