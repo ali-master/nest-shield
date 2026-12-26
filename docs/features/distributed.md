@@ -38,3 +38,9 @@ Ownership expires on the Redis clock. Each resource retains a persistent sequenc
 Create `new DistributedConcurrency(state, 16, 30000)` on every worker. Await `pool.run("search", signal => search(signal))`. The limit applies per resource across all clients in a namespace. A busy pool throws BudgetExceeded. Slots renew every third of the lease duration (30 seconds by default) and release after work settles.
 
 Pass the signal to cancellable I/O. A failed renewal aborts the signal and fails the call. A stopped process loses its lease. Paused or non-cooperative work can outlive a slot, so keep deadlines below the lease duration for strict workloads.
+
+## Distributed Circuit Breaker
+
+Use `new DistributedCircuitBreaker(state, 5, 10000, 3000)` and await `breaker.run("catalog", read)`. Five consecutive failures open the circuit for ten seconds. One client gets a three-second probe window. A successful probe closes the circuit. A failed one restarts cooldown. Older completions cannot change a newer generation.
+
+Count only eligible dependency failures by handling business results inside read. Choose a bounded set of dependency names and enforce probe timeouts in the client. A stalled probe can overlap a later one after its window expires.
