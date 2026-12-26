@@ -471,7 +471,7 @@ Critical priority.
 
 Critical priority.
 
-- [ ] 201. **Distributed Token Bucket** — Share capacity and refill rates across replicas.
+- [x] 201. **Distributed Token Bucket** — Share capacity and refill rates across replicas.
 - [ ] 202. **Distributed Sliding Window** — Run exact and approximate sliding windows on Redis.
 - [ ] 203. **Distributed GCRA** — Enforce request spacing across replicas.
 - [ ] 204. **Distributed Composite Limiter** — Charge multiple distributed algorithms atomically.

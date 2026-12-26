@@ -1,0 +1,9 @@
+# 3.2.0 · Distributed Consistency
+
+Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
+
+## 201. Distributed Token Bucket
+
+Use `new SharedBucket(state, "login-v1", 10, 2, 1000).charge(user)` to refill two tokens per second up to ten. The return value is remaining whole tokens. Use distinct versioned rule IDs for different algorithms and settings. Redis time controls refill.
+
+[Executable example](../../test/engine/shared-bucket.spec.ts)
