@@ -13,3 +13,7 @@ Pass the supplied options through to the native driver with `mongoOperation(limi
 ## Drizzle ORM Integration
 
 Use `drizzleQuery(limit, "orders", 2, authorize, () => db.select().from(orders))` for executable Drizzle builders. The application supplies a trusted cost and a sync or async policy. Only true permits construction and execution. SQL, bindings and results stay in the application.
+
+## Sequelize Integration
+
+Use `guard.query(() => db.query(sql))` for single statements and `guard.transaction(db, tx => Model.create(data, {transaction:tx}))` for managed Sequelize transactions. One permit covers the full managed commit or rollback. Pass the transaction to every statement and avoid acquiring a second permit inside it.
