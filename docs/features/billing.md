@@ -43,3 +43,9 @@ Pass your Stripe SDK client and stable usage identifier to meterUsage with a con
 Call usageStatement(lines, fromMs, toMs) with one account and currency at a time. The interval includes its start and excludes its end. Each Map entry totals units and previously computed line costs by operation. Supply deduplicated lines.
 
 [Executable example](../../test/engine/statements.spec.ts)
+
+## 234. Billing Dispute Replay
+
+Archive the historical price bands, mode, included units and policy revision with each statement. Call replayCharge(snapshot, units, billed) for that period. Positive difference means billed above the recomputed usage charge. Taxes, credits and refunds must be reconciled separately.
+
+[Executable example](../../test/engine/dispute.spec.ts)
