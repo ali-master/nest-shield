@@ -108,3 +108,4 @@ export * from "./export-health.js";
 export * from "./postgres.js";
 export * from "./mongo.js";
 export * from "./drizzle.js";
+export * from "./sequelize.js";
