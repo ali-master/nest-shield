@@ -21,6 +21,7 @@ Welcome to the NestShield documentation! This comprehensive guide will help you 
 - [**Examples**](./examples/index.md) - Real-world implementation examples
 
 #### Core Features
+- [**Verification for 3.1.0 through 4.0.0**](./release-verification-3.1-4.0.md) - Integration scope, test results and 100 commit pairs.
 - [**3.1.0 · Unified Protection Engine**](./features/unified.md) - Features 191–200.
 - [**3.2.0 · Distributed Consistency**](./features/consistency.md) - Features 201–210.
 - [**3.3.0 · Production Reliability**](./features/reliability.md) - Features 211–218.

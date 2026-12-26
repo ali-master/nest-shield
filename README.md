@@ -545,7 +545,7 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 [Read the complete changelog](./CHANGELOG.md).
 
-The [project roadmap](./ROADMAP.md) tracks 190 released features and 100 additional priorities for 3.1.0 through 4.0.0. Versions 2.7.0 through 3.0.0 are released. The [verification report](./docs/release-verification-2.7-3.0.md) links each candidate to its guide, tests and commit pairs.
+The [project roadmap](./ROADMAP.md) tracks 290 implemented features. The first 190 shipped through 3.0.0. Features 191–290 are grouped into 13 unreleased versions from 3.1.0 through 4.0.0. See the [new guides, test results and commit pairs](./docs/release-verification-3.1-4.0.md) and the [earlier verification report](./docs/release-verification-2.7-3.0.md).
 
 ### 2.7.0 through 3.0.0
 
