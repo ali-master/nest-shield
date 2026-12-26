@@ -2,7 +2,10 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { HttpException } from "@nestjs/common";
 import { ConfigurationException, ShieldException } from "../core/exceptions.js";
 
+import type { RetryBudget } from "./retry-budget.js";
+
 export interface RetryOptions {
+  budget?: RetryBudget;
   /** Total calls, including the first one. */
   attempts?: number;
   delayMs?: number;
@@ -26,6 +29,7 @@ export async function retryOperation<T>(
   signal?: AbortSignal,
 ): Promise<T> {
   const {
+    budget,
     attempts = 3,
     delayMs = 100,
     maxDelayMs = 30_000,
@@ -57,6 +61,7 @@ export async function retryOperation<T>(
       signal?.throwIfAborted();
       if (
         attempt >= attempts ||
+        budget?.remaining === 0 ||
         (error instanceof Error && error.name === "AbortError") ||
         shouldRetry(error, attempt) !== true
       )
@@ -71,6 +76,9 @@ export async function retryOperation<T>(
           throw cause;
         }
       }
+      signal?.throwIfAborted();
+      // A concurrent retry may have spent the last available slot during backoff.
+      if (budget && !budget.tryAcquire()) throw error;
       if (backoff === "exponential") delay = Math.min(maxDelayMs, delay * 2);
     }
   }
