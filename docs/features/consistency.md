@@ -37,3 +37,9 @@ Expired holds are reclaimed on the next reservation. A maintenance job can call 
 DistributedIdempotency.execute now passes an asynchronous heartbeat function to work. Await it between chunks, well before lockMs elapses. Renewal checks the owner token and fails after completion or lease loss. Stop work on loss and use an idempotent downstream operation.
 
 [Executable example](../../test/engine/lease-heartbeat.spec.ts)
+
+## 207. Idempotency Result Replay
+
+Use `replayHttp(cache, subject, key, fingerprint, handler)` for JSON responses. Scope by authenticated subject and operation. The default allowlist retains content-type, location and etag. Set status and retained headers on the outgoing response before sending the body. Returned errors with a status are cached. Thrown errors are not.
+
+[Executable example](../../test/engine/http-replay.spec.ts)
