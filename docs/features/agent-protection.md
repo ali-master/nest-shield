@@ -25,3 +25,9 @@ Use WorkflowSlots(redisState, agents, tools) on every worker. Call run(workflowI
 Wrap sensitive execution in approvedTool(request, review, execute). The trusted review callback must authenticate an independent human and consume a single-use decision bound to callId, actor, tool and exact input. The wrapper snapshots input and rejects expired, denied or self-approved calls.
 
 [Executable example](../../test/engine/human-approval.spec.ts)
+
+## 263. Tool Output Validation
+
+Call validatedOutput(tool, schema, maxBytes) before sending a result back to a model. Only the parsed value is returned. Use JSON-compatible schemas that remove private fields. The byte limit applies to serialized output, so cap upstream reads independently.
+
+[Executable example](../../test/engine/tool-output.spec.ts)
