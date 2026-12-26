@@ -225,3 +225,4 @@ export * from "./engine/loop-pressure.js";
 export * from "./engine/memory-pressure.js";
 export * from "./engine/cpu-pressure.js";
 export * from "./engine/predictive-limit.js";
+export * from "./engine/waterfall.js";
