@@ -26,3 +26,16 @@ Instantiate `new StaleFallback<Result>(30_000, isUnavailable, 1000)` with a stri
 ## Request hedging
 
 Use `hedgeRead({ safe: true, delayMs: 120, signal }, (attemptSignal, attempt) => readReplica(attempt, attemptSignal))` only for fully authorized, repeatable reads. One extra attempt starts if the first is still pending. Early failure is propagated directly. Once both are active the first success wins, and both must fail for rejection. The loser receives an abort. Forward its signal to the transport. Supply a caller deadline and account for the additional load in capacity budgets.
+
+## Fetch
+
+```ts
+import { ConcurrencyLimit, WindowBudget, protectedFetch } from "@usex/nest-shield/standalone";
+const get = protectedFetch({
+  key: "inventory", pool: new ConcurrencyLimit(10), timeoutMs: 1500,
+  budget: new WindowBudget({limit: 60, windowMs: 60_000}, "inventory calls"),
+});
+export const inventory = () => get("https://inventory.example.org/items");
+```
+
+Wrap one trusted dependency per key. The optional second argument replaces the native transport. Capacity is acquired before charging the optional request window. The caller signal and deadline apply through response headers. Fetch still resolves non-2xx responses. Consume or cancel response bodies separately and use a stream budget for large transfers. This wrapper does not implement retries.

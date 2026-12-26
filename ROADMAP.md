@@ -152,7 +152,7 @@ Use dependency health to shed optional work, serve stale reads and control outbo
 - [x] 17. **Graceful degradation** — Disable lower-priority features progressively under load.
 - [x] 18. **Stale fallback** — Serve an eligible cached response while a dependency is unavailable.
 - [x] 15. **Request hedging** — Send bounded parallel attempts for slow, safe reads.
-- [ ] 57. **Fetch** — Protect native outbound fetch requests.
+- [x] 57. **Fetch** — Protect native outbound fetch requests.
 - [ ] 56. **Axios** — Protect outgoing NestJS HttpService requests.
 - [ ] 62. **Server-sent events** — Bound concurrent streams and connection lifetime.
 - [ ] 60. **NestJS Terminus** — Expose a NestShield health indicator.
