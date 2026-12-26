@@ -177,3 +177,4 @@ export * from "./outbound-address.js";
 export * from "./entitlements.js";
 export * from "./tier-price.js";
 export * from "./volume-price.js";
+export * from "./credit-wallet.js";

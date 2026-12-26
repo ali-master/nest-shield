@@ -212,3 +212,4 @@ export * from "./engine/outbound-address.js";
 export * from "./engine/entitlements.js";
 export * from "./engine/tier-price.js";
 export * from "./engine/volume-price.js";
+export * from "./engine/credit-wallet.js";
