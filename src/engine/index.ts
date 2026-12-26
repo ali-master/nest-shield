@@ -149,3 +149,4 @@ export * from "./decision-scope.js";
 export * from "./async-resolution.js";
 export * from "./compiled-policy.js";
 export * from "./stage-graph.js";
+export * from "./shared-bucket.js";

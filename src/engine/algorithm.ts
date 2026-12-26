@@ -14,6 +14,12 @@ export abstract class RateAlgorithm<S = unknown> {
     units: number,
     now: number,
   ): ChargePlan & { value: S };
+  preview(previous: unknown, units: number, now: number): ChargePlan {
+    const plan = this.evaluate(previous as S | undefined, positive(units, "units"), now);
+    if (!Number.isSafeInteger(plan.until) || plan.until <= now)
+      throw new RangeError("Invalid expiration");
+    return plan;
+  }
   private prepare(key: string, units: number, now: number) {
     const old = this.entries.get(identity(key));
     positive(units, "units");
