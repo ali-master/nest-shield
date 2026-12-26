@@ -25,3 +25,9 @@ Both policies start with empty isolated ledgers. Equal timestamps preserve input
 Run `console.table(benchmarkProtection(10000))` from the standalone package on an idle Node host. Each case warms up for 100 calls and measures 1–1,000,000 iterations (default 10,000) with the high-resolution monotonic clock. Cases cover one fixed-window key, acquire/release, a single quota rule and parsing a small JSON payload.
 
 nsPerOp is the measured mean. overheadNs subtracts a property-read baseline and may be negative due to measurement noise. Repeat under the same runtime and compare medians. These synchronous microbenchmarks block the event loop, exclude network I/O and do not predict production throughput.
+
+## Shield Doctor
+
+Call `shieldDoctor(projectRoot, policy)` from the main package for a Nest application. The returned object has ok and an issues array. Install unresolved packages, align Nest core and common on a supported major (10–12) and validate the policy with validatePolicy for detailed rule diagnostics.
+
+The doctor resolves the Nest integration dependencies from the project directory and parses version metadata without importing the application. It checks quota schema and conflicts without printing policy contents. It does not test adapter connectivity, individual peer version ranges or provider wiring. Standalone-only applications can use validatePolicy directly.
