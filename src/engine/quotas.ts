@@ -13,7 +13,7 @@ export interface QuotaRule {
   id: string;
   by: readonly (keyof QuotaSubject)[];
   limit: number;
-  period: number;
+  period: number | "daily" | "weekly" | "monthly";
 }
 export interface QuotaUsage {
   rule: string;
@@ -56,8 +56,7 @@ export class QuotaLedger {
       const previous = this.counters.get(key);
       if (!previous) added++;
       const current = previous && previous.resetAt > now ? previous : undefined;
-      const period = positive(rule.period, "period");
-      const resetAt = current?.resetAt ?? positive(now + period, "resetAt");
+      const resetAt = current?.resetAt ?? nextReset(now, rule.period);
       const limit = positive(rule.limit, "limit");
       const used = (current?.used ?? 0) + units;
       if (used > limit && (!rejected || resetAt - now > rejected.retryAfterMs!))
@@ -143,4 +142,24 @@ export function spendCredits(
   return ledger
     .consume({ ...subject, operation }, rules, cost)
     .map((row) => ({ ...row, remaining: row.limit - row.used }));
+}
+
+function nextReset(now: number, period: QuotaRule["period"]) {
+  if (typeof period === "number") return positive(now + positive(period, "period"), "resetAt");
+  const date = new Date(now);
+  date.setUTCHours(0, 0, 0, 0);
+  switch (period) {
+    case "daily":
+      date.setUTCDate(date.getUTCDate() + 1);
+      break;
+    case "weekly":
+      date.setUTCDate(date.getUTCDate() + 7 - ((date.getUTCDay() + 6) % 7));
+      break;
+    case "monthly":
+      date.setUTCMonth(date.getUTCMonth() + 1, 1);
+      break;
+    default:
+      throw new TypeError("Invalid calendar period");
+  }
+  return date.getTime();
 }
