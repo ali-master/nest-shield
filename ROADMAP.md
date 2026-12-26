@@ -338,7 +338,7 @@ High priority.
 High priority.
 
 - [x] 149. **PostgreSQL Integration** — Protect pg operations and pool capacity.
-- [ ] 150. **MongoDB & Mongoose Integration** — Bound database concurrency and execution time.
+- [x] 150. **MongoDB & Mongoose Integration** — Bound database concurrency and execution time.
 - [ ] 151. **Drizzle ORM Integration** — Apply policies to Drizzle query execution.
 - [ ] 152. **Sequelize Integration** — Protect Sequelize queries and transactions.
 - [ ] 153. **Query Fingerprinting** — Group similar queries without retaining sensitive values.
