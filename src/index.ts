@@ -33,3 +33,4 @@ export * from "./guards/quota.guard.js";
 export * from "./engine/quotas.js";
 export * from "./services/tenant-capacity.js";
 export * from "./engine/policies.js";
+export * from "./engine/ai.js";

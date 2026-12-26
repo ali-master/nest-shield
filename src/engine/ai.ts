@@ -1,0 +1,83 @@
+import { BudgetExceeded, identity, positive } from "./window.js";
+import type { WindowLimit } from "./window.js";
+
+export interface AIAccount {
+  tenant: string;
+  user: string;
+}
+export interface TokenUsage {
+  input: number;
+  output: number;
+}
+export type SettleUsage = (actual: TokenUsage) => void;
+export interface AIBudget {
+  reserve(account: AIAccount, estimate: TokenUsage): SettleUsage;
+}
+
+function count(n: number) {
+  if (!Number.isSafeInteger(n) || n < 0) throw new RangeError("Invalid token usage");
+  return n;
+}
+function total(usage: TokenUsage) {
+  return count(count(usage.input) + count(usage.output));
+}
+function userKey(account: AIAccount) {
+  return JSON.stringify([identity(account.tenant), identity(account.user)]);
+}
+
+class Windows<T> {
+  private readonly rows = new Map<string, { value: T; end: number }>();
+  constructor(
+    private readonly ms: number,
+    private readonly capacity = 10000,
+  ) {
+    positive(ms, "windowMs");
+    positive(capacity, "maxKeys");
+  }
+  get(key: string, create: () => T) {
+    const now = Date.now();
+    for (const [id, row] of this.rows) {
+      if (row.end > now) break;
+      this.rows.delete(id);
+    }
+    let row = this.rows.get(key);
+    if (!row) {
+      if (this.rows.size >= this.capacity) throw new BudgetExceeded("capacity");
+      row = { value: create(), end: positive(now + this.ms, "resetAt") };
+      this.rows.set(key, row);
+    }
+    return row.value;
+  }
+  peek(key: string) {
+    const row = this.rows.get(key);
+    return row && row.end > Date.now() ? row.value : undefined;
+  }
+}
+
+export class TokenBudget implements AIBudget {
+  private readonly rows: Windows<TokenUsage>;
+  private readonly limit: number;
+  constructor(options: WindowLimit) {
+    this.limit = positive(options.limit, "limit");
+    this.rows = new Windows(options.windowMs, options.maxKeys);
+  }
+  usage(account: AIAccount) {
+    return { ...(this.rows.peek(userKey(account)) ?? { input: 0, output: 0 }) };
+  }
+  reserve(account: AIAccount, estimate: TokenUsage) {
+    const amount = positive(total(estimate), "estimated tokens");
+    const row = this.rows.get(userKey(account), () => ({ input: 0, output: 0 }));
+    if (amount > this.limit - total(row)) throw new BudgetExceeded("tokens");
+    const { input, output } = estimate;
+    row.input += input;
+    row.output += output;
+    let settled = false;
+    return (actual: TokenUsage) => {
+      if (settled) throw new Error("Usage already settled");
+      total(actual);
+      row.input += actual.input - input;
+      row.output += actual.output - output;
+      settled = true;
+    };
+  }
+}
