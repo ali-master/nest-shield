@@ -40,3 +40,31 @@ Each HTTP admission check emits one `nestshield.guard` span. Its duration ends w
 | `nestshield.rejection.status` | HTTP status when the guard throws. Statuses of 500 and above mark the span as an error. |
 
 NestShield omits raw paths, query strings, IP addresses, request headers, bodies, exception messages and counter keys. Other instrumentation in the same trace has its own data policy. Tracer failures leave admission results unchanged.
+
+## Grafana dashboards
+
+Import [Quotas and rejections](../../dashboards/nestshield-traffic.json) and [Circuit breaker recovery](../../dashboards/nestshield-recovery.json) from the repository or the installed package's `dashboards` directory. Each dashboard has a Prometheus data source selector and a job filter. Importing the templates does not create a data source or expose an endpoint.
+
+1. Enable `metrics: { enabled: true, type: "prometheus" }` in `ShieldModule.forRoot`. Keep the default `nest_shield` prefix or replace it in the dashboard queries.
+2. Serve `MetricsService.exportPrometheus()` as plain text on an authenticated internal endpoint. The following example assumes the application restricts this route to its scraper.
+3. Configure the Prometheus job to scrape that endpoint. In Grafana, import each JSON file, choose the Prometheus data source and select the scrape job. Allow at least two samples per time series for rates.
+
+```ts
+import { Controller, Get, Header } from "@nestjs/common";
+import { MetricsService } from "@usex/nest-shield";
+
+@Controller("internal")
+export class MetricsController {
+  constructor(private readonly metrics: MetricsService) {}
+
+  @Get("metrics")
+  @Header("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+  scrape() {
+    return this.metrics.exportPrometheus();
+  }
+}
+```
+
+The traffic dashboard shows gross points per second for admitted enforced quotas, before any response refunds. It compares simulated quota violations with enforced rejections. The guard ratio divides rejected checks by allowed plus rejected checks. Bypasses do not increment those counters. Use the job filter when jobs have overlapping route names.
+
+The recovery dashboard shows state transitions per rolling Grafana rate interval, successful calls, failures and open-circuit rejections by breaker key. A closed transition includes a manual close. Each counter starts on its first event. A missing series can mean no events have occurred. Use stable breaker keys and keep sensitive data out of metric labels.
