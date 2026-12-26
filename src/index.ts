@@ -165,3 +165,4 @@ export * from "./engine/recommendations.js";
 export * from "./engine/anomaly-response.js";
 export * from "./engine/model-drift.js";
 export * from "./engine/feedback-tuning.js";
+export * from "./engine/operator.js";

@@ -265,6 +265,7 @@
     "docs/features/delivery.md",
     "docs/features/algorithms.md",
     "docs/features/distributed.md",
+    "deploy",
     "dashboards/*.json",
     "dashboards/policies.html",
     "ROADMAP.md"
