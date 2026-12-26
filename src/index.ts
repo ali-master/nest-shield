@@ -257,3 +257,4 @@ export * from "./engine/terraform.js";
 export * from "./engine/open-feature.js";
 export * from "./engine/policy-types.js";
 export * from "./engine/openapi-import.js";
+export * from "./engine/generate-tests.js";
