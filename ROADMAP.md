@@ -277,7 +277,7 @@ Critical priority.
 
 Critical priority.
 
-- [ ] 117. **Adaptive Concurrency** — Adjust active capacity from observed latency.
+- [x] 117. **Adaptive Concurrency** — Adjust active capacity from observed latency.
 - [ ] 118. **Gradient-Based Limiting** — Detect saturation from changes in response time.
 - [x] 119. **Deadline Propagation** — Carry remaining request deadlines across service boundaries.
 - [ ] 120. **Retry-After Awareness** — Respect upstream retry delays.
