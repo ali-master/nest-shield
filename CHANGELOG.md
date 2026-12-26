@@ -1,5 +1,32 @@
 # NestShield changelog
 
+## [2.17.0](https://github.com/ali-master/nest-shield/releases/tag/2.17.0) — Adaptive intelligence
+
+Learn recurring demand and use labeled feedback to adjust policy recommendations.
+
+### Added
+
+- **Automatic Baseline Learning** — Learn ordinary traffic patterns per route.
+- **Seasonal Traffic Policies** — Adjust limits by hourly, daily and weekly patterns.
+- **Automatic Policy Recommendations** — Suggest settings from observed demand.
+- **Anomaly-Driven Protection** — Apply temporary protection when anomalies are detected.
+- **Model Drift Detection** — Measure deterioration in detector accuracy.
+- **Feedback-Based Tuning** — Adjust recommendations using operator feedback.
+
+### Integration and compatibility
+
+UTC calendar buckets isolate recurring demand. Temporary mitigation lowers admission limits until its expiry.
+
+### Upgrade notes
+
+Feed equal-length observations by route template. Define warm-up and capacity bounds, evaluate recommendations on held-out traffic and authorize production changes separately.
+
+### Verification
+
+The source candidate passed 479 tests and 12 Nest application checks across Express and Fastify on Node and Bun.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.17.0/docs/features/learning.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.16.0...2.17.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.17.0)
+
 ## [2.16.0](https://github.com/ali-master/nest-shield/releases/tag/2.16.0) — AI gateway and agent security
 
 Apply common model budgets, route requests and constrain agent actions across providers.

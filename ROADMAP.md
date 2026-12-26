@@ -375,16 +375,18 @@ Medium priority.
 - [x] 168. **Agent Loop Detection** — Detect repeated tool sequences and bound loops.
 - [x] 169. **AI Usage Reconciliation** — Compare metered and provider-reported usage.
 
-## 2.17.0 · Adaptive intelligence · Planned
+## 2.17.0 · Adaptive intelligence · Released
+
+See the [integration guide](docs/features/learning.md).
 
 Medium priority.
 
-- [ ] 170. **Automatic Baseline Learning** — Learn ordinary traffic patterns per route.
-- [ ] 171. **Seasonal Traffic Policies** — Adjust limits by hourly, daily and weekly patterns.
-- [ ] 172. **Automatic Policy Recommendations** — Suggest settings from observed demand.
-- [ ] 173. **Anomaly-Driven Protection** — Apply temporary protection when anomalies are detected.
-- [ ] 174. **Model Drift Detection** — Measure deterioration in detector accuracy.
-- [ ] 175. **Feedback-Based Tuning** — Adjust recommendations using operator feedback.
+- [x] 170. **Automatic Baseline Learning** — Learn ordinary traffic patterns per route.
+- [x] 171. **Seasonal Traffic Policies** — Adjust limits by hourly, daily and weekly patterns.
+- [x] 172. **Automatic Policy Recommendations** — Suggest settings from observed demand.
+- [x] 173. **Anomaly-Driven Protection** — Apply temporary protection when anomalies are detected.
+- [x] 174. **Model Drift Detection** — Measure deterioration in detector accuracy.
+- [x] 175. **Feedback-Based Tuning** — Adjust recommendations using operator feedback.
 
 ## 2.18.0 · Cloud native and Kubernetes · Planned
 
