@@ -122,3 +122,4 @@ export * from "./engine/redaction.js";
 export * from "./engine/key-lifecycle.js";
 export * from "./engine/sessions.js";
 export * from "./engine/egress.js";
+export * from "./engine/repository.js";
