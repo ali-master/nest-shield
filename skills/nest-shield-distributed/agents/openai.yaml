@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestShield Distributed State"
+  short_description: "Coordinate shared limits, leases and idempotent work"
+  default_prompt: "Use $nest-shield-distributed to prove a shared quota cannot be overspent by two workers."
