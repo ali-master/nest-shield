@@ -17,6 +17,7 @@ import {
   PriorityManagerService,
   AnomalyDetectionService,
   ShieldLoggerService,
+  ShieldAuditService,
 } from "../services/index.js";
 
 export interface ShieldModuleOptions extends IShieldConfig {}
@@ -63,6 +64,8 @@ export class ShieldModule {
         PriorityManagerService,
         AnomalyDetectionService,
         ShieldLoggerService,
+        ShieldAuditService,
+        DI_TOKENS.SHIELD_AUDIT_SERVICE,
         DI_TOKENS.SHIELD_STORAGE,
         DI_TOKENS.SHIELD_LOGGER_SERVICE,
         DI_TOKENS.SHIELD_MODULE_OPTIONS,
@@ -111,6 +114,8 @@ export class ShieldModule {
         PriorityManagerService,
         AnomalyDetectionService,
         ShieldLoggerService,
+        ShieldAuditService,
+        DI_TOKENS.SHIELD_AUDIT_SERVICE,
         DI_TOKENS.SHIELD_STORAGE,
         DI_TOKENS.SHIELD_LOGGER_SERVICE,
         DI_TOKENS.SHIELD_MODULE_OPTIONS,

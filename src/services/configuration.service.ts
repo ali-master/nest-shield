@@ -1,7 +1,8 @@
-import { Logger, Injectable, BadRequestException, Inject } from "@nestjs/common";
+import { Logger, Injectable, BadRequestException, Inject, Optional } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import type { IStorageAdapter } from "../storage/base-storage.adapter.js";
-import { STORAGE_ADAPTER } from "../core/di-tokens.js";
+import type { ShieldAuditService } from "./shield-audit.service.js";
+import { DI_TOKENS, STORAGE_ADAPTER } from "../core/di-tokens.js";
 import { ShieldLoggerService } from "./shield-logger.service.js";
 
 export interface RateLimitConfig {
@@ -105,6 +106,7 @@ export class ConfigurationService {
     private readonly eventEmitter: EventEmitter2,
     private readonly shieldLogger: ShieldLoggerService,
     @Inject(STORAGE_ADAPTER) private readonly storage: IStorageAdapter,
+    @Optional() @Inject(DI_TOKENS.SHIELD_AUDIT_SERVICE) private readonly audit?: ShieldAuditService,
   ) {}
 
   // Rate Limit Configuration Management
@@ -562,6 +564,7 @@ export class ConfigurationService {
       timestamp: new Date(),
     };
 
+    this.audit?.recordPolicy(event);
     this.eventEmitter.emit("config.changed", event);
   }
 

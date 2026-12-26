@@ -1,3 +1,4 @@
+import type { ShieldAuditService } from "../services/shield-audit.service.js";
 import type { ExecutionContext } from "@nestjs/common";
 import { HttpException } from "@nestjs/common";
 import type { Span, Tracer } from "@opentelemetry/api";
@@ -28,12 +29,13 @@ function rejectionReason(error: unknown): GuardDecision["reason"] {
 export async function observeGuard(
   context: ExecutionContext,
   check: () => Promise<boolean>,
-  tracer: Tracer,
+  tracer: Tracer | undefined,
+  audit?: ShieldAuditService,
 ): Promise<boolean> {
   const handler = `${context.getClass().name}.${context.getHandler().name}`;
   let span: Span | undefined;
   try {
-    span = tracer.startSpan("nestshield.guard");
+    span = tracer?.startSpan("nestshield.guard");
   } catch {
     // Instrumentation must never prevent admission checks.
   }
@@ -49,6 +51,7 @@ export async function observeGuard(
     decision.reason = rejectionReason(error);
     throw error;
   } finally {
+    audit?.recordDecision(decision);
     try {
       span?.setAttributes({
         "nestshield.handler": handler,

@@ -5,7 +5,7 @@ import type {
   BeforeApplicationShutdown,
   OnModuleInit,
 } from "@nestjs/common";
-import { Injectable, Inject, HttpStatus, HttpException } from "@nestjs/common";
+import { Injectable, Inject, Optional, HttpStatus, HttpException } from "@nestjs/common";
 import { randomBytes } from "crypto";
 import { Reflector, HttpAdapterHost } from "@nestjs/core";
 import { AdapterFactory } from "../adapters/adapter.factory.js";
@@ -24,6 +24,7 @@ import type {
 import type {
   ThrottleService,
   ShieldLoggerService,
+  ShieldAuditService,
   RateLimitService,
   PriorityManagerService,
   OverloadService,
@@ -183,6 +184,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
     private readonly priorityManagerService: PriorityManagerService,
     @Inject(HttpAdapterHost) private readonly httpAdapterHost: HttpAdapterHost,
     @Inject(DI_TOKENS.GRACEFUL_SHUTDOWN_SERVICE) private readonly shutdown: GracefulShutdownService,
+    @Optional() @Inject(DI_TOKENS.SHIELD_AUDIT_SERVICE) private readonly audit?: ShieldAuditService,
   ) {
     // Create reflector instance manually to avoid DI issues
     this.reflector = new Reflector();
@@ -237,7 +239,8 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
   async canActivate(context: ExecutionContext): Promise<boolean> {
     if (context.getType() !== "http") return true;
     const tracer = this.config.global?.tracer;
-    if (tracer) return observeGuard(context, () => this.checkRequest(context), tracer);
+    if (tracer || this.audit?.enabled)
+      return observeGuard(context, () => this.checkRequest(context), tracer, this.audit);
     return this.checkRequest(context);
   }
 
