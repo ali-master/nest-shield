@@ -35,3 +35,4 @@ export * from "./services/tenant-capacity.js";
 export * from "./engine/policies.js";
 export * from "./engine/ai.js";
 export * from "./engine/ai-sdk.js";
+export * from "./services/mcp.js";
