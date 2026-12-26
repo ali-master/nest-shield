@@ -39,6 +39,7 @@ Welcome to the NestShield documentation! This comprehensive guide will help you 
 - [**Adaptive intelligence**](./features/learning.md) - 2.17.0 (unreleased)
 - [**Cloud native and Kubernetes**](./features/kubernetes.md) - 2.18.0 (unreleased)
 - [**Developer experience**](./features/developer-tools.md) - 2.19.0 (unreleased)
+- [**Modular architecture and control plane**](./features/platform.md) - 3.0.0 (unreleased)
 - [**Testing, setup and migration**](./features/tooling.md) - Make policies reproducible under test, then automate diagnosis, installation, linting and migration.
 - [**Release checks for 2.1.0 through 2.6.0**](./release-verification-2.x.md) - Review all 46 implementation and test pairs, package checks and integration limits.
 - [**Release checks and feature commits**](./release-verification.md) - Review local candidates from 1.4.0 through 2.0.0 and the Policy Studio preview.

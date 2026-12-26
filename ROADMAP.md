@@ -412,7 +412,9 @@ Medium priority.
 - [x] 184. **GitHub Action** — Check policy changes and simulate traffic in pull requests.
 - [x] 185. **Interactive Policy Playground** — Create, compare and test policies in a browser.
 
-## 3.0.0 · Modular architecture and control plane · Planned
+## 3.0.0 · Modular architecture and control plane · Unreleased
+
+See the [integration guide](docs/features/platform.md).
 
 Strategic priority.
 
