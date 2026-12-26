@@ -1,4 +1,11 @@
-import { limitTokenStream, ModelPolicies, CostBudget, TokenBudget } from "../../src/index.js";
+import {
+  providerFailover,
+  BudgetExceeded,
+  limitTokenStream,
+  ModelPolicies,
+  CostBudget,
+  TokenBudget,
+} from "../../src/index.js";
 import { expect, it, vi } from "vite-plus/test";
 const account = { tenant: "acme", user: "alice" };
 const tokens = { input: 2, output: 4 };
@@ -84,4 +91,42 @@ it("cancels the source at the boundary, settles produced tokens and never forwar
   }
   expect(budget.usage(account)).toEqual({ input: 6, output: 10 });
   expect(closed).toEqual([true, true, true]);
+});
+
+it("tries approved providers in order only on classified transient failures", async () => {
+  const backup = vi.fn<() => Promise<string>>().mockResolvedValue("ok");
+  const control = new AbortController();
+  const providers = {
+    primary: async () => {
+      throw new Error("busy");
+    },
+    backup,
+    denied: async () => {
+      throw new BudgetExceeded("spend");
+    },
+    cancel: async () => {
+      control.abort();
+      throw new Error("busy");
+    },
+  };
+  await expect(
+    providerFailover(
+      providers,
+      ["primary", "backup"],
+      (e) => e instanceof Error && e.message === "busy",
+    ),
+  ).resolves.toBe("ok");
+  await expect(providerFailover(providers, ["primary", "backup"], () => false)).rejects.toThrow(
+    "busy",
+  );
+  await expect(providerFailover(providers, ["backup", "other"], () => true)).rejects.toThrow(
+    "Unknown",
+  );
+  await expect(providerFailover(providers, ["denied", "backup"], () => true)).rejects.toThrow(
+    "spend",
+  );
+  await expect(
+    providerFailover(providers, ["cancel", "backup"], () => true, control.signal),
+  ).rejects.toThrow("abort");
+  expect(backup).toHaveBeenCalledTimes(1);
 });

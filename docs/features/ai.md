@@ -48,3 +48,10 @@ export async function consume(open: (signal: AbortSignal) => AsyncIterable<{ tex
 ```
 
 Pass a shared budget for cross-call limits. Supply exact incremental counts, not cumulative totals or character lengths. Pass the supplied signal through to a cancellable source. An exact boundary emits the final chunk and stops generation. An over-limit chunk is charged but withheld and throws `BudgetExceeded`. Early loop exit closes the input iterator. Input is charged as estimated and output as counted, including on failure. The optional final argument is the caller's AbortSignal. Use a provider-side cap for streams with usage available only at completion.
+
+
+## Provider failover
+
+Call `providerFailover({ primary, standby }, ["primary", "standby"], isTransient, signal)` with trusted closures that accept an optional AbortSignal and return a promise. Validate the entire route before sending any data. Each approved ID is tried at most once. The classifier receives the error and failed provider ID. Return true only for retryable failures. Abort and budget errors stop the chain.
+
+Authorize each destination for the tenant and data class. Reserve each provider's own budget inside its closure. Only replay idempotent work before output or side effects. Returning a stream ends failover. Subsequent stream failures are not retried.
