@@ -133,3 +133,33 @@ export class CostBudget {
     };
   }
 }
+
+export class ModelPolicies {
+  private readonly approved = new Map<string, readonly AIBudget[]>();
+  constructor(models: Record<string, readonly AIBudget[]>) {
+    for (const [id, budgets] of Object.entries(models)) {
+      if (!budgets.length || new Set(budgets).size !== budgets.length)
+        throw new TypeError("Expected distinct model budgets");
+      this.approved.set(identity(id), [...budgets]);
+    }
+  }
+  forModel(id: string): AIBudget {
+    const budgets = this.approved.get(identity(id));
+    if (!budgets) throw new BudgetExceeded("unapproved model");
+    return {
+      reserve(account, estimate) {
+        const reservations: SettleUsage[] = [];
+        try {
+          for (const budget of budgets) reservations.push(budget.reserve(account, estimate));
+        } catch (error) {
+          for (const cancel of reservations) cancel({ input: 0, output: 0 });
+          throw error;
+        }
+        return (actual) => {
+          total(actual);
+          for (const settle of reservations) settle(actual);
+        };
+      },
+    };
+  }
+}
