@@ -238,14 +238,15 @@ export async function providerFailover<T>(
 export class AgentBudget {
   readonly signal: AbortSignal;
   private readonly deadline: number;
-  private steps: number;
-  private tools: number;
+  private readonly remaining: { steps: number; tools: number };
   constructor(
     options: { maxSteps: number; maxTools: number; durationMs: number },
     signal?: AbortSignal,
   ) {
-    this.steps = positive(options.maxSteps, "maxSteps");
-    this.tools = positive(options.maxTools, "maxTools");
+    this.remaining = {
+      steps: positive(options.maxSteps, "maxSteps"),
+      tools: positive(options.maxTools, "maxTools"),
+    };
     const duration = positive(options.durationMs, "durationMs");
     if (duration > 2147483647) throw new RangeError("Invalid duration");
     this.deadline = performance.now() + duration;
@@ -266,8 +267,8 @@ export class AgentBudget {
   ): Promise<T> {
     this.signal.throwIfAborted();
     if (performance.now() >= this.deadline) throw new BudgetExceeded("duration");
-    if (!this[kind]) throw new BudgetExceeded(kind);
-    this[kind]--;
+    if (!this.remaining[kind]) throw new BudgetExceeded(kind);
+    this.remaining[kind]--;
     let abort!: () => void;
     const cancelled = new Promise<never>((_, reject) => {
       abort = () => reject(this.signal.reason);
