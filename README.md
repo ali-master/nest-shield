@@ -547,9 +547,9 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks 90 features through 2.6.0 and 100 additional priorities for 2.7.0 through 3.0.0.
 
-### 2.14.0
+### 2.15.0
 
-[Database protection](./docs/features/databases.md) — Bound connections and execution time across database clients, group similar queries and constrain transactions.
+[Event-driven architecture](./docs/features/events.md) — Control broker intake, bound publication and isolate repeatedly failing events.
 
 ### 2.6.0
 

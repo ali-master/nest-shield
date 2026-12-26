@@ -1,5 +1,33 @@
 # NestShield changelog
 
+## [2.15.0](https://github.com/ali-master/nest-shield/releases/tag/2.15.0) — Event-driven architecture
+
+Control broker intake, bound publication and isolate repeatedly failing events.
+
+### Added
+
+- **Kafka Consumer Lag Protection** — Adjust consumption using lag and available capacity.
+- **RabbitMQ Adaptive Prefetch** — Adjust prefetch to worker health.
+- **NATS JetStream Integration** — Control in-flight messages and acknowledgement timing.
+- **Poison Message Handling** — Isolate repeatedly failing messages.
+- **Queue Backlog Protection** — Bound pending work before enqueue.
+- **Producer Rate Limiting** — Limit message publication to brokers.
+- **Event Priority Scheduling** — Order events by priority and expiry.
+
+### Integration and compatibility
+
+Use stable message IDs and enforce hard queue capacities at the broker. The local scheduler keeps pending events in memory.
+
+### Upgrade notes
+
+Supply the broker clients, keep partition control outside paused consumers and acknowledge work only after successful processing or durable quarantine.
+
+### Verification
+
+The source candidate passed 466 tests and 12 Nest application checks across Express and Fastify on Node and Bun.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.15.0/docs/features/events.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.14.0...2.15.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.15.0)
+
 ## [2.14.0](https://github.com/ali-master/nest-shield/releases/tag/2.14.0) — Database protection
 
 Bound connections and execution time across database clients, group similar queries and constrain transactions.
