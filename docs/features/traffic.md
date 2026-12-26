@@ -17,3 +17,7 @@ At most 32 operations can run together and at most four per authenticated identi
 ## Fair queuing
 
 Use `new FairQueue(8, 200, 20)` for eight slots, 200 total waiting jobs and 20 waiting jobs per client. Call `run(clientId, task, signal)`. Waiting clients rotate in round-robin order. Within a client, jobs start in submission order. A full queue rejects immediately. Cancellation removes a waiter. A running task must observe its own signal and retains capacity until settlement.
+
+## Backpressure management
+
+Call `await consumeWithBackpressure(source, 8, handle, signal)` for a pull-based async iterable. At most eight handlers run. The next read waits for a slot. The first observed worker error stops processing and closes the iterator. Remaining handlers drain before rejection. Pass the same optional signal to the source and workers so outstanding reads and writes can be cancelled. Completion order may differ from input order.
