@@ -265,7 +265,7 @@ Critical priority.
 - [x] 109. **Persistent Usage Ledger** — Store account and organization usage durably.
 - [x] 110. **Transactional Outbox** — Record outgoing events in the same transaction as usage.
 - [x] 111. **Reliable Webhook Delivery** — Retry failed deliveries with bounded backoff.
-- [ ] 112. **Signed Outbound Webhooks** — Authenticate outgoing events and support key rotation.
+- [x] 112. **Signed Outbound Webhooks** — Authenticate outgoing events and support key rotation.
 - [ ] 113. **Dead Letter Queue** — Retain failed deliveries for review and replay.
 - [ ] 114. **Event Deduplication** — Prevent duplicate usage processing.
 - [ ] 115. **Usage Reconciliation** — Compare recorded and settled amounts and apply corrections.

@@ -17,3 +17,7 @@ Use `new UsageOutbox(db).append(entry)` instead of appending to the journal sepa
 After creating UsageOutbox, run `await worker.deliverOne()` periodically using `new DeliveryWorker(db, trustedHttpsEndpoint)`. One call atomically claims one due row. Results are idle, sent, pending, dead or lost (lease changed). Defaults are a three-second timeout, five attempts and one-second exponential backoff capped at one hour. No redirects. Loopback HTTP is allowed for development.
 
 Use a separate database per destination. Delivery is at least once. A crash after sending can repeat an event. Deduplicate using its payload ID. The URL-encoded X-Event-ID is a convenience header. Treat the signed body as authoritative. Control worker parallelism and watch for dead or expired claims.
+
+## Signed Outbound Webhooks
+
+Create `const signer = new WebhookKeys("current", {current, previous})` with independent random keys of at least 32 bytes. Pass `{headers: signer.headers}` to DeliveryWorker. It signs key ID, millisecond timestamp and raw UTF-8 body separated by dots using HMAC-SHA256. Senders sign with the active key. Receivers verify the lowercase x-shield-key, x-shield-time and x-shield-signature headers with `signer.verify(rawBody, headers)` before parsing. Remove retired keys after the overlap period. The default skew is five minutes. Deduplicate authenticated event IDs to reject repeats.
