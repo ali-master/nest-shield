@@ -31,3 +31,9 @@ Call latencyPressure(samplesMs, p95Limit, p99Limit) over a recent window. Shed o
 Pass an enabled Node monitorEventLoopDelay histogram to loopCapacity(max, histogram, limitMs). Reset between samples. The returned concurrency ceiling falls linearly after 75% of the limit and reaches zero at saturation. Compare active work against this ceiling before admission.
 
 [Executable example](../../test/engine/loop-pressure.spec.ts)
+
+## 240. Memory Pressure Protection
+
+Set separate heap and resident byte limits in memoryCapacity(max, heapLimit, rssLimit). By default the function samples process.memoryUsage(). Optionally pass a sample and an external pressure fraction. The most constrained signal determines the ceiling.
+
+[Executable example](../../test/engine/memory-pressure.spec.ts)
