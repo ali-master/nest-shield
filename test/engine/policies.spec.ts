@@ -1,10 +1,14 @@
 import {
+  composePolicy,
+  QuotaGuard,
+  QuotaPolicy,
   policyConflicts,
   simulatePolicies,
   QuotaLedger,
   UsageMeter,
   PolicyBook,
 } from "../../src/index.js";
+import { ExecutionContextHost } from "@nestjs/core/helpers/execution-context-host.js";
 import { expect, it } from "vite-plus/test";
 import type { PolicyDocument } from "../../src/index.js";
 const policy = (limit: number): PolicyDocument => ({
@@ -79,4 +83,31 @@ it("reports duplicate IDs and reversed scopes before activation", () => {
   expect(
     policyConflicts({ rules: [ambiguous.rules[0], { ...ambiguous.rules[1], period: "monthly" }] }),
   ).toEqual([]);
+});
+
+it("inherits module rules and replaces individual rules by ID on classes and methods", () => {
+  const tenant: PolicyDocument = {
+    rules: [{ id: "tenant", limit: 5, by: ["tenant"], period: "daily" }],
+  };
+  @QuotaPolicy(policy(2))
+  class Example {
+    @QuotaPolicy(policy(1)) run() {}
+    normal() {}
+  }
+  const guard = new QuotaGuard(new QuotaLedger(), () => ({
+    subject: { user: "1", tenant: "a" },
+    rules: tenant.rules,
+  }));
+  const invoke = (method: "run" | "normal") =>
+    guard.canActivate(new ExecutionContextHost([], Example, Example.prototype[method]));
+  expect(invoke("run")).toBe(true);
+  expect(() => invoke("run")).toThrow("Quota exhausted");
+  expect(invoke("normal")).toBe(true);
+  expect(() => invoke("normal")).toThrow("Quota exhausted");
+  expect(composePolicy(tenant, policy(2), policy(1)).rules.map((rule) => rule.limit)).toEqual([
+    5, 1,
+  ]);
+  expect(() => composePolicy(tenant, { rules: [{ ...tenant.rules[0], id: "other" }] })).toThrow(
+    "scope",
+  );
 });

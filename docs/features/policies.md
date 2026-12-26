@@ -35,3 +35,8 @@ Run `simulatePolicies(ledger, book.current.policy, candidate, [{ subject: { user
 ## Detecting conflicts
 
 Call `policyConflicts(document)` before activation. Each issue reports `kind` (`id` or `scope`) and zero-based `first` and `second` rule indexes. Structurally invalid input throws. The policy book rejects repeated IDs and multiple rules for the same set of dimensions and period, including reordered dimensions. Keep one governing limit per scope and period. Different periods, or a team cap alongside a user cap, may coexist.
+
+
+## Inheriting policies
+
+Supply module defaults through the singleton `QuotaGuard` resolver. Apply `@QuotaPolicy({ rules: [...] })` to a controller or method. The guard composes module, controller and then method layers. Later layers replace an entire rule with the same ID in its original position. New IDs append. Unrelated parent rules remain active. Use `composePolicy(modulePolicy, controllerPolicy, methodPolicy)` for the same behavior outside Nest. Each layer and the merged result must validate. Decorators alone do not install the guard.

@@ -81,7 +81,7 @@ See the [integration guide](docs/features/quotas.md) for setup and limitations.
 - [x] 33. **Canary policies** — Evaluate changes on a stable percentage of identities.
 - [x] 34. **Policy simulator** — Compare proposed and current outcomes before activation.
 - [x] 36. **Policy conflict detection** — Flag conflicting rules before activation.
-- [ ] 37. **Policy inheritance** — Define how module, controller and method rules compose.
+- [x] 37. **Policy inheritance** — Define how module, controller and method rules compose.
 - [ ] 38. **Remote configuration** — Validate external policy updates and preserve the last valid configuration.
 - [ ] 39. **Temporary overrides** — Expire exceptional rules automatically.
 - [ ] 40. **Policy as code** — Validate JSON and YAML policies and define a rate limiting DSL.
