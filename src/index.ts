@@ -58,3 +58,4 @@ export * from "./engine/bandwidth.js";
 export * from "./engine/geo.js";
 export * from "./engine/health.js";
 export * from "./engine/degradation.js";
+export * from "./engine/stale.js";
