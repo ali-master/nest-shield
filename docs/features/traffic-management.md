@@ -7,3 +7,9 @@ Import the public APIs below from `@usex/nest-shield` unless a section specifies
 Enqueue jobs with push(tenant, job, estimatedCost) and call take when a worker is free. Virtual finish times divide cost by tenant weight. Equal finishes preserve insertion order. The queue is process-local, defaults to 1000 jobs and sorts on dispatch.
 
 [Executable example](../../test/engine/weighted-queue.spec.ts)
+
+## 236. Priority Inversion Protection
+
+Use PriorityQueueWithAging(ageMs) for queued work. Priorities range from 0 to 100. Every ageMs spent waiting offsets one priority level. Already running work cannot be interrupted. Reserve slots separately when critical requests need immediate service.
+
+[Executable example](../../test/engine/priority-aging.spec.ts)
