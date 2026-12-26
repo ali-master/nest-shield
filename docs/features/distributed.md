@@ -52,3 +52,9 @@ Await `new DistributedReplayGuard(state, secret, 300000).verify(envelope)` befor
 ## Distributed Retry Budget
 
 Pass `budget: new DistributedRetryBudget(state, "catalog", {maxRetries: 20, windowMs: 10000})` to retryOperation or @Retry. Each extra attempt acquires a slot after backoff. Initial calls remain free. A denied retry propagates the original error. Storage failures stop further attempts. The rolling log stores one timestamp per retry in the active window. Keep this allowance small and use a separate key per dependency.
+
+## Distributed AI Budget
+
+Use `new DistributedAIBudget(state, {tokens: 50000, cost: 800000}, 60000)` with a stable server-derived account ID. Before each model call await `const hold = await budget.reserve(account, estimate)` and then `await hold.settle(actual)`. A second worker may use `budget.settle(account, hold.id, actual)`. Both fields are nonnegative safe integers. Use the same monetary unit across workers.
+
+The window starts on the first reservation. Estimates count immediately. Missing usage retains the estimate. Late or duplicate settlements return false. Actual usage above the estimate is charged even when it exceeds the ceiling and can block future calls. Enforce model output limits separately.
