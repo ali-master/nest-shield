@@ -97,3 +97,4 @@ export * from "./engine/leaky-bucket.js";
 export * from "./engine/gcra.js";
 export * from "./engine/composite-rate.js";
 export * from "./engine/response-cost.js";
+export * from "./engine/borrowing.js";

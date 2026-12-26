@@ -65,3 +65,4 @@ export * from "./leaky-bucket.js";
 export * from "./gcra.js";
 export * from "./composite-rate.js";
 export * from "./response-cost.js";
+export * from "./borrowing.js";
