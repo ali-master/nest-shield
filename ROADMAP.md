@@ -174,7 +174,7 @@ Protect message handlers, workers, queries and connections with the shared admis
 
 Measure reliability, inspect decisions, investigate correlated failures and estimate future capacity and avoided costs.
 
-- [ ] 44. **SLO and error budgets** — Adjust protection as reliability budgets are depleted.
+- [x] 44. **SLO and error budgets** — Adjust protection as reliability budgets are depleted.
 - [ ] 45. **Traffic heatmap** — Compare load across routes over time.
 - [ ] 47. **Live request inspector** — Inspect redacted protection decisions in real time.
 - [ ] 50. **Alert correlation** — Group related alerts and suppress duplicates.
