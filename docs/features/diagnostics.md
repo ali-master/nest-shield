@@ -19,3 +19,9 @@ Pass bounded, authorized service readers to findDecisions(readers, exactFilter, 
 Run current and candidate rules on identical samples and pass paired allow flags, pseudonymous user IDs and estimated integer values to policyImpact. It reports distinct affected users and net changes in denials and revenue. Use a single currency and representative traffic.
 
 [Executable example](../../test/engine/impact.spec.ts)
+
+## 246. False Positive Tracking
+
+Use reviewDenials(records, reviews) with unique decision IDs and independent review labels. True means legitimate. Unreviewed denials contribute to blocked only. Compare false positives with reviewed counts by policy and account for sampling bias.
+
+[Executable example](../../test/engine/false-positives.spec.ts)
