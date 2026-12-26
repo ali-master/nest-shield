@@ -116,7 +116,7 @@ Release order and the order within each release give the implementation priority
 
 Protect consequential operations and bound untrusted inputs before applying behavioral controls.
 
-- [ ] 21. **Idempotency protection** — Coordinate duplicate operations and reuse eligible results.
+- [x] 21. **Idempotency protection** — Coordinate duplicate operations and reuse eligible results.
 - [ ] 28. **Request size protection** — Bound payload size and nesting depth.
 - [ ] 22. **Replay protection** — Reject stale or reused signed requests.
 - [ ] 29. **Webhook protection** — Validate signatures, timestamps and event uniqueness.
