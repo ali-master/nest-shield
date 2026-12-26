@@ -172,3 +172,4 @@ export * from "./normalize-request.js";
 export * from "./unique-query.js";
 export * from "./json-limits.js";
 export * from "./persisted-query.js";
+export * from "./socket-schema.js";
