@@ -176,3 +176,4 @@ export * from "./socket-schema.js";
 export * from "./outbound-address.js";
 export * from "./entitlements.js";
 export * from "./tier-price.js";
+export * from "./volume-price.js";
