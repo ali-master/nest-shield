@@ -49,3 +49,9 @@ Pass `new AsyncPolicies(async owner => fetchPolicy(owner.tenant))` as the runtim
 Call `compileProtection(document)` once at startup. The resulting book reuses a validated frozen plan with no per-request policy selection. Ledger-level validation still applies. Compile a replacement before swapping runtime references.
 
 [Executable example](../../test/engine/compiled-policy.spec.ts)
+
+## 199. Protection Dependency Graph
+
+Build the chain at bootstrap with `orderStages(entries).map(entry => entry.run)`. Each entry has a unique name, an optional after list and your stage implementation. Missing prerequisites, duplicate names and cycles fail during setup.
+
+[Executable example](../../test/engine/stage-graph.spec.ts)
