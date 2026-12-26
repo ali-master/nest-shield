@@ -26,7 +26,7 @@ class Transaction extends QuotaLedger {
   }
 }
 export class DistributedQuotaLedger {
-  constructor(private readonly state: RedisState) {}
+  constructor(private readonly state: Pick<RedisState, "update">) {}
   async consume(subject: QuotaSubject, rules: readonly QuotaRule[], units = 1) {
     const policy = validatePolicy({ rules });
     const owner = { ...subject };

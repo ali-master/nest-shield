@@ -9,7 +9,7 @@ interface Entry {
 }
 export class DistributedIdempotency<T> {
   constructor(
-    private readonly state: RedisState,
+    private readonly state: Pick<RedisState, "update">,
     private readonly retentionMs: number,
     private readonly lockMs = 30000,
   ) {

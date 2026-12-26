@@ -74,6 +74,9 @@
     "vscode-languageserver": "^9.0.1"
   },
   "devDependencies": {
+    "@aws-sdk/client-dynamodb": "3.1197.0",
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-angular": "21.3.0",
     "@nestjs/common": "12.7.6",
