@@ -379,7 +379,7 @@ Medium priority.
 
 Medium priority.
 
-- [ ] 170. **Automatic Baseline Learning** — Learn ordinary traffic patterns per route.
+- [x] 170. **Automatic Baseline Learning** — Learn ordinary traffic patterns per route.
 - [ ] 171. **Seasonal Traffic Policies** — Adjust limits by hourly, daily and weekly patterns.
 - [ ] 172. **Automatic Policy Recommendations** — Suggest settings from observed demand.
 - [ ] 173. **Anomaly-Driven Protection** — Apply temporary protection when anomalies are detected.
