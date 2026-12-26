@@ -9,3 +9,4 @@ export * from "./rate-limit.service.js";
 export * from "./shield-logger.service.js";
 export * from "./throttle.service.js";
 export * from "./bulkhead.policy.js";
+export * from "./retry.policy.js";
