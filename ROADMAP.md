@@ -506,7 +506,7 @@ Critical priority.
 - [x] 223. **JSON Complexity Protection** — Bound nesting, keys, arrays and total complexity.
 - [x] 224. **GraphQL Persisted Query Enforcement** — Allow registered queries and control unknown operations.
 - [x] 225. **WebSocket Message Schema Protection** — Check schemas, size and rate per event.
-- [ ] 226. **Outbound DNS & Address Validation** — Validate resolved destinations and redirects.
+- [x] 226. **Outbound DNS & Address Validation** — Validate resolved destinations and redirects.
 
 ## 3.5.0 · Enterprise Quota & Billing · Planned
 

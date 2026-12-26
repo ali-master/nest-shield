@@ -43,3 +43,9 @@ Pre-register exact GraphQL documents keyed by their lowercase SHA-256 digest. Ex
 Await socketMessage(event, subject, rawJson, rules) before dispatch. Configure a byte limit, a throwing parser such as a Zod schema and a consume limiter per event. Invalid payloads within the byte limit count toward rate. Also bound WebSocket frames at transport level.
 
 [Executable example](../../test/engine/socket-schema.spec.ts)
+
+## 226. Outbound DNS & Address Validation
+
+Pass an exact hostname allowlist to outboundTarget. Only default-port HTTPS URLs without credentials and with unicast answers are accepted. Pin the returned address in the transport lookup, retaining the hostname for TLS. Disable automatic redirects and validate every Location with the previous URL as base. This helper does not open a connection. See [OWASP SSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
+
+[Executable example](../../test/engine/outbound-address.spec.ts)
