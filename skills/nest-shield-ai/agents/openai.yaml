@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestShield AI and Agent Safety"
+  short_description: "Budget model calls, streams, agents and MCP tools"
+  default_prompt: "Use $nest-shield-ai to cap streamed usage and prevent duplicated tool costs."
