@@ -13,3 +13,9 @@ Implement a RequestGate accepting method, URL and headers and returning an expli
 Build the standalone tarballs with npm run pack:modules and install the relevant file from packages/dist. Import expressProtection from @usex/nest-shield-express for app.use(expressProtection(gate)). Import fastifyProtection from @usex/nest-shield-fastify for app.addHook("onRequest", fastifyProtection(gate)). Express forwards errors to next. Fastify uses rejected promises. Neither adapter needs NestJS.
 
 [Executable example](../../test/engine/express.spec.ts)
+
+## 287. Hono & Elysia Integration
+
+Import honoProtection from @usex/nest-shield-hono and register app.use("*", honoProtection(gate)). For Bun applications use app.onBeforeHandle(elysiaProtection(gate)) from @usex/nest-shield-elysia before declaring routes. Both use native Request and Response objects.
+
+[Executable example](../../test/engine/hono.spec.ts)
