@@ -195,3 +195,4 @@ export * from "./engine/shared-coalescing.js";
 export * from "./engine/server-clock.js";
 export * from "./engine/last-good.js";
 export * from "./engine/policy-watch.js";
+export * from "./engine/rollout-acks.js";
