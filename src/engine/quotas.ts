@@ -52,6 +52,12 @@ export class QuotaLedger {
     positive(maxKeys, "maxKeys");
   }
 
+  /** Counters are replaced on commit. Replays have independent maps and no meter. */
+  fork() {
+    const copy = new QuotaLedger(this.maxKeys);
+    for (const [key, row] of this.counters) copy.counters.set(key, row);
+    return copy;
+  }
   consume(subject: QuotaSubject, rules: readonly QuotaRule[], units = 1): QuotaUsage[] {
     positive(units, "units");
     if (!rules.length || new Set(rules.map((rule) => rule.id)).size !== rules.length)

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createHash } from "node:crypto";
-import type { QuotaRule, QuotaSubject } from "./quotas.js";
-import { identity, positive } from "./window.js";
+import type { QuotaLedger, QuotaRule, QuotaSubject } from "./quotas.js";
+import { BudgetExceeded, identity, positive } from "./window.js";
 
 const integer = z.int().positive();
 const name = z
@@ -126,4 +126,31 @@ export class PolicyBook {
     if (this.revisions.length > this.capacity) this.revisions.shift();
     return this.current;
   }
+}
+
+export function simulatePolicies(
+  ledger: QuotaLedger,
+  current: PolicyDocument,
+  candidate: PolicyDocument,
+  requests: readonly { subject: QuotaSubject; units?: number }[],
+) {
+  const replay = (input: PolicyDocument) => {
+    const { rules } = validatePolicy(input);
+    const copy = ledger.fork();
+    return requests.map(({ subject, units }) => {
+      try {
+        return { allowed: true, usage: copy.consume(subject, rules, units) } as const;
+      } catch (error) {
+        if (!(error instanceof BudgetExceeded)) throw error;
+        return { allowed: false, reason: error.reason } as const;
+      }
+    });
+  };
+  const before = replay(current);
+  const after = replay(candidate);
+  return before.map((result, index) => ({
+    current: result,
+    candidate: after[index],
+    changed: result.allowed !== after[index].allowed,
+  }));
 }
