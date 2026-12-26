@@ -31,3 +31,9 @@ Service and severity define a group. A new code or severity still notifies, whil
 Run `likelyCauses(health, "api", incidentAt, [{service: "db", at: incidentAt - 300}], 60000)` with a DependencyHealth instance sampled at incident time and timestamped failure events. Times are milliseconds. The optional lookback defaults to one minute and includes both boundaries.
 
 Only down services on the dependency path, including the target, qualify. Rankings use matching event count, sampled failure fraction, earliest event and service name. The result includes supporting counts and times. Empty results mean no qualifying health evidence. Check traces before acting since correlation cannot prove causality.
+
+## Capacity forecasting
+
+Call `forecastCapacity([{at: 0, used: 40}, {at: 1000, used: 42}], 100)` with two or more increasing millisecond timestamps. Choose consistent units such as occupied connections or bytes. The function fits a least-squares slope over the supplied window and projects from the latest observed usage.
+
+Read growthPerSecond, signed headroom, timeToFullMs and fullAt. Flat or falling usage below capacity yields null times. Already saturated systems return zero remaining time. Select a representative window and recheck after scaling events. This linear estimate does not model seasonality.

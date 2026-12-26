@@ -179,7 +179,7 @@ Measure reliability, inspect decisions, investigate correlated failures and esti
 - [x] 47. **Live request inspector** — Inspect redacted protection decisions in real time.
 - [x] 50. **Alert correlation** — Group related alerts and suppress duplicates.
 - [x] 46. **Root cause analysis** — Correlate failures and identify likely contributing factors.
-- [ ] 48. **Capacity forecasting** — Estimate when capacity will run out.
+- [x] 48. **Capacity forecasting** — Estimate when capacity will run out.
 - [ ] 49. **Cost analytics** — Estimate resource use and costs avoided by protection.
 
 ## 2.6.0 · Testing, setup and migration · Planned
