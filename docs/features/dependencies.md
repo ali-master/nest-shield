@@ -22,3 +22,7 @@ Define optional work with `new DegradationPolicy({ photos: 0.6, recommendations:
 ## Stale fallback
 
 Instantiate `new StaleFallback<Result>(30_000, isUnavailable, 1000)` with a strict classifier for dependency outages. `read(scope, key, load, eligible)` always attempts a live read and returns `{ value, stale }`. A successful eligible value is cloned for up to 30 seconds. An ineligible result clears that entry. Fallback rechecks eligibility. Use cloneable defined values, authorize every request and scope by tenant, permissions and all input variants. Never classify denial or cancellation as an outage. A full live cache rejects additional keys.
+
+## Request hedging
+
+Use `hedgeRead({ safe: true, delayMs: 120, signal }, (attemptSignal, attempt) => readReplica(attempt, attemptSignal))` only for fully authorized, repeatable reads. One extra attempt starts if the first is still pending. Early failure is propagated directly. Once both are active the first success wins, and both must fail for rejection. The loser receives an abort. Forward its signal to the transport. Supply a caller deadline and account for the additional load in capacity budgets.
