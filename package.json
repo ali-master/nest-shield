@@ -211,6 +211,7 @@
     "docs/features/rate-limiting.md",
     "docs/features/resilience.md",
     "docs/features/observability.md",
+    "docs/features/transports.md",
     "dashboards/*.json",
     "ROADMAP.md"
   ],
