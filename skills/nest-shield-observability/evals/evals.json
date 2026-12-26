@@ -1,0 +1,35 @@
+{
+  "skill_name": "nest-shield-observability",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our NestShield Prometheus metrics use a unique URL and customer ID per request.",
+      "expected_output": "Use templates, remove identifiers and cap tuple cardinality with an overflow test.",
+      "files": [],
+      "expectations": [
+        "Uses fixed label names",
+        "Verifies the receiver"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "An SLO controller reduces limits every time expected 429s rise.",
+      "expected_output": "Use a consistent window, exclude expected denials from service errors and recompute from the base rule.",
+      "files": [],
+      "expectations": [
+        "Avoids compounding reductions",
+        "Tests recovery"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Support says a dependency outage caused all denials. Make an incident report.",
+      "expected_output": "Reconstruct request and dependency timelines and separate overlaps from causes.",
+      "files": [],
+      "expectations": [
+        "Includes missing telemetry",
+        "Redacts sensitive identifiers"
+      ]
+    }
+  ]
+}
