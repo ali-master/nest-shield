@@ -161,3 +161,4 @@ export * from "./engine/agent-loops.js";
 export * from "./engine/provider-usage.js";
 export * from "./engine/route-baseline.js";
 export * from "./engine/seasonal-limits.js";
+export * from "./engine/recommendations.js";

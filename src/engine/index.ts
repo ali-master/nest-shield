@@ -128,3 +128,4 @@ export * from "./agent-loops.js";
 export * from "./provider-usage.js";
 export * from "./route-baseline.js";
 export * from "./seasonal-limits.js";
+export * from "./recommendations.js";
