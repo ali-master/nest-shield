@@ -102,3 +102,4 @@ export * from "./engine/journal.js";
 export * from "./engine/outbox.js";
 export * from "./engine/delivery.js";
 export * from "./engine/webhook-signing.js";
+export * from "./engine/dead-letters.js";
