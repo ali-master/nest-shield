@@ -3,6 +3,7 @@ import {
   QuotaLedger,
   QuotaGuard,
   subscriptionQuotas,
+  UsageMeter,
 } from "../../src/index.js";
 import { expect, it } from "vite-plus/test";
 import type { QuotaRule } from "../../src/index.js";
@@ -58,4 +59,20 @@ it("denies unknown subscriptions and carries counter usage between plans", () =>
   expect(() => ledger.consume(subject, subscriptionQuotas(plans, "free"))).toThrow("apiKey");
   expect(() => subscriptionQuotas(plans, "constructor")).toThrow("unknown subscription");
   expect(() => subscriptionQuotas({ trial: [] }, "trial")).toThrow("unknown subscription");
+});
+it("meters successful admissions once, with bounded attributable snapshots", () => {
+  const meter = new UsageMeter(2);
+  const ledger = new QuotaLedger(100, meter);
+  const identified = { ...subject, token: "never-retain" };
+  ledger.consume(identified, rules);
+  expect(() => ledger.consume(identified, rules)).toThrow("apiKey");
+  expect(meter.snapshot()).toHaveLength(1);
+  ledger.consume({ ...identified, user: "another" }, [rules[0]], 2);
+  ledger.consume({ ...identified, user: "third" }, [rules[0]]);
+  const copy = meter.snapshot({ user: "another" });
+  expect(copy[0].units).toBe(2);
+  copy[0].units = 99;
+  expect(meter.snapshot().map((r) => r.units)).toEqual([2, 1]);
+  expect(JSON.stringify(meter.snapshot())).not.toContain("never-retain");
+  expect(meter.snapshot({ tenant: "other" })).toEqual([]);
 });

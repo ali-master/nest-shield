@@ -31,3 +31,9 @@ All rules are checked before any charge. A rule groups by its ordered dimensions
 ## Subscription plans
 
 Use `subscriptionQuotas({ free: freeRules, pro: proRules }, account.plan)` as the guard's rules. Read the current plan from your verified account record on every request. Unknown and empty plans fail closed. Keep rule IDs, dimensions and periods identical when upgrading or downgrading to retain consumed units. A downgrade below current usage blocks further charges until reset.
+
+## Usage metering
+
+Create `const meter = new UsageMeter(1000)` and pass it to `new QuotaLedger(10_000, meter)`. Read `meter.snapshot({ tenant: "acme", user: "42" })` for chronological copies. Each successful reservation records one timestamp in Unix milliseconds, the units, quota rows and supplied organization, team, tenant, user and public API key IDs. Other request properties and IP addresses are excluded. Filter values match exactly. Restrict access to these records.
+
+This measures admitted work, including downstream failures. Sum the record units once per reservation. Quota rows are cumulative per rule. Old records fall off at capacity. Export to durable storage separately if you need billing history.
