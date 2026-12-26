@@ -110,3 +110,4 @@ export * from "./mongo.js";
 export * from "./drizzle.js";
 export * from "./sequelize.js";
 export * from "./fingerprint.js";
+export * from "./repeated-queries.js";
