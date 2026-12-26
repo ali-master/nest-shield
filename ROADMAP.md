@@ -365,7 +365,7 @@ High priority.
 
 Medium priority.
 
-- [ ] 163. **Centralized AI Gateway** — Apply consistent policies to several model providers.
+- [x] 163. **Centralized AI Gateway** — Apply consistent policies to several model providers.
 - [ ] 164. **AI Request Routing** — Choose models by cost, capacity, latency and organization policy.
 - [ ] 165. **Semantic Cache** — Reuse eligible results inside authorization boundaries.
 - [ ] 166. **Prompt Privacy Filter** — Redact sensitive inputs before model calls.
