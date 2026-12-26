@@ -232,3 +232,5 @@ export * from "./immutable-audit.js";
 export * from "./retention.js";
 export * from "./evidence.js";
 export * from "./adapter.js";
+export * from "./express.js";
+export * from "./fastify.js";

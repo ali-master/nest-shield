@@ -42,7 +42,7 @@ for (const [id, { entries, dependencies }] of Object.entries(definitions)) {
     for (const name of ["index.js", "index.d.ts"]) writeFileSync(join(dir, name), exportsText);
     const pkg = {
       name: `@usex/nest-shield-${id}`,
-      version: "3.0.0",
+      version: "4.0.0",
       type: "module",
       license: root.license,
       engines: root.engines,
@@ -52,7 +52,7 @@ for (const [id, { entries, dependencies }] of Object.entries(definitions)) {
     };
     writeFileSync(join(dir, "package.json"), JSON.stringify(pkg, null, 2));
     copyFileSync("LICENSE", join(dir, "LICENSE"));
-    copyFileSync("docs/features/platform.md", join(dir, "README.md"));
+    copyFileSync(definitions[id].symbol ? "docs/features/universal.md" : "docs/features/platform.md", join(dir, "README.md"));
     execFileSync("npm", ["pack", "--ignore-scripts", "--pack-destination", out, "--silent"], {
       cwd: dir,
       stdio: "inherit",

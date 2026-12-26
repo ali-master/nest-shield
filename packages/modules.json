@@ -1,4 +1,6 @@
 {
+  "express": {"entries":["express"],"dependencies":[],"symbol":"expressProtection"},
+  "fastify": {"entries":["fastify"],"dependencies":[],"symbol":"fastifyProtection"},
   "plugin-sdk": {
     "entries": ["plugin-sdk"],
     "dependencies": []

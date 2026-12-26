@@ -3,8 +3,10 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-const version = "3.0.0";
+const version = "4.0.0";
+const definitions=JSON.parse(readFileSync("packages/modules.json","utf8"));
 for (const [id, symbol] of Object.entries({
+  ...Object.fromEntries(Object.entries(definitions).filter(([,def])=>def.symbol).map(([id,def])=>[id,def.symbol])),
   engine: "DistributedQuotaLedger",
   policies: "simulatePolicies",
   "plugin-sdk": "PluginRegistry",
