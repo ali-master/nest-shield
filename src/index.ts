@@ -273,3 +273,4 @@ export * from "./engine/fastify.js";
 export * from "./engine/hono.js";
 export * from "./engine/elysia.js";
 export * from "./engine/edge.js";
+export * from "./engine/sidecar.js";

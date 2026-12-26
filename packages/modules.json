@@ -4,6 +4,7 @@
   "hono": {"entries":["hono"],"dependencies":[],"symbol":"honoProtection"},
   "elysia": {"entries":["elysia"],"dependencies":[],"symbol":"elysiaProtection"},
   "edge": {"entries":["edge"],"dependencies":[],"symbol":"edgeProtection"},
+  "sidecar": {"entries":["sidecar"],"dependencies":[],"symbol":"protectionSidecar"},
   "plugin-sdk": {
     "entries": ["plugin-sdk"],
     "dependencies": []

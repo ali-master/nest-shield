@@ -237,3 +237,4 @@ export * from "./fastify.js";
 export * from "./hono.js";
 export * from "./elysia.js";
 export * from "./edge.js";
+export * from "./sidecar.js";
