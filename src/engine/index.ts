@@ -19,3 +19,4 @@ export * from "./replay.js";
 export * from "./webhooks.js";
 export * from "./login.js";
 export * from "./penalties.js";
+export * from "./reputation.js";
