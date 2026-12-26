@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestShield Request Integrity"
+  short_description: "Verify request limits, identity and replay protection"
+  default_prompt: "Use $nest-shield-request-security to verify an incoming webhook before it changes account state."
