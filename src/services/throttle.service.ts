@@ -1,5 +1,5 @@
 import { Injectable, Inject, ServiceUnavailableException } from "@nestjs/common";
-import { RateLimiterRes } from "rate-limiter-flexible";
+import { consumePoints } from "../engine/rate.js";
 import type { RateLimiterAbstract } from "rate-limiter-flexible";
 import type {
   IStorageAdapter,
@@ -39,47 +39,39 @@ export class ThrottleService {
     )
       return { allowed: true };
     const limiter = this.getLimiter(merged);
+    const labels = { path: context.path, method: context.method };
+    let outcome: Awaited<ReturnType<typeof consumePoints>>;
     try {
-      const result = await limiter.consume(this.generateKey(context, merged));
-      const reset = Date.now() + result.msBeforeNext;
-      this.metricsService.increment("throttle_consumed", 1, {
-        path: context.path,
-        method: context.method,
-      });
-      return {
-        allowed: true,
-        metadata: {
-          limit: merged.limit,
-          remaining: result.remainingPoints,
-          reset,
-          headers: this.generateHeaders(merged, result.remainingPoints, reset),
-        },
-      };
-    } catch (error) {
-      if (error instanceof RateLimiterRes) {
-        const reset = Date.now() + error.msBeforeNext;
-        this.metricsService.increment("throttle_exceeded", 1, {
-          path: context.path,
-          method: context.method,
-        });
-        const message =
-          typeof merged.customResponseMessage === "function"
-            ? merged.customResponseMessage(context)
-            : merged.customResponseMessage || "Too many requests";
-        throw new ThrottleException(message, Math.max(1, Math.ceil(error.msBeforeNext / 1000)), {
-          limit: merged.limit,
-          ttl: merged.ttl,
-          remaining: 0,
-          reset,
-          headers: this.generateHeaders(merged, 0, reset),
-        });
-      }
-      this.metricsService.increment("throttle_error", 1, {
-        path: context.path,
-        method: context.method,
-      });
+      outcome = await consumePoints(limiter, this.generateKey(context, merged));
+    } catch {
+      this.metricsService.increment("throttle_error", 1, labels);
       throw new ServiceUnavailableException("Throttle storage unavailable");
     }
+    const { reset, remaining } = outcome;
+    if (outcome.wouldBlock) {
+      this.metricsService.increment("throttle_exceeded", 1, labels);
+      const message =
+        typeof merged.customResponseMessage === "function"
+          ? merged.customResponseMessage(context)
+          : merged.customResponseMessage || "Too many requests";
+      throw new ThrottleException(message, Math.max(1, outcome.retryAfter ?? 1), {
+        limit: merged.limit,
+        ttl: merged.ttl,
+        remaining: 0,
+        reset,
+        headers: this.generateHeaders(merged, 0, reset),
+      });
+    }
+    this.metricsService.increment("throttle_consumed", 1, labels);
+    return {
+      allowed: true,
+      metadata: {
+        limit: merged.limit,
+        remaining,
+        reset,
+        headers: this.generateHeaders(merged, remaining, reset),
+      },
+    };
   }
 
   /** Clears only the caller's counter for the selected burst policy. */

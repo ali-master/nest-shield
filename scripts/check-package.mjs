@@ -47,7 +47,6 @@ async function checkConsumer(major, platform, tarball) {
   const peers = { ...config.peerDependencies };
   for (const name of Object.keys(peers)) {
     if (name.startsWith("@nestjs/")) peers[name] = version.nest;
-    if (config.peerDependenciesMeta?.[name]?.optional) delete peers[name];
   }
   Object.assign(peers, {
     "@nestjs/event-emitter": version.events,

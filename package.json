@@ -158,6 +158,10 @@
     "./monitoring": {
       "types": "./dist/modules/monitoring.module.d.ts",
       "default": "./dist/modules/monitoring.module.js"
+    },
+    "./standalone": {
+      "types": "./dist/engine/index.d.ts",
+      "default": "./dist/engine/index.js"
     }
   },
   "peerDependencies": {
@@ -230,6 +234,35 @@
     "vitest": "5.1.2",
     "@nestjs/swagger": {
       "js-yaml": "5.6.1"
+    }
+  },
+  "peerDependenciesMeta": {
+    "@nestjs/common": {
+      "optional": true
+    },
+    "@nestjs/core": {
+      "optional": true
+    },
+    "reflect-metadata": {
+      "optional": true
+    },
+    "rxjs": {
+      "optional": true
+    },
+    "@nestjs/websockets": {
+      "optional": true
+    },
+    "@nestjs/platform-socket.io": {
+      "optional": true
+    },
+    "@nestjs/event-emitter": {
+      "optional": true
+    },
+    "@nestjs/schedule": {
+      "optional": true
+    },
+    "@nestjs/swagger": {
+      "optional": true
     }
   }
 }

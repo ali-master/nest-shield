@@ -1,5 +1,5 @@
 import { Injectable, Inject, ServiceUnavailableException } from "@nestjs/common";
-import { RateLimiterRes } from "rate-limiter-flexible";
+import { consumePoints } from "../engine/rate.js";
 import type { RateLimiterAbstract } from "rate-limiter-flexible";
 import type {
   IStorageAdapter,
@@ -98,38 +98,21 @@ export class RateLimitService {
 
     const key = this.generateKey(context, mergedConfig);
     if (context.metadata) context.metadata.rateLimitKey = key;
-    let wouldBlock = false;
-    let res: RateLimiterRes;
+    let outcome: Awaited<ReturnType<typeof consumePoints>>;
     try {
-      res = await limiter.consume(key, cost);
-    } catch (error) {
-      if (!(error instanceof RateLimiterRes)) {
-        report({ allowed: shadow, wouldBlock: null, reason: "STORAGE_ERROR", cost });
-        this.metricsService.increment(
-          shadow ? "rate_limit_shadow_error" : "rate_limit_error",
-          1,
-          labels,
-        );
-        if (shadow) return { allowed: true };
-        throw new ServiceUnavailableException("Rate limit storage unavailable");
-      }
-      wouldBlock = true;
-      res = error;
+      outcome = await consumePoints(limiter, key, cost, mode);
+    } catch {
+      report({ allowed: shadow, wouldBlock: null, reason: "STORAGE_ERROR", cost });
+      this.metricsService.increment(
+        shadow ? "rate_limit_shadow_error" : "rate_limit_error",
+        1,
+        labels,
+      );
+      if (shadow) return { allowed: true };
+      throw new ServiceUnavailableException("Rate limit storage unavailable");
     }
-
-    const remaining = Math.max(0, res.remainingPoints);
-    const reset = Date.now() + res.msBeforeNext;
-    const retryAfter = Math.ceil(res.msBeforeNext / 1000);
-    const decision = report({
-      allowed: shadow || !wouldBlock,
-      wouldBlock,
-      reason: wouldBlock ? "RATE_LIMIT_EXCEEDED" : "WITHIN_LIMIT",
-      cost,
-      consumed: res.consumedPoints,
-      remaining,
-      reset,
-      ...(wouldBlock && { retryAfter }),
-    });
+    const { remaining, reset, wouldBlock, retryAfter } = outcome;
+    const decision = report(outcome);
     if (wouldBlock) {
       this.metricsService.increment(
         shadow ? "rate_limit_shadow_would_block" : "rate_limit_exceeded",
