@@ -460,7 +460,7 @@ Critical priority.
 - [x] 192. **Protection Pipeline** — Compose rate limits, quota, breakers and other protections in one chain.
 - [ ] 193. **Atomic Admission Control** — Reserve all eligible limits together without partial charges.
 - [x] 194. **Quota Reservation** — Reserve units before execution.
-- [ ] 195. **Commit & Refund** — Settle actual consumption or refund failed work.
+- [x] 195. **Commit & Refund** — Settle actual consumption or refund failed work.
 - [ ] 196. **Unified Decision Context** — Share decisions across guards, interceptors and services.
 - [ ] 197. **Async Policy Resolution** — Resolve dynamic policies through asynchronous providers.
 - [ ] 198. **Policy Compilation** — Compile policies at load time to reduce request overhead.

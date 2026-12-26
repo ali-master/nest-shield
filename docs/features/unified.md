@@ -19,3 +19,9 @@ Run `protectWork(ctx, [breaker, rate, quota], work)` with asynchronous stages. E
 Create `new Reservations(state)` over RedisState and call `reserve({key,limit,windowMs}, units, ttlMs)`. Use a stable key per tenant, rule and window configuration. Units count immediately and the lease must fit inside the current window. Keep the opaque receipt private until settlement.
 
 [Executable example](../../test/engine/reservation.spec.ts)
+
+## 195. Commit & Refund
+
+Use SettledReservations for single-use receipts. Call `commit(receipt, actualUnits)` on success or `refund(receipt)` on failure before expiry. Committing zero refunds everything. Charges above the hold fail without changing balances. Treat lost responses as uncertain, never blindly re-run the work.
+
+[Executable example](../../test/engine/settlement.spec.ts)
