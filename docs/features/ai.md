@@ -28,3 +28,8 @@ settleCost({ input: 160, output: 440 });
 ```
 
 Choose one integer unit such as nanodollars for caps and per-token prices. Prices are illustrative. No provider pricing is fetched. Use one `CostBudget` with multiple `priced` views to share spend across models. Both user-within-tenant and tenant caps must admit the estimate. `spend.usage(account)` includes pending reservations. Reset windows start separately for each user and tenant. Account for caching, other modalities and fees separately if your provider charges them differently.
+
+
+## Model selection
+
+`new ModelPolicies({ standard: [tokens, spend.priced(standardPrices)], premium: [premiumTokens, spend.priced(premiumPrices)] })` associates each allowed identifier with one or more budgets. Resolve with `policies.forModel(id)` before invoking a model. Use your own trusted provider-qualified IDs where names overlap. Unlisted models fail closed. When a later budget rejects, earlier reservations are released. Use a single shared instance for an aggregate cap. Each configured budget must be distinct and support zero-usage settlement.

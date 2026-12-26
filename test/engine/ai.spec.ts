@@ -1,4 +1,4 @@
-import { CostBudget, TokenBudget } from "../../src/index.js";
+import { ModelPolicies, CostBudget, TokenBudget } from "../../src/index.js";
 import { expect, it, vi } from "vite-plus/test";
 const account = { tenant: "acme", user: "alice" };
 const tokens = { input: 2, output: 4 };
@@ -41,4 +41,19 @@ it("shares integer spend across model prices and enforces both caps before charg
   premium.reserve(other, { input: 0, output: 4 });
   expect(money.usage(account)).toEqual({ user: 3, tenant: 15 });
   expect(() => money.priced({ input: 0.1, output: 1 })).toThrow("Invalid");
+});
+
+it("selects explicit model policies and rolls back earlier holds on denial", () => {
+  const token = new TokenBudget({ limit: 20, windowMs: 60000 });
+  const spend = new CostBudget({ perUser: 10, perTenant: 10, windowMs: 60000 });
+  const models = new ModelPolicies({
+    standard: [token, spend.priced({ input: 1, output: 2 })],
+    premium: [token, spend.priced({ input: 1, output: 3 })],
+  });
+  expect(() => models.forModel("constructor")).toThrow("unapproved");
+  expect(() => models.forModel("premium").reserve(account, tokens)).toThrow("spend");
+  expect(token.usage(account)).toEqual({ input: 0, output: 0 });
+  models.forModel("standard").reserve(account, tokens)({ input: 2, output: 1 });
+  expect(spend.usage(account).user).toBe(4);
+  expect(token.usage(account).output).toBe(1);
 });
