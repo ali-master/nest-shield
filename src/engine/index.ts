@@ -141,3 +141,4 @@ export * from "./plugin-sdk.js";
 export * from "./promotion.js";
 export * from "./regions.js";
 export * from "./unified-runtime.js";
+export * from "./protection-pipeline.js";

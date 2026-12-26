@@ -175,3 +175,4 @@ export * from "./dashboard/control-plane.js";
 export * from "./engine/promotion.js";
 export * from "./engine/regions.js";
 export * from "./engine/unified-runtime.js";
+export * from "./engine/protection-pipeline.js";
