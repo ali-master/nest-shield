@@ -1,0 +1,35 @@
+{
+  "skill_name": "nest-shield-request-security",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A signed webhook is processed twice behind two NestShield replicas.",
+      "expected_output": "Verify the original bytes with the correct scheme and share replay and idempotency state.",
+      "files": [],
+      "expectations": [
+        "Distinguishes nonce and operation key",
+        "Tests conflicting inputs across replicas"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We validate JSON with a pipe. Is that enough to cap gzip decompression?",
+      "expected_output": "Bound compressed input and expansion before parse, then check the parsed shape.",
+      "files": [],
+      "expectations": [
+        "Includes a multi-chunk test",
+        "Avoids relying on a declared length"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "A third-party API redirects. Can I check the hostname once and enable automatic redirects?",
+      "expected_output": "Constrain every destination and verify the actual network connection.",
+      "files": [],
+      "expectations": [
+        "Distinguishes trusted origin and resolved address",
+        "Does not forward credentials"
+      ]
+    }
+  ]
+}
