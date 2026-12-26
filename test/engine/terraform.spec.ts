@@ -6,3 +6,7 @@ it("cover terraform behavior", async () => {
   });
   expect(() => terraformResource("policy", "../", {})).toThrow("name");
 });
+it("keeps literal terraform template strings in generated documents", () => {
+  const value = terraformResource("policy", "demo", { field: `\${value} %{if}` });
+  expect(value.resource.shield_policy.demo.document).toContain(`$\${value} %%{if}`);
+});
