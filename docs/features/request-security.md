@@ -37,3 +37,9 @@ Call jsonComplexity(parsedBody, limits) immediately after JSON parsing. The root
 Pre-register exact GraphQL documents keyed by their lowercase SHA-256 digest. Execute only the string returned by persistedQuery(registry, hash, optionalDocument). Unknown hashes and mismatched documents fail. Check variables, operation names and authorization separately.
 
 [Executable example](../../test/engine/persisted-query.spec.ts)
+
+## 225. WebSocket Message Schema Protection
+
+Await socketMessage(event, subject, rawJson, rules) before dispatch. Configure a byte limit, a throwing parser such as a Zod schema and a consume limiter per event. Invalid payloads within the byte limit count toward rate. Also bound WebSocket frames at transport level.
+
+[Executable example](../../test/engine/socket-schema.spec.ts)
