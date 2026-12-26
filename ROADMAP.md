@@ -269,7 +269,7 @@ Critical priority.
 - [x] 113. **Dead Letter Queue** — Retain failed deliveries for review and replay.
 - [x] 114. **Event Deduplication** — Prevent duplicate usage processing.
 - [x] 115. **Usage Reconciliation** — Compare recorded and settled amounts and apply corrections.
-- [ ] 116. **State Snapshot & Restore** — Export and restore validated service state.
+- [x] 116. **State Snapshot & Restore** — Export and restore validated service state.
 
 ## 2.10.0 · Advanced resilience · Planned
 

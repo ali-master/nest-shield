@@ -33,3 +33,7 @@ Call `inbox.accept(verifiedSource, event.id, db => { /* synchronous SQL */ })` o
 ## Usage Reconciliation
 
 Create `new UsageReconciliation(db)` alongside UsageJournal. Compare difference(eventId, settledUnits) with zero. After review call correct(statementReference, eventId, settledUnits). The return value is the signed adjustment. Repeating the same reference is a no-op and conflicting data fails. Preserve raw totals for audit. For adjusted reports add the sum of shield_adjustments.delta per event to the original units. Apply statements in chronological order.
+
+## State Snapshot & Restore
+
+Replace a local QuotaLedger with RestorableLedger. Serialize ledger.snapshot() into trusted protected storage and call restore(parsed) while admissions are paused. Version 1 replaces local quota counters after validation and discards expired entries. Keys contain identifiers. Restrict access, retain only recent snapshots and keep clocks synchronized. Restore before serving traffic. This snapshot excludes in-flight operations, leases, credentials and database-backed delivery state. Back up SQLite separately.
