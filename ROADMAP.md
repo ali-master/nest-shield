@@ -249,7 +249,7 @@ Critical priority.
 
 - [ ] 101. **Sliding Window Log** — Enforce an exact rolling window.
 - [ ] 102. **Sliding Window Counter** — Approximate a rolling window with bounded counter storage.
-- [ ] 103. **Token Bucket** — Allow bursts with configurable replenishment.
+- [x] 103. **Token Bucket** — Allow bursts with configurable replenishment.
 - [ ] 104. **Leaky Bucket** — Pace outgoing work at a fixed rate.
 - [ ] 105. **GCRA Algorithm** — Control request spacing with a theoretical arrival time.
 - [ ] 106. **Composite Rate Limiting** — Combine multiple algorithms for one endpoint.
