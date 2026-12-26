@@ -29,3 +29,7 @@ Use `await authorizeKey(credential, provider.verify, notifyRotation)` with a ver
 ## Session Concurrency Control
 
 Create `new SessionLimit(state, 3, 900000)` on each replica. Call `change(userId, opaqueSessionId, "open")` after authentication, renew on validated activity and close on logout. False means no slot or a missing session. Renewal never recreates a logged-out session. Use consistent settings and store opaque identifiers instead of bearer tokens.
+
+## Outbound Request Policies
+
+Use `await outboundGet(url, ["https://api.example"], 1)` for credential-free HTTPS GETs. Each hop must match a canonical trusted origin including any non-default port. Default redirect count is zero. Custom fetch implementations must honor manual redirects. Enforce IP and DNS restrictions at a trusted egress proxy and limit response bytes separately.
