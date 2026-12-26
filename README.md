@@ -547,6 +547,10 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks 90 features through 2.6.0 and 100 additional priorities for 2.7.0 through 3.0.0.
 
+### 2.7.0
+
+[Distributed protection](./docs/features/distributed.md) — Coordinate admission, capacity and retry decisions across application replicas with a shared Redis backend.
+
 ### 2.6.0
 
 [Testing, setup and migration](./docs/features/tooling.md) — Make policies reproducible under test, then automate diagnosis, installation, linting and migration.

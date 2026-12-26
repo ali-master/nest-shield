@@ -226,7 +226,7 @@ The four phases group 100 proposed features by delivery order. IDs are stable. T
 | 14 | 141 | OpenTelemetry Metrics |
 | 15 | 163 | Centralized AI Gateway |
 
-## 2.7.0 · Distributed protection · Unreleased
+## 2.7.0 · Distributed protection · Released
 
 See the [integration guide](docs/features/distributed.md).
 

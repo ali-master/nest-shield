@@ -1,5 +1,36 @@
 # NestShield changelog
 
+## [2.7.0](https://github.com/ali-master/nest-shield/releases/tag/2.7.0) — Distributed protection
+
+Coordinate admission, capacity and retry decisions across application replicas with a shared Redis backend.
+
+### Added
+
+- **Distributed Quota Ledger** — Reserve multidimensional quotas atomically across Redis clients.
+- **Distributed Concurrency Limiter** — Bound simultaneous operations across replicas.
+- **Distributed Circuit Breaker** — Share breaker state and coordinate half-open probes.
+- **Distributed Idempotency** — Coordinate duplicate operations across servers.
+- **Distributed Replay Protection** — Consume signed nonces once across replicas.
+- **Distributed Retry Budget** — Share a service-wide retry allowance.
+- **Distributed AI Budget** — Reserve and settle token and cost budgets across workers.
+- **Distributed Lease Management** — Provide expiring leases with renewal and fencing tokens.
+- **Redis Cluster & Sentinel Support** — Route distributed operations through Cluster and Sentinel during failover.
+- **Storage Failure Policies** — Select fail-open, fail-closed or emergency capacity per policy.
+
+### Integration and compatibility
+
+The topology checks exercised Redis Cluster routing and Sentinel promotion. Fencing requires downstream enforcement.
+
+### Upgrade notes
+
+Use one RedisState namespace per service and configure the same policies on every worker. Choose failure behavior explicitly and propagate cancellation for leased work. The previous in-process controls remain available.
+
+### Verification
+
+The source candidate passed 404 tests and 12 Nest application checks across Express and Fastify on Node and Bun.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.7.0/docs/features/distributed.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.6.0...2.7.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.7.0)
+
 ## [2.6.0](https://github.com/ali-master/nest-shield/releases/tag/2.6.0) — Testing, setup and migration
 
 Generate and diagnose policies, exercise changes against deterministic traffic, and plan migrations from NestJS Throttler.
