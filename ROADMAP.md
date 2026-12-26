@@ -164,7 +164,7 @@ Use dependency health to shed optional work, serve stale reads and control outbo
 Protect message handlers, workers, queries and connections with the shared admission controls.
 
 - [x] 54. **NestJS microservices** — Cover Kafka, RabbitMQ, NATS and TCP handlers.
-- [ ] 55. **BullMQ** — Limit worker concurrency and job consumption.
+- [x] 55. **BullMQ** — Limit worker concurrency and job consumption.
 - [ ] 58. **Prisma** — Limit query concurrency and duration.
 - [ ] 59. **TypeORM** — Protect connection pool capacity.
 
