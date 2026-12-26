@@ -19,3 +19,9 @@ Apply the same limiter on every consumer. Waiting jobs stay in BullMQ. Limits do
 Create a client with `const db = prisma.$extends(prismaProtection(new ConcurrencyLimit(12, 4), 500))` and use the returned client for all protected operations. The query extension covers top-level model and raw queries. The example admits 12 queries per process, four per model, with a shared $raw key for raw queries. Saturation throws BudgetExceeded.
 
 The 500 ms deadline bounds caller wait. Prisma may continue executing a timed-out statement and the slot stays occupied until it settles. Configure server-side statement timeouts and transaction limits separately. Avoid retrying writes on timeout without deduplication. No query arguments or SQL are logged.
+
+## TypeORM
+
+Share a ConcurrencyLimit per DataSource and use `await withQueryRunner(pool, dataSource, runner => runner.manager.find(Order))`. Size the limit below the driver pool size to leave room for migrations and health probes. All calls use the typeorm key. A full pool raises BudgetExceeded before creating a runner.
+
+The callback owns any transaction commit or rollback. The helper awaits connection and release, even when work fails. Do not retain or release the runner yourself. Direct calls through repositories outside the callback bypass this process-local guard.
