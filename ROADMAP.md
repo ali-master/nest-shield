@@ -311,7 +311,7 @@ High priority.
 - [x] 134. **Policy Distribution** — Propagate active policy revisions across instances.
 - [x] 135. **Policy Diff** — Describe changes between two policy revisions.
 - [x] 136. **Approval Workflow** — Require independent approval before activation.
-- [ ] 137. **Policy RBAC** — Separate read, edit, approve and publish permissions.
+- [x] 137. **Policy RBAC** — Separate read, edit, approve and publish permissions.
 - [ ] 138. **Scheduled Policy Deployment** — Activate a specific revision at a scheduled time.
 - [ ] 139. **Automatic Policy Rollback** — Revert deployments when error thresholds are exceeded.
 - [ ] 140. **Configuration Drift Detection** — Find divergent active policies across services.

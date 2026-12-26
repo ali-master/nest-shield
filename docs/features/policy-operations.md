@@ -17,3 +17,7 @@ Use `diffPolicy(before, after)` on two documents. Both are validated first. Each
 ## Approval Workflow
 
 Expose only `new ReviewedDeployment(channel)` to a constrained deployment workflow. Call `approve(version, reviewer)` with a canonical authenticated identity distinct from the author. A single immutable approval attaches to that revision. Then `publish(version, expectedGeneration)` checks approval. Keep direct access to Redis and PolicyChannel private.
+
+## Policy RBAC
+
+Build `new PolicyAccess(channel, roleGrants)` with a server-owned Map. Resolve each request with `access.as(principal.id, principal.roles)` from the identity provider. A missing grant throws synchronously. Edit and approval bind the actor automatically. Publishing still requires independent review. Never accept role grants or an actor from the request body.
