@@ -75,6 +75,8 @@ export interface IRateLimitConfig {
   duration: number;
   /** Positive safe integer per request. Defaults to one. */
   cost?: number | ((context: IProtectionContext) => number);
+  /** Shadow evaluates an isolated quota without enforcing it. */
+  mode?: "enforce" | "shadow";
   blockDuration?: number;
   keyGenerator?: (context: any) => string;
   skipSuccessfulRequests?: boolean;

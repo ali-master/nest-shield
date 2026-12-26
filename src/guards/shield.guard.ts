@@ -541,12 +541,6 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
   ): Promise<IProtectionResult> {
     try {
       const config = { ...this.config.rateLimit, ...metadata.rateLimit };
-      const rateLimitKey = this.generateRateLimitKey(context, config);
-
-      // Store key in context for tracing and metrics
-      if (!context.metadata) context.metadata = {};
-      context.metadata.rateLimitKey = rateLimitKey;
-
       const result = await this.rateLimitService.consume(context, config);
 
       if (!result.allowed) {
@@ -568,7 +562,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
 
       // Store rate limit info for headers
       if (!context.metadata) context.metadata = {};
-      context.metadata.rateLimitInfo = result;
+      if (result.metadata) context.metadata.rateLimitInfo = result;
 
       return { allowed: true };
     } catch (error) {
@@ -768,19 +762,8 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
       this.httpAdapter.setHeaders(response, { "Retry-After": result.retryAfter.toString() });
     }
 
-    // Add rate limit headers if available
-    if (context.metadata?.rateLimitInfo) {
-      const info = context.metadata.rateLimitInfo;
-      this.httpAdapter.setHeaders(response, { "X-RateLimit-Limit": info.limit?.toString() || "0" });
-      this.httpAdapter.setHeaders(response, {
-        "X-RateLimit-Remaining": info.remaining?.toString() || "0",
-      });
-      if (info.resetTime) {
-        this.httpAdapter.setHeaders(response, {
-          "X-RateLimit-Reset": Math.ceil(info.resetTime / 1000).toString(),
-        });
-      }
-    }
+    const rateHeaders = context.metadata?.rateLimitInfo?.metadata?.headers;
+    if (rateHeaders) this.httpAdapter.setHeaders(response, rateHeaders);
 
     this.logger.guard("Request rejected by Shield protection", {
       operation: "protection_rejection",
@@ -1108,17 +1091,6 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
    */
   private generateOverloadKey(context: IProtectionContext): string {
     return `overload:${context.path}:${context.method}`;
-  }
-
-  private generateRateLimitKey(
-    context: IProtectionContext,
-    config: Partial<IRateLimitConfig>,
-  ): string {
-    const keyGenerator = config.keyGenerator;
-    if (keyGenerator) {
-      return keyGenerator(context);
-    }
-    return `ratelimit:${context.ip}:${context.path}`;
   }
 
   private generateThrottleKey(

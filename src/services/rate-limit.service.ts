@@ -27,7 +27,7 @@ import { createStorageRateLimiter } from "../storage/rate-limiter.factory.js";
 export class RateLimitService {
   private readonly globalConfig: IRateLimitConfig;
 
-  /** One limiter instance per unique `points:duration:blockDuration` config. */
+  /** One limiter instance per mode and quota signature. */
   private readonly limiters = new Map<string, RateLimiterAbstract>();
 
   /** Dedicated limiter used by the manual block/isBlocked helpers. */
@@ -51,32 +51,76 @@ export class RateLimitService {
       return { allowed: true };
     }
 
-    const key = this.generateKey(context, mergedConfig);
+    const { mode = "enforce", points: limit } = mergedConfig;
+    const shadow = mode === "shadow";
     const limiter = this.getLimiter(mergedConfig);
-
+    const labels = { path: context.path, method: context.method };
+    // Manual blocks apply independently of the quota being evaluated.
+    let blocked;
     try {
-      if (await this.isBlocked(context)) {
-        const blocked = await this.getBlockLimiter().get(context.ip);
-        throw new RateLimitException(
-          "IP address is blocked",
-          Math.max(1, Math.ceil((blocked?.msBeforeNext || 1000) / 1000)),
+      blocked = await this.getBlockLimiter().get(context.ip);
+    } catch {
+      this.metricsService.increment("rate_limit_error", 1, labels);
+      throw new ServiceUnavailableException("Rate limit storage unavailable");
+    }
+    if (blocked && blocked.msBeforeNext > 0) {
+      const retryAfter = Math.max(1, Math.ceil(blocked.msBeforeNext / 1000));
+      throw new RateLimitException("IP address is blocked", retryAfter);
+    }
+
+    let cost: number;
+    try {
+      const { cost: configured = 1 } = mergedConfig;
+      cost = typeof configured === "function" ? configured(context) : configured;
+      if (!Number.isSafeInteger(cost) || cost <= 0) throw new RangeError();
+    } catch {
+      this.metricsService.increment("rate_limit_invalid_cost", 1, labels);
+      if (shadow) return { allowed: true };
+      throw new ServiceUnavailableException("Invalid rate limit cost");
+    }
+
+    const key = this.generateKey(context, mergedConfig);
+    if (context.metadata) context.metadata.rateLimitKey = key;
+    let wouldBlock = false;
+    let res: RateLimiterRes;
+    try {
+      res = await limiter.consume(key, cost);
+    } catch (error) {
+      if (!(error instanceof RateLimiterRes)) {
+        this.metricsService.increment(
+          shadow ? "rate_limit_shadow_error" : "rate_limit_error",
+          1,
+          labels,
         );
+        if (shadow) return { allowed: true };
+        throw new ServiceUnavailableException("Rate limit storage unavailable");
       }
-      let cost: number;
-      try {
-        const { cost: configured = 1 } = mergedConfig;
-        cost = typeof configured === "function" ? configured(context) : configured;
-        if (!Number.isSafeInteger(cost) || cost <= 0) throw new RangeError();
-      } catch {
-        this.metricsService.increment("rate_limit_invalid_cost", 1, {
-          path: context.path,
-          method: context.method,
-        });
-        throw new ServiceUnavailableException("Invalid rate limit cost");
+      wouldBlock = true;
+      res = error;
+    }
+
+    const remaining = Math.max(0, res.remainingPoints);
+    const reset = Date.now() + res.msBeforeNext;
+    const retryAfter = Math.ceil(res.msBeforeNext / 1000);
+    if (wouldBlock) {
+      this.metricsService.increment(
+        shadow ? "rate_limit_shadow_would_block" : "rate_limit_exceeded",
+        1,
+        labels,
+      );
+      if (!shadow) {
+        const message =
+          typeof mergedConfig.customResponseMessage === "function"
+            ? mergedConfig.customResponseMessage(context)
+            : mergedConfig.customResponseMessage || "Rate limit exceeded";
+        throw new RateLimitException(message, retryAfter, { limit, remaining: 0, reset });
       }
-      const res = await limiter.consume(key, cost);
-      const remaining = Math.max(0, res.remainingPoints);
-      const reset = Date.now() + res.msBeforeNext;
+    } else {
+      this.metricsService.increment(
+        shadow ? "rate_limit_shadow_consumed" : "rate_limit_consumed",
+        1,
+        labels,
+      );
       const response = context.response?.raw || context.response;
       if (
         (mergedConfig.skipSuccessfulRequests || mergedConfig.skipFailedRequests) &&
@@ -95,55 +139,17 @@ export class RateLimitService {
           }
         });
       }
-
-      this.metricsService.increment("rate_limit_consumed", 1, {
-        path: context.path,
-        method: context.method,
-      });
-
-      return {
-        allowed: true,
-        metadata: {
-          limit: mergedConfig.points,
-          remaining,
-          reset,
-          headers: this.generateHeaders(mergedConfig, remaining, reset),
-        },
-      };
-    } catch (error) {
-      if (error instanceof RateLimitException || error instanceof ServiceUnavailableException)
-        throw error;
-      // `rate-limiter-flexible` rejects with a RateLimiterRes when the limit is
-      // exhausted (or the key is blocked); any other rejection is a backend error.
-      if (error instanceof RateLimiterRes) {
-        const reset = Date.now() + error.msBeforeNext;
-        const retryAfter = Math.ceil(error.msBeforeNext / 1000);
-
-        this.metricsService.increment("rate_limit_exceeded", 1, {
-          path: context.path,
-          method: context.method,
-        });
-
-        const message =
-          typeof mergedConfig.customResponseMessage === "function"
-            ? mergedConfig.customResponseMessage(context)
-            : mergedConfig.customResponseMessage || "Rate limit exceeded";
-
-        throw new RateLimitException(message, retryAfter, {
-          limit: mergedConfig.points,
-          remaining: 0,
-          reset,
-        });
-      }
-
-      // A failed quota lookup cannot authorize unmetered traffic.
-      this.metricsService.increment("rate_limit_error", 1, {
-        path: context.path,
-        method: context.method,
-      });
-
-      throw new ServiceUnavailableException("Rate limit storage unavailable");
     }
+
+    return {
+      allowed: true,
+      metadata: {
+        limit,
+        remaining,
+        reset,
+        ...(!shadow && { headers: this.generateHeaders(mergedConfig, remaining, reset) }),
+      },
+    };
   }
 
   async reset(context: IProtectionContext, config?: Partial<IRateLimitConfig>): Promise<void> {
@@ -178,7 +184,7 @@ export class RateLimitService {
 
   /**
    * Returns (creating if needed) a limiter for the given config. Limiters are
-   * cached per `points:duration:blockDuration` signature and isolate keys via a
+   * cached per mode and quota signature and isolate keys via a
    * distinct keyPrefix so different limits never share counters.
    */
   private getLimiter(config: IRateLimitConfig): RateLimiterAbstract {
@@ -193,7 +199,11 @@ export class RateLimitService {
       throw new Error("Rate limit points must be non-negative and duration must be positive");
     }
     const blockDuration = config.blockDuration ?? 0;
-    const signature = `${config.points}:${config.duration}:${blockDuration}`;
+    if (config.mode !== undefined && config.mode !== "enforce" && config.mode !== "shadow") {
+      throw new Error("Rate limit mode must be enforce or shadow");
+    }
+    const prefix = config.mode === "shadow" ? "shadow:" : "";
+    const signature = `${prefix}${config.points}:${config.duration}:${blockDuration}`;
 
     let limiter = this.limiters.get(signature);
     if (!limiter) {
