@@ -47,3 +47,9 @@ For Nest `HttpService` import `shieldHttp` from the package root. Use `http.get(
 ## Server-sent events
 
 Return `boundedEvents(pool, userId, 120_000, () => events$)` from an `@Sse` handler. A shared `ConcurrencyLimit` controls both total and per-user connections. Acquisition happens on subscription before opening the source. Over-capacity subscriptions error. The stream completes at the absolute lifetime, even when idle. Disconnects, source errors and expiry release capacity. Supply a cold observable with resource teardown and enforce a separate connection-attempt budget for reconnecting clients.
+
+## NestJS Terminus
+
+Import `TerminusModule` from your compatible `@nestjs/terminus` release. In a readiness controller inject its `HealthCheckService` and return `checks.check([shieldIndicator(health, { pool, requireSamples: true })])`. Pass the same DependencyHealth and optional ConcurrencyLimit instances used by the workload.
+
+The synchronous nestshield result contains status, down and unknown dependency counts and a saturated flag. Any down dependency or full global pool fails readiness. Unknowns pass by default to allow warm-up. Enable requireSamples only when samples arrive independently of routed traffic. Keep transient saturation out of liveness checks.
