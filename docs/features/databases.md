@@ -9,3 +9,7 @@ Share a ConcurrencyLimit sized below the pg Pool maximum. Use `withPgClient(limi
 ## MongoDB & Mongoose Integration
 
 Pass the supplied options through to the native driver with `mongoOperation(limit, 500, opts => col.findOne(filter, opts))` or to Mongoose via `Model.findOne(filter).setOptions(opts).exec()`. The caller deadline and server-side maxTimeMS complement each other. Drivers may ignore cancellation. Capacity stays occupied until settlement.
+
+## Drizzle ORM Integration
+
+Use `drizzleQuery(limit, "orders", 2, authorize, () => db.select().from(orders))` for executable Drizzle builders. The application supplies a trusted cost and a sync or async policy. Only true permits construction and execution. SQL, bindings and results stay in the application.
