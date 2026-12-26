@@ -148,7 +148,7 @@ Reserve capacity fairly before tuning budgets, byte limits and routing policies.
 
 Use dependency health to shed optional work, serve stale reads and control outbound calls and long-lived responses.
 
-- [ ] 19. **Dependency health tracking** — Track service health and its downstream impact.
+- [x] 19. **Dependency health tracking** — Track service health and its downstream impact.
 - [ ] 17. **Graceful degradation** — Disable lower-priority features progressively under load.
 - [ ] 18. **Stale fallback** — Serve an eligible cached response while a dependency is unavailable.
 - [ ] 15. **Request hedging** — Send bounded parallel attempts for slow, safe reads.
