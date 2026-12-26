@@ -547,9 +547,9 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks 90 features through 2.6.0 and 100 additional priorities for 2.7.0 through 3.0.0.
 
-### 2.11.0
+### 2.12.0
 
-[API security](./docs/features/api-security.md) — Enforce request contracts and resource limits before expensive processing and extend identity and outbound controls.
+[Enterprise policy management](./docs/features/policy-operations.md) — Store immutable policy revisions, apply independent review and distribute approved changes to workers.
 
 ### 2.6.0
 

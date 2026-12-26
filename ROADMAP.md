@@ -303,18 +303,20 @@ High priority.
 - [x] 131. **Session Concurrency Control** — Limit active sessions per user.
 - [x] 132. **Outbound Request Policies** — Restrict outbound destinations, protocols and redirects.
 
-## 2.12.0 · Enterprise policy management · Planned
+## 2.12.0 · Enterprise policy management · Released
+
+See the [integration guide](docs/features/policy-operations.md).
 
 High priority.
 
-- [ ] 133. **Persistent Policy Repository** — Store revisions in a persistent backend.
-- [ ] 134. **Policy Distribution** — Propagate active policy revisions across instances.
-- [ ] 135. **Policy Diff** — Describe changes between two policy revisions.
-- [ ] 136. **Approval Workflow** — Require independent approval before activation.
-- [ ] 137. **Policy RBAC** — Separate read, edit, approve and publish permissions.
-- [ ] 138. **Scheduled Policy Deployment** — Activate a specific revision at a scheduled time.
-- [ ] 139. **Automatic Policy Rollback** — Revert deployments when error thresholds are exceeded.
-- [ ] 140. **Configuration Drift Detection** — Find divergent active policies across services.
+- [x] 133. **Persistent Policy Repository** — Store revisions in a persistent backend.
+- [x] 134. **Policy Distribution** — Propagate active policy revisions across instances.
+- [x] 135. **Policy Diff** — Describe changes between two policy revisions.
+- [x] 136. **Approval Workflow** — Require independent approval before activation.
+- [x] 137. **Policy RBAC** — Separate read, edit, approve and publish permissions.
+- [x] 138. **Scheduled Policy Deployment** — Activate a specific revision at a scheduled time.
+- [x] 139. **Automatic Policy Rollback** — Revert deployments when error thresholds are exceeded.
+- [x] 140. **Configuration Drift Detection** — Find divergent active policies across services.
 
 ## 2.13.0 · Advanced observability · Planned
 

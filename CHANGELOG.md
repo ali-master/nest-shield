@@ -1,5 +1,34 @@
 # NestShield changelog
 
+## [2.12.0](https://github.com/ali-master/nest-shield/releases/tag/2.12.0) — Enterprise policy management
+
+Store immutable policy revisions, apply independent review and distribute approved changes to workers.
+
+### Added
+
+- **Persistent Policy Repository** — Store revisions in a persistent backend.
+- **Policy Distribution** — Propagate active policy revisions across instances.
+- **Policy Diff** — Describe changes between two policy revisions.
+- **Approval Workflow** — Require independent approval before activation.
+- **Policy RBAC** — Separate read, edit, approve and publish permissions.
+- **Scheduled Policy Deployment** — Activate a specific revision at a scheduled time.
+- **Automatic Policy Rollback** — Revert deployments when error thresholds are exceeded.
+- **Configuration Drift Detection** — Find divergent active policies across services.
+
+### Integration and compatibility
+
+Generation checks reject stale deployments. Scheduled jobs require approval and a newer deployment supersedes an older pending job.
+
+### Upgrade notes
+
+Use a persistent Redis namespace and authenticate writers, reviewers and publishers. Poll the active generation and install changes synchronously. Preserve old revisions for recovery.
+
+### Verification
+
+The source candidate passed 444 tests and 12 Nest application checks across Express and Fastify on Node and Bun.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.12.0/docs/features/policy-operations.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.11.0...2.12.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.12.0)
+
 ## [2.11.0](https://github.com/ali-master/nest-shield/releases/tag/2.11.0) — API security
 
 Enforce request contracts and resource limits before expensive processing and extend identity and outbound controls.
