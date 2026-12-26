@@ -33,6 +33,7 @@ Welcome to the NestShield documentation! This comprehensive guide will help you 
 - [**API security**](./features/api-security.md) - 2.11.0
 - [**Enterprise policy management**](./features/policy-operations.md) - 2.12.0
 - [**Advanced observability**](./features/telemetry.md) - 2.13.0
+- [**Database protection**](./features/databases.md) - 2.14.0
 - [**Testing, setup and migration**](./features/tooling.md) - Make policies reproducible under test, then automate diagnosis, installation, linting and migration.
 - [**Release checks for 2.1.0 through 2.6.0**](./release-verification-2.x.md) - Review all 46 implementation and test pairs, package checks and integration limits.
 - [**Release checks and feature commits**](./release-verification.md) - Review local candidates from 1.4.0 through 2.0.0 and the Policy Studio preview.

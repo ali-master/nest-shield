@@ -333,17 +333,19 @@ High priority.
 - [x] 147. **Persistent Audit Log** — Persist and search decision and change history.
 - [x] 148. **Metric Exporter Health** — Track exporter failures, delays and dropped data.
 
-## 2.14.0 · Database protection · Planned
+## 2.14.0 · Database protection · Released
+
+See the [integration guide](docs/features/databases.md).
 
 High priority.
 
-- [ ] 149. **PostgreSQL Integration** — Protect pg operations and pool capacity.
-- [ ] 150. **MongoDB & Mongoose Integration** — Bound database concurrency and execution time.
-- [ ] 151. **Drizzle ORM Integration** — Apply policies to Drizzle query execution.
-- [ ] 152. **Sequelize Integration** — Protect Sequelize queries and transactions.
-- [ ] 153. **Query Fingerprinting** — Group similar queries without retaining sensitive values.
-- [ ] 154. **N+1 Query Detection** — Find repeated query patterns within a request.
-- [ ] 155. **Transaction Budget** — Limit transaction duration, operations and resource use.
+- [x] 149. **PostgreSQL Integration** — Protect pg operations and pool capacity.
+- [x] 150. **MongoDB & Mongoose Integration** — Bound database concurrency and execution time.
+- [x] 151. **Drizzle ORM Integration** — Apply policies to Drizzle query execution.
+- [x] 152. **Sequelize Integration** — Protect Sequelize queries and transactions.
+- [x] 153. **Query Fingerprinting** — Group similar queries without retaining sensitive values.
+- [x] 154. **N+1 Query Detection** — Find repeated query patterns within a request.
+- [x] 155. **Transaction Budget** — Limit transaction duration, operations and resource use.
 
 ## 2.15.0 · Event-driven architecture · Planned
 

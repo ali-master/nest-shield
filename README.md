@@ -547,9 +547,9 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks 90 features through 2.6.0 and 100 additional priorities for 2.7.0 through 3.0.0.
 
-### 2.13.0
+### 2.14.0
 
-[Advanced observability](./docs/features/telemetry.md) — Follow protection decisions across services, connect samples to traces and query a durable audit history.
+[Database protection](./docs/features/databases.md) — Bound connections and execution time across database clients, group similar queries and constrain transactions.
 
 ### 2.6.0
 

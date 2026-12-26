@@ -1,5 +1,33 @@
 # NestShield changelog
 
+## [2.14.0](https://github.com/ali-master/nest-shield/releases/tag/2.14.0) — Database protection
+
+Bound connections and execution time across database clients, group similar queries and constrain transactions.
+
+### Added
+
+- **PostgreSQL Integration** — Protect pg operations and pool capacity.
+- **MongoDB & Mongoose Integration** — Bound database concurrency and execution time.
+- **Drizzle ORM Integration** — Apply policies to Drizzle query execution.
+- **Sequelize Integration** — Protect Sequelize queries and transactions.
+- **Query Fingerprinting** — Group similar queries without retaining sensitive values.
+- **N+1 Query Detection** — Find repeated query patterns within a request.
+- **Transaction Budget** — Limit transaction duration, operations and resource use.
+
+### Integration and compatibility
+
+The adapters were checked with PostgreSQL and MongoDB, including Drizzle, Sequelize and Mongoose. Driver-side deadlines still matter for work already running.
+
+### Upgrade notes
+
+Keep database drivers in the application. Share concurrency limits with pool capacity in mind and pass transaction failures through to the driver for rollback.
+
+### Verification
+
+The source candidate passed 459 tests and 12 Nest application checks across Express and Fastify on Node and Bun.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.14.0/docs/features/databases.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.13.0...2.14.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.14.0)
+
 ## [2.13.0](https://github.com/ali-master/nest-shield/releases/tag/2.13.0) — Advanced observability
 
 Follow protection decisions across services, connect samples to traces and query a durable audit history.
