@@ -63,3 +63,4 @@ export * from "./engine/hedging.js";
 export * from "./engine/fetch.js";
 export * from "./services/axios.js";
 export * from "./services/sse.js";
+export * from "./services/terminus.js";
