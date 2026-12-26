@@ -21,7 +21,7 @@ it("guards an actual TypeORM query and releases after failures", async () => {
   }
 });
 it("releases a runner after a connection error", async () => {
-  const release = vi.fn(async () => {});
+  const release = vi.fn<() => Promise<void>>(async () => {});
   const pool = new ConcurrencyLimit(1);
   const db = {
     createQueryRunner: () => ({
