@@ -104,7 +104,7 @@ See the [integration guide](docs/features/ai.md) for setup and limitations.
 ## 2.0.0 · Modular architecture and management dashboard
 
 - [x] 89. **Policy visualizer** — Show evaluation order and outcomes in a real-time dashboard with a visual configuration editor.
-- [ ] 90. **Standalone core** — Separate framework-independent protection logic from NestJS adapters.
+- [x] 90. **Standalone core** — Separate framework-independent protection logic from NestJS adapters.
 
 ## Backlog · Release dates open
 

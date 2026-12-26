@@ -63,3 +63,47 @@ Expand a rule to edit its ID, grouping dimensions, limit, period, rollover or bo
 ### Browser check
 
 Install a local Chromium binary with `npx playwright install chromium` or set `CHROMIUM_PATH` to an existing executable. Run `npm run test:studio` to exercise the loopback example, including live rejection, rule reordering, publication, invalid changes and narrow-screen layout.
+
+## Standalone core
+
+Install `@usex/nest-shield` and import `@usex/nest-shield/standalone` in a Node.js process without Nest. The entrypoint does not load decorators, Nest DI, HTTP platforms or the AI SDK. It supports ESM and CommonJS on the [supported runtimes](../compatibility.md).
+
+```ts
+import {
+  BudgetExceeded, PolicyBook, PolicyRuntime, parsePolicy, withTimeout,
+} from "@usex/nest-shield/standalone";
+
+const runtime = new PolicyRuntime(new PolicyBook(
+  parsePolicy("limit reports by tenant,user to 20 per daily", "dsl"),
+));
+
+export async function readReport(tenant: string, user: string) {
+  try {
+    runtime.admit({ tenant, user });
+  } catch (error) {
+    if (error instanceof BudgetExceeded) return { rejected: true, retryAfterMs: error.retryAfterMs };
+    throw error;
+  }
+  return withTimeout(1500, async signal => {
+    const response = await fetch("https://reports.example.org/latest", { signal });
+    return response.json();
+  });
+}
+```
+
+The same engine backs Nest's rate and throttle decisions, policy runtime and asynchronous resilience operations. No module bootstrap or global singleton is created. Provide verified identity, storage, lifecycle and error translation at your application boundary.
+
+| Standalone API | Behavior |
+| --- | --- |
+| `WindowBudget` | Fixed per-key windows. Construct with `{limit, windowMs, maxKeys?}` and a reason. `consume(key, units)` returns remaining capacity or throws `BudgetExceeded`. |
+| `consumePoints(limiter, key, cost, mode)` | Use a compatible `rate-limiter-flexible` limiter. Returns an admission decision with remaining points, reset time and simulated denial. Use independent limiter namespaces for shadow and enforcement. Infrastructure errors propagate. |
+| [Quota and usage APIs](quotas.md) | Multi-dimensional ledgers, credits, calendar rules, metering and threshold delivery. |
+| [Policy APIs](policies.md) | Policy books, validation, composition, simulation, refresh and ordered runtime traces. |
+| [AI budgets](ai.md) | Model selection, budgets, failover, streaming, agent limits and structural middleware. |
+| [Resilience APIs](resilience.md) | Bulkheads, retry budgets, retries, deadlines, scoped signals and request coalescing. A full pool throws `BudgetExceeded`, a timeout raises `TimeoutError`, and the default retry classifier checks transient connection codes. |
+
+### Migrating to 2.0.0
+
+Nest peers are now optional at installation time. Nest applications must explicitly install the [matching companion packages](../compatibility.md#nest-companion-packages) and one chosen HTTP platform before importing the Nest entrypoints. The package root and the legacy `/core` entrypoint retain their Nest contracts. Use `/standalone` for dependencies that cannot load Nest. Keep guards, decorators, transport adapters, tenant pools, the MCP wrapper and the management module in the Nest host. Existing HTTP error classes remain available on Nest paths.
+
+For release verification, `npm run test:package` installs the tarball into an isolated consumer without Nest peers, typechecks it and runs the standalone example, including checks that Nest is absent. Separate consumers exercise the Nest entrypoints and dashboard packaging on both HTTP adapters.
