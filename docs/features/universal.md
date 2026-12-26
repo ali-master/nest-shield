@@ -7,3 +7,9 @@ Import the public APIs below from `@usex/nest-shield` unless a section specifies
 Implement a RequestGate accepting method, URL and headers and returning an explicit allow or a denial with status 401, 403, 429 or 503. evaluateGate rejects malformed decisions. Web requests supply absolute URLs and Headers. Node requests usually supply a relative URL and header object. Normalize inside the gate before computing keys.
 
 [Executable example](../../test/engine/adapter.spec.ts)
+
+## 286. Official Express & Fastify Packages
+
+Build the standalone tarballs with npm run pack:modules and install the relevant file from packages/dist. Import expressProtection from @usex/nest-shield-express for app.use(expressProtection(gate)). Import fastifyProtection from @usex/nest-shield-fastify for app.addHook("onRequest", fastifyProtection(gate)). Express forwards errors to next. Fastify uses rejected promises. Neither adapter needs NestJS.
+
+[Executable example](../../test/engine/express.spec.ts)
