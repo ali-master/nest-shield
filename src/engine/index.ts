@@ -78,3 +78,4 @@ export * from "./deadlines.js";
 export * from "./adaptive-pool.js";
 export * from "./gradient.js";
 export * from "./retry-after.js";
+export * from "./storm.js";
