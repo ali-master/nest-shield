@@ -119,3 +119,4 @@ export * from "./engine/media.js";
 export * from "./engine/multipart.js";
 export * from "./engine/inflate.js";
 export * from "./engine/redaction.js";
+export * from "./engine/key-lifecycle.js";
