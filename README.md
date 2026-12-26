@@ -545,7 +545,7 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 [Read the complete changelog](./CHANGELOG.md).
 
-The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
+The [project roadmap](./ROADMAP.md) tracks 90 features through 2.6.0 and 100 additional priorities for 2.7.0 through 3.0.0.
 
 ### 2.6.0
 

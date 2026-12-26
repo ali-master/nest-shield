@@ -204,6 +204,199 @@ Make policies reproducible under test, then automate diagnosis, installation, li
 
 The previous roadmap also tracked advanced ML anomaly detection, Terraform modules and multi-cloud deployment. These remain separate workstreams outside the 90 feature IDs.
 
+## Priorities after 2.6.0
+
+The four phases group 100 proposed features by delivery order. IDs are stable. The following cross-release priorities guide design and testing. Build dependencies before their consumers within a release. Keep 2.x additions opt-in and reserve breaking changes for 3.0.0.
+
+| Rank | ID | Feature |
+| --- | --- | --- |
+| 1 | 91 | Distributed Quota Ledger |
+| 2 | 94 | Distributed Idempotency |
+| 3 | 92 | Distributed Concurrency Limiter |
+| 4 | 93 | Distributed Circuit Breaker |
+| 5 | 110 | Transactional Outbox |
+| 6 | 111 | Reliable Webhook Delivery |
+| 7 | 103 | Token Bucket |
+| 8 | 101 | Sliding Window Log |
+| 9 | 119 | Deadline Propagation |
+| 10 | 117 | Adaptive Concurrency |
+| 11 | 133 | Persistent Policy Repository |
+| 12 | 134 | Policy Distribution |
+| 13 | 149 | PostgreSQL Integration |
+| 14 | 141 | OpenTelemetry Metrics |
+| 15 | 163 | Centralized AI Gateway |
+
+## 2.7.0 · Distributed protection · Planned
+
+Critical priority.
+
+- [ ] 91. **Distributed Quota Ledger** — Reserve multidimensional quotas atomically across Redis clients.
+- [ ] 92. **Distributed Concurrency Limiter** — Bound simultaneous operations across replicas.
+- [ ] 93. **Distributed Circuit Breaker** — Share breaker state and coordinate half-open probes.
+- [ ] 94. **Distributed Idempotency** — Coordinate duplicate operations across servers.
+- [ ] 95. **Distributed Replay Protection** — Consume signed nonces once across replicas.
+- [ ] 96. **Distributed Retry Budget** — Share a service-wide retry allowance.
+- [ ] 97. **Distributed AI Budget** — Reserve and settle token and cost budgets across workers.
+- [ ] 98. **Distributed Lease Management** — Provide expiring leases with renewal and fencing tokens.
+- [ ] 99. **Redis Cluster & Sentinel Support** — Route distributed operations through Cluster and Sentinel during failover.
+- [ ] 100. **Storage Failure Policies** — Select fail-open, fail-closed or emergency capacity per policy.
+
+## 2.8.0 · Advanced rate limiting · Planned
+
+Critical priority.
+
+- [ ] 101. **Sliding Window Log** — Enforce an exact rolling window.
+- [ ] 102. **Sliding Window Counter** — Approximate a rolling window with bounded counter storage.
+- [ ] 103. **Token Bucket** — Allow bursts with configurable replenishment.
+- [ ] 104. **Leaky Bucket** — Pace outgoing work at a fixed rate.
+- [ ] 105. **GCRA Algorithm** — Control request spacing with a theoretical arrival time.
+- [ ] 106. **Composite Rate Limiting** — Combine multiple algorithms for one endpoint.
+- [ ] 107. **Response-Based Charging** — Calculate cost from response status, size or duration.
+- [ ] 108. **Quota Borrowing** — Lend unused tenant allowances within configured limits.
+
+## 2.9.0 · Reliable delivery and persistence · Planned
+
+Critical priority.
+
+- [ ] 109. **Persistent Usage Ledger** — Store account and organization usage durably.
+- [ ] 110. **Transactional Outbox** — Record outgoing events in the same transaction as usage.
+- [ ] 111. **Reliable Webhook Delivery** — Retry failed deliveries with bounded backoff.
+- [ ] 112. **Signed Outbound Webhooks** — Authenticate outgoing events and support key rotation.
+- [ ] 113. **Dead Letter Queue** — Retain failed deliveries for review and replay.
+- [ ] 114. **Event Deduplication** — Prevent duplicate usage processing.
+- [ ] 115. **Usage Reconciliation** — Compare recorded and settled amounts and apply corrections.
+- [ ] 116. **State Snapshot & Restore** — Export and restore validated service state.
+
+## 2.10.0 · Advanced resilience · Planned
+
+Critical priority.
+
+- [ ] 117. **Adaptive Concurrency** — Adjust active capacity from observed latency.
+- [ ] 118. **Gradient-Based Limiting** — Detect saturation from changes in response time.
+- [ ] 119. **Deadline Propagation** — Carry remaining request deadlines across service boundaries.
+- [ ] 120. **Retry-After Awareness** — Respect upstream retry delays.
+- [ ] 121. **Retry Storm Prevention** — Detect and reduce cascading retries across callers.
+- [ ] 122. **Fallback Chains** — Try ordered alternatives on eligible failures.
+- [ ] 123. **Circuit Breaker Recovery Ramp** — Restore traffic gradually after recovery.
+- [ ] 124. **Dependency-Aware Load Shedding** — Shed requests selectively by required dependency health.
+
+## 2.11.0 · API security · Planned
+
+High priority.
+
+- [ ] 125. **Request Schema Enforcement** — Enforce application-defined input contracts.
+- [ ] 126. **Content-Type Enforcement** — Check declared media types and payload compatibility.
+- [ ] 127. **Multipart Upload Protection** — Limit files, fields, file bytes and total upload size.
+- [ ] 128. **Decompression Protection** — Bound inflated bytes and compression ratios.
+- [ ] 129. **Sensitive Data Redaction** — Remove secrets from logs, traces and reports.
+- [ ] 130. **API Key Lifecycle Hooks** — Consult identity providers for expiry, revocation and rotation.
+- [ ] 131. **Session Concurrency Control** — Limit active sessions per user.
+- [ ] 132. **Outbound Request Policies** — Restrict outbound destinations, protocols and redirects.
+
+## 2.12.0 · Enterprise policy management · Planned
+
+High priority.
+
+- [ ] 133. **Persistent Policy Repository** — Store revisions in a persistent backend.
+- [ ] 134. **Policy Distribution** — Propagate active policy revisions across instances.
+- [ ] 135. **Policy Diff** — Describe changes between two policy revisions.
+- [ ] 136. **Approval Workflow** — Require independent approval before activation.
+- [ ] 137. **Policy RBAC** — Separate read, edit, approve and publish permissions.
+- [ ] 138. **Scheduled Policy Deployment** — Activate a specific revision at a scheduled time.
+- [ ] 139. **Automatic Policy Rollback** — Revert deployments when error thresholds are exceeded.
+- [ ] 140. **Configuration Drift Detection** — Find divergent active policies across services.
+
+## 2.13.0 · Advanced observability · Planned
+
+High priority.
+
+- [ ] 141. **OpenTelemetry Metrics** — Export decision and performance measurements.
+- [ ] 142. **OpenTelemetry Logs** — Emit structured logs correlated with traces.
+- [ ] 143. **Prometheus Exemplars** — Connect metric observations to sampled traces.
+- [ ] 144. **High-Cardinality Protection** — Bound distinct metric label combinations.
+- [ ] 145. **Distributed Request Timeline** — Show request paths across services.
+- [ ] 146. **Incident Timeline** — Order failures, policy changes and recovery events.
+- [ ] 147. **Persistent Audit Log** — Persist and search decision and change history.
+- [ ] 148. **Metric Exporter Health** — Track exporter failures, delays and dropped data.
+
+## 2.14.0 · Database protection · Planned
+
+High priority.
+
+- [ ] 149. **PostgreSQL Integration** — Protect pg operations and pool capacity.
+- [ ] 150. **MongoDB & Mongoose Integration** — Bound database concurrency and execution time.
+- [ ] 151. **Drizzle ORM Integration** — Apply policies to Drizzle query execution.
+- [ ] 152. **Sequelize Integration** — Protect Sequelize queries and transactions.
+- [ ] 153. **Query Fingerprinting** — Group similar queries without retaining sensitive values.
+- [ ] 154. **N+1 Query Detection** — Find repeated query patterns within a request.
+- [ ] 155. **Transaction Budget** — Limit transaction duration, operations and resource use.
+
+## 2.15.0 · Event-driven architecture · Planned
+
+High priority.
+
+- [ ] 156. **Kafka Consumer Lag Protection** — Adjust consumption using lag and available capacity.
+- [ ] 157. **RabbitMQ Adaptive Prefetch** — Adjust prefetch to worker health.
+- [ ] 158. **NATS JetStream Integration** — Control in-flight messages and acknowledgement timing.
+- [ ] 159. **Poison Message Handling** — Isolate repeatedly failing messages.
+- [ ] 160. **Queue Backlog Protection** — Bound pending work before enqueue.
+- [ ] 161. **Producer Rate Limiting** — Limit message publication to brokers.
+- [ ] 162. **Event Priority Scheduling** — Order events by priority and expiry.
+
+## 2.16.0 · AI gateway and agent security · Planned
+
+Medium priority.
+
+- [ ] 163. **Centralized AI Gateway** — Apply consistent policies to several model providers.
+- [ ] 164. **AI Request Routing** — Choose models by cost, capacity, latency and organization policy.
+- [ ] 165. **Semantic Cache** — Reuse eligible results inside authorization boundaries.
+- [ ] 166. **Prompt Privacy Filter** — Redact sensitive inputs before model calls.
+- [ ] 167. **Tool Permission Policies** — Authorize agent operations and tool arguments.
+- [ ] 168. **Agent Loop Detection** — Detect repeated tool sequences and bound loops.
+- [ ] 169. **AI Usage Reconciliation** — Compare metered and provider-reported usage.
+
+## 2.17.0 · Adaptive intelligence · Planned
+
+Medium priority.
+
+- [ ] 170. **Automatic Baseline Learning** — Learn ordinary traffic patterns per route.
+- [ ] 171. **Seasonal Traffic Policies** — Adjust limits by hourly, daily and weekly patterns.
+- [ ] 172. **Automatic Policy Recommendations** — Suggest settings from observed demand.
+- [ ] 173. **Anomaly-Driven Protection** — Apply temporary protection when anomalies are detected.
+- [ ] 174. **Model Drift Detection** — Measure deterioration in detector accuracy.
+- [ ] 175. **Feedback-Based Tuning** — Adjust recommendations using operator feedback.
+
+## 2.18.0 · Cloud native and Kubernetes · Planned
+
+Medium priority.
+
+- [ ] 176. **Kubernetes Operator** — Reconcile protection policies in Kubernetes.
+- [ ] 177. **Custom Resource Definitions** — Declare policies as Kubernetes resources.
+- [ ] 178. **HPA Metrics Integration** — Expose metrics for horizontal pod autoscaling.
+- [ ] 179. **KEDA Integration** — Supply scaling signals for backlog and saturation.
+- [ ] 180. **Helm Chart** — Install and configure management components.
+
+## 2.19.0 · Developer experience · Planned
+
+Medium priority.
+
+- [ ] 181. **VS Code Extension** — Provide policy validation, completions and route guidance.
+- [ ] 182. **WebStorm Integration** — Support policies and decorators in JetBrains IDEs.
+- [ ] 183. **Policy Language Server** — Share policy editing features through LSP.
+- [ ] 184. **GitHub Action** — Check policy changes and simulate traffic in pull requests.
+- [ ] 185. **Interactive Policy Playground** — Create, compare and test policies in a browser.
+
+## 3.0.0 · Modular architecture and control plane · Planned
+
+Strategic priority.
+
+- [ ] 186. **Modular Package Architecture** — Separate installable npm packages while retaining the main package.
+- [ ] 187. **Official Plugin SDK** — Define contracts for adapters, detectors, policies and integrations.
+- [ ] 188. **Centralized Control Plane** — Manage multiple services and environments in a central dashboard.
+- [ ] 189. **Multi-Environment Management** — Promote policies across development, staging and production.
+- [ ] 190. **Multi-Region Protection** — Coordinate quotas and capacity across regions.
+
+
 ## Release process
 
 For each version, update the feature checklist and release notes, run the project checks in [.release-it.json](.release-it.json), exercise Redis and Memcached, and inspect the npm tarball. Publication is a separate step. The existing release workflow bumps the npm version, updates the lockfile, tags and pushes the release, creates a GitHub release and publishes to npm. Confirm the published package version before marking a release as published.
