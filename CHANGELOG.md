@@ -1,5 +1,22 @@
 # NestShield changelog
 
+## [2.4.0](https://github.com/ali-master/nest-shield/releases/tag/2.4.0) — Messaging and database capacity
+
+Apply capacity limits to message handlers, background job consumption, database queries and checked-out connections.
+
+### Added
+
+- **NestJS microservices** — Cover Kafka, RabbitMQ, NATS and TCP handlers.
+- **BullMQ** — Limit worker concurrency and job consumption.
+- **Prisma** — Limit query concurrency and duration.
+- **TypeORM** — Protect connection pool capacity.
+
+### Upgrade notes
+
+Use one pool per constrained resource. Coordinate acknowledgements and retries in the broker. Keep the same BullMQ limiter across consumers. A caller timeout can leave a query running, so also configure database-side deadlines.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.4.0/docs/features/workers.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.3.0...2.4.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.4.0)
+
 ## [2.3.0](https://github.com/ali-master/nest-shield/releases/tag/2.3.0) — Dependency resilience and HTTP clients
 
 Track dependency failures and choose when to degrade optional work, serve a cached result or race a second read. Bound HTTP calls and long-lived event streams.
