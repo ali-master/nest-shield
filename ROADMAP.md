@@ -579,7 +579,7 @@ Medium priority.
 
 - [x] 267. **Envoy External Rate Limit Service** — Serve rate limit decisions through the Envoy interface.
 - [x] 268. **Envoy External Authorization** — Expose protection decisions through external authorization.
-- [ ] 269. **Istio Integration** — Apply policies to service mesh traffic.
+- [x] 269. **Istio Integration** — Apply policies to service mesh traffic.
 - [ ] 270. **Kubernetes Gateway API Integration** — Bind policies to Gateway and HTTPRoute resources.
 - [ ] 271. **Terraform Provider** — Manage policies, services and environments with Terraform.
 - [ ] 272. **OpenFeature Integration** — Gate protections and rollouts through feature flags.

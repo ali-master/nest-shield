@@ -13,3 +13,9 @@ Register envoyRateService(decide) on a gRPC server using the [Envoy v3 RateLimit
 Register envoyAuthorization(allow) as the implementation of the [v3 Authorization service](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/auth/v3/external_auth.proto). The callback receives the HTTP attributes. Missing HTTP data denies the request. Explicit denial returns permission denied and HTTP 403. Authenticate the proxy connection separately.
 
 [Executable example](../../test/engine/envoy-auth.spec.ts)
+
+## 269. Istio Integration
+
+Serialize istioPolicy(namespace, app, provider, paths) to JSON or YAML and apply it in the target namespace. First configure an [Istio extension provider](https://istio.io/latest/docs/tasks/security/authorization/authz-custom/) pointing to your authorization server. The selector targets the app label. Verify matching paths in staging.
+
+[Executable example](../../test/engine/istio-policy.spec.ts)
