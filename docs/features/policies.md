@@ -52,3 +52,27 @@ Failures reject the promise. Keep serving the last good version, log a sanitized
 ## Temporary overrides
 
 `const expiresAt = book.override(emergencyPolicy, 300_000)` sets one application-wide override for five minutes. A valid replacement supersedes it. `book.clearOverride()` cancels it early. Use `book.resolve(subject)` for admission. It selects a live override first, then a canary, then the current revision. Expiry is evaluated at lookup time. Overrides do not mutate history. Publishing or restoring clears the override and canary. `book.current` always shows the permanent revision.
+
+
+## Policies as code
+
+Call `parsePolicy(source, "json")`, `parsePolicy(source, "yaml")` or `parsePolicy(source, "dsl")`. Inputs are limited to 256 KiB. Preview the returned document with `simulatePolicies` and publish only after approval. All formats use the same schema and conflict checks. No expressions are executed.
+
+```json
+{"rules":[{"id":"search","by":["tenant","user"],"limit":20,"period":60000}]}
+```
+
+```yaml
+rules:
+  - id: search
+    by: [tenant, user]
+    limit: 20
+    period: 60000
+```
+
+```text
+# One rule per line
+limit search by tenant,user to 20 per 60000ms
+```
+
+In the DSL use a comma-separated dimension list without spaces, a positive integer amount and either milliseconds suffixed with `ms` or `daily`, `weekly`, `monthly`. Empty lines and full-line comments are ignored. Use the structured formats for overage and rollover. Use explicit YAML values without aliases, custom tags or duplicate keys.

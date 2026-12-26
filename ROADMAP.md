@@ -84,7 +84,7 @@ See the [integration guide](docs/features/quotas.md) for setup and limitations.
 - [x] 37. **Policy inheritance** — Define how module, controller and method rules compose.
 - [x] 38. **Remote configuration** — Validate external policy updates and preserve the last valid configuration.
 - [x] 39. **Temporary overrides** — Expire exceptional rules automatically.
-- [ ] 40. **Policy as code** — Validate JSON and YAML policies and define a rate limiting DSL.
+- [x] 40. **Policy as code** — Validate JSON and YAML policies and define a rate limiting DSL.
 
 ## 1.7.0 · AI workloads
 

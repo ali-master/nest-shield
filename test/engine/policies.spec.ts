@@ -1,5 +1,5 @@
-import { vi, expect, it } from "vite-plus/test";
 import {
+  parsePolicy,
   refreshPolicy,
   composePolicy,
   QuotaGuard,
@@ -10,6 +10,7 @@ import {
   UsageMeter,
   PolicyBook,
 } from "../../src/index.js";
+import { vi, expect, it } from "vite-plus/test";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { once } from "node:events";
@@ -170,4 +171,22 @@ it("expires overrides at the exact boundary, resumes canaries and clears on publ
   } finally {
     clock.mockRestore();
   }
+});
+
+it("normalizes JSON, YAML and the quota DSL through one validator", () => {
+  const json = JSON.stringify(policy(2));
+  expect(parsePolicy(json, "json")).toEqual(policy(2));
+  expect(
+    parsePolicy("rules:\n  - {id: requests, by: [user], limit: 2, period: 60000}", "yaml"),
+  ).toEqual(policy(2));
+  expect(parsePolicy("# rules\nlimit requests by user to 2 per 60000ms", "dsl")).toEqual(policy(2));
+  expect(parsePolicy("limit x by team,user to 1 per monthly", "dsl").rules[0].by).toEqual([
+    "team",
+    "user",
+  ]);
+  expect(() => parsePolicy("rules: []\nrules: []", "yaml")).toThrow("YAML");
+  expect(() => parsePolicy("limit x by user to 2 per daily\nalert()", "dsl")).toThrow("line 2");
+  expect(() => parsePolicy(json.replace("user", "bad"), "json")).toThrow("Invalid");
+  expect(() => parsePolicy(" ".repeat(262145), "json")).toThrow("size");
+  expect(() => parsePolicy('{"rules":[],"hidden":true}', "json")).toThrow("hidden");
 });
