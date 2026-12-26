@@ -136,7 +136,7 @@ Reserve capacity fairly before tuning budgets, byte limits and routing policies.
 - [x] 07. **Concurrency limiting** — Cap simultaneous requests per identity or service.
 - [x] 06. **Fair queuing** — Distribute processing slots fairly across clients.
 - [x] 20. **Backpressure management** — Match incoming work to consumer capacity.
-- [ ] 05. **Burst control** — Allow brief traffic spikes within a separate burst allowance.
+- [x] 05. **Burst control** — Allow brief traffic spikes within a separate burst allowance.
 - [ ] 04. **Dynamic rate limiting** — Adapt point budgets to measured capacity.
 - [ ] 08. **Scheduled policies** — Activate rules by time of day or weekday.
 - [ ] 09. **Bandwidth limiting** — Meter upload and download volume.

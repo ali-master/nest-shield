@@ -21,3 +21,7 @@ Use `new FairQueue(8, 200, 20)` for eight slots, 200 total waiting jobs and 20 w
 ## Backpressure management
 
 Call `await consumeWithBackpressure(source, 8, handle, signal)` for a pull-based async iterable. At most eight handlers run. The next read waits for a slot. The first observed worker error stops processing and closes the iterator. Remaining handlers drain before rejection. Pass the same optional signal to the source and workers so outstanding reads and writes can be cancelled. Completion order may differ from input order.
+
+## Burst control
+
+Use `new BurstLimit({ limit: 50, windowMs: 1000 }, { limit: 10, windowMs: 60_000 })`. Each `consume(key, points)` spends regular points first, then the separate reserve. The reserve window starts on the first overflow and can outlive several regular windows. An unaffordable charge consumes neither balance. Returned fields distinguish regular, excess and remaining allowances.
