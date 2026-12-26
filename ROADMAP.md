@@ -375,7 +375,9 @@ Medium priority.
 - [x] 168. **Agent Loop Detection** — Detect repeated tool sequences and bound loops.
 - [x] 169. **AI Usage Reconciliation** — Compare metered and provider-reported usage.
 
-## 2.17.0 · Adaptive intelligence · Planned
+## 2.17.0 · Adaptive intelligence · Unreleased
+
+See the [integration guide](docs/features/learning.md).
 
 Medium priority.
 
