@@ -547,7 +547,7 @@ High priority.
 - [x] 249. **Incident Replay** — Reconstruct dependency health, policies and decisions for an incident.
 - [x] 250. **Automated Incident Reports** — Generate incident timelines, related factors and measured effects.
 
-## 3.8.0 · Storage & Infrastructure · Planned
+## 3.8.0 · Storage & Infrastructure · Unreleased
 
 High priority.
 

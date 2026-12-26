@@ -278,6 +278,7 @@
     "docs/features/billing.md",
     "docs/features/traffic-management.md",
     "docs/features/diagnostics.md",
+    "docs/features/backends.md",
     "docs/features/api-security.md",
     "docs/features/recovery.md",
     "docs/features/delivery.md",
