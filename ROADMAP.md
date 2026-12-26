@@ -539,7 +539,7 @@ High priority.
 High priority.
 
 - [x] 243. **Decision Waterfall** — Show timing and outcome of each protection stage.
-- [ ] 244. **Distributed Decision Explorer** — Search decisions across services.
+- [x] 244. **Distributed Decision Explorer** — Search decisions across services.
 - [ ] 245. **Policy Impact Analysis** — Estimate effects on users, revenue and denials.
 - [ ] 246. **False Positive Tracking** — Track legitimate requests blocked in error.
 - [ ] 247. **SLO Burn Rate Protection** — Trigger protection based on error budget burn.
