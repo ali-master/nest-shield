@@ -75,3 +75,4 @@ export * from "./inbox.js";
 export * from "./reconcile.js";
 export * from "./snapshots.js";
 export * from "./deadlines.js";
+export * from "./adaptive-pool.js";
