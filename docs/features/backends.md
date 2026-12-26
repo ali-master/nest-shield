@@ -25,3 +25,9 @@ Call `await valkeyState(client, namespace)` with a connected ioredis-compatible 
 Install shieldFunctions with FUNCTION LOAD on each primary during deployment. Use `functionState(client, namespace)` at runtime to call versioned functions via FCALL. No automatic fallback or installation occurs. The integration test replaces the shield_v1 library, so point SHIELD_TEST_REDIS_PORT at disposable Redis only.
 
 [Executable example](../../test/engine/redis-functions.spec.ts)
+
+## 255. Storage Capability Negotiation
+
+Call negotiateState(state, requiredKeys) during bootstrap. The probe exercises a multi-key transaction with expiring writes, read-back and cleanup. Atomicity is a requirement of AtomicState, not proven by a successful probe. Fail startup if required operations are unavailable.
+
+[Executable example](../../test/engine/capabilities.spec.ts)
