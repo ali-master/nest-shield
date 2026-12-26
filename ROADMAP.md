@@ -425,6 +425,198 @@ Strategic priority.
 - [x] 190. **Multi-Region Protection** — Coordinate quotas and capacity across regions.
 
 
+## Priorities after 3.0.0
+
+The release sequence below preserves feature IDs. Within each release, prerequisites come first. The top twenty by implementation priority are listed here.
+
+| Rank | ID | Feature | Complexity |
+| --- | --- | --- | --- |
+| 1 | 191 | Unified Policy Runtime | High |
+| 2 | 192 | Protection Pipeline | High |
+| 3 | 194 | Quota Reservation | High |
+| 4 | 195 | Commit & Refund | High |
+| 5 | 193 | Atomic Admission Control | Very high |
+| 6 | 201 | Distributed Token Bucket | Medium |
+| 7 | 206 | Idempotency Heartbeat | Medium |
+| 8 | 211 | Last Known Good Policy | Medium |
+| 9 | 212 | Policy Watch & Push Updates | Medium |
+| 10 | 213 | Distributed Rollout Acknowledgement | High |
+| 11 | 215 | Emergency Kill Switch | Medium |
+| 12 | 219 | Trusted Proxy Resolution | Medium |
+| 13 | 223 | JSON Complexity Protection | Medium |
+| 14 | 235 | Weighted Fair Queuing | High |
+| 15 | 239 | Event Loop Lag Protection | Medium |
+| 16 | 247 | SLO Burn Rate Protection | High |
+| 17 | 251 | PostgreSQL State Backend | Very high |
+| 18 | 257 | Local Quota Allocation | Very high |
+| 19 | 259 | AI Streaming Cost Enforcement | High |
+| 20 | 262 | Human Approval Policies | High |
+
+## 3.1.0 · Unified Protection Engine · Planned
+
+Critical priority.
+
+- [ ] 191. **Unified Policy Runtime** — Run local and distributed policies through a shared API.
+- [ ] 192. **Protection Pipeline** — Compose rate limits, quota, breakers and other protections in one chain.
+- [ ] 193. **Atomic Admission Control** — Reserve all eligible limits together without partial charges.
+- [ ] 194. **Quota Reservation** — Reserve units before execution.
+- [ ] 195. **Commit & Refund** — Settle actual consumption or refund failed work.
+- [ ] 196. **Unified Decision Context** — Share decisions across guards, interceptors and services.
+- [ ] 197. **Async Policy Resolution** — Resolve dynamic policies through asynchronous providers.
+- [ ] 198. **Policy Compilation** — Compile policies at load time to reduce request overhead.
+- [ ] 199. **Protection Dependency Graph** — Order protections by dependency and detect cycles.
+- [ ] 200. **Unified Protection Decorator** — Configure a typed stack of protections in one Nest decorator.
+
+## 3.2.0 · Distributed Consistency · Planned
+
+Critical priority.
+
+- [ ] 201. **Distributed Token Bucket** — Share capacity and refill rates across replicas.
+- [ ] 202. **Distributed Sliding Window** — Run exact and approximate sliding windows on Redis.
+- [ ] 203. **Distributed GCRA** — Enforce request spacing across replicas.
+- [ ] 204. **Distributed Composite Limiter** — Charge multiple distributed algorithms atomically.
+- [ ] 205. **Reservation Expiration Recovery** — Recover expired reservations after worker crashes.
+- [ ] 206. **Idempotency Heartbeat** — Renew ownership of long running operations.
+- [ ] 207. **Idempotency Result Replay** — Replay retained HTTP status, headers and body.
+- [ ] 208. **Concurrent Duplicate Waiting** — Wait for results of matching in-flight requests.
+- [ ] 209. **Distributed Request Coalescing** — Combine equivalent requests across servers.
+- [ ] 210. **Clock Skew Compensation** — Handle server clock differences in time-based controls.
+
+## 3.3.0 · Production Reliability · Planned
+
+Critical priority.
+
+- [ ] 211. **Last Known Good Policy** — Continue using a validated policy during control plane outages.
+- [ ] 212. **Policy Watch & Push Updates** — Push changes via Pub/Sub and recover missed revisions.
+- [ ] 213. **Distributed Rollout Acknowledgement** — Track installation acknowledgements from replicas.
+- [ ] 214. **Progressive Policy Rollout** — Increase rollout in stages with health checks.
+- [ ] 215. **Emergency Kill Switch** — Suspend a policy immediately with a recorded reason and expiry.
+- [ ] 216. **Retry Budget Propagation** — Pass remaining retry allowances between services.
+- [ ] 217. **Circuit Breaker Partitioning** — Isolate breakers by operation, tenant or region.
+- [ ] 218. **Adaptive Queue Timeout** — Adapt wait time to available capacity and remaining deadline.
+
+## 3.4.0 · Advanced API Security · Planned
+
+Critical priority.
+
+- [ ] 219. **Trusted Proxy Resolution** — Resolve client addresses through explicitly trusted proxy chains.
+- [ ] 220. **IP Subnet Rate Limiting** — Limit traffic by IPv4 and IPv6 subnet.
+- [ ] 221. **Request Normalization** — Canonicalize paths, headers and queries before key generation.
+- [ ] 222. **HTTP Parameter Pollution Protection** — Handle duplicate parameters and ambiguous inputs.
+- [ ] 223. **JSON Complexity Protection** — Bound nesting, keys, arrays and total complexity.
+- [ ] 224. **GraphQL Persisted Query Enforcement** — Allow registered queries and control unknown operations.
+- [ ] 225. **WebSocket Message Schema Protection** — Check schemas, size and rate per event.
+- [ ] 226. **Outbound DNS & Address Validation** — Validate resolved destinations and redirects.
+
+## 3.5.0 · Enterprise Quota & Billing · Planned
+
+High priority.
+
+- [ ] 227. **Entitlement Engine** — Grant feature access by subscription plan.
+- [ ] 228. **Tiered Usage Pricing** — Charge progressive price tiers.
+- [ ] 229. **Volume-Based Pricing** — Select a unit price from total usage.
+- [ ] 230. **Prepaid Credit Wallet** — Track top-ups, draws, reservations and expiring balances.
+- [ ] 231. **Spending Caps** — Enforce daily, monthly and organizational spending limits.
+- [ ] 232. **Stripe Billing Integration** — Bridge metered usage and subscription events to Stripe Billing.
+- [ ] 233. **Usage Statement Generation** — Generate periodic usage and cost reports by operation.
+- [ ] 234. **Billing Dispute Replay** — Reproduce charges with historical policies and prices.
+
+## 3.6.0 · Intelligent Traffic Management · Planned
+
+High priority.
+
+- [ ] 235. **Weighted Fair Queuing** — Allocate queue service by tenant weights.
+- [ ] 236. **Priority Inversion Protection** — Prevent critical requests from waiting behind low priority work.
+- [ ] 237. **Reserved Capacity Pools** — Reserve headroom for critical operations and premium customers.
+- [ ] 238. **Latency-Aware Load Shedding** — Shed by p95 and p99 latency.
+- [ ] 239. **Event Loop Lag Protection** — Reduce admission when event loop delays increase.
+- [ ] 240. **Memory Pressure Protection** — Limit admission by heap, RSS and memory pressure.
+- [ ] 241. **CPU Pressure Protection** — Adjust capacity by CPU utilization and container limits.
+- [ ] 242. **Predictive Pre-Throttling** — Reduce admission gradually before projected saturation.
+
+## 3.7.0 · Observability & Diagnostics · Planned
+
+High priority.
+
+- [ ] 243. **Decision Waterfall** — Show timing and outcome of each protection stage.
+- [ ] 244. **Distributed Decision Explorer** — Search decisions across services.
+- [ ] 245. **Policy Impact Analysis** — Estimate effects on users, revenue and denials.
+- [ ] 246. **False Positive Tracking** — Track legitimate requests blocked in error.
+- [ ] 247. **SLO Burn Rate Protection** — Trigger protection based on error budget burn.
+- [ ] 248. **Runtime Overhead Profiler** — Measure CPU, memory and latency per protection.
+- [ ] 249. **Incident Replay** — Reconstruct dependency health, policies and decisions for an incident.
+- [ ] 250. **Automated Incident Reports** — Generate incident timelines, related factors and measured effects.
+
+## 3.8.0 · Storage & Infrastructure · Planned
+
+High priority.
+
+- [ ] 251. **PostgreSQL State Backend** — Atomically store quotas, reservations and idempotency in PostgreSQL.
+- [ ] 252. **DynamoDB State Backend** — Persist distributed state with conditional writes.
+- [ ] 253. **Valkey Native Support** — Verify native Valkey compatibility.
+- [ ] 254. **Redis Functions Backend** — Execute high volume operations with Redis Functions.
+- [ ] 255. **Storage Capability Negotiation** — Discover backend atomicity and supported operations.
+- [ ] 256. **Online Storage Migration** — Migrate state gradually with consistency checks.
+- [ ] 257. **Local Quota Allocation** — Assign replicas blocks of shared quota to reduce round trips.
+- [ ] 258. **Regional Escrow Quotas** — Partition budgets across regions for bounded disconnected operation.
+
+## 3.9.0 · AI & Agent Protection · Planned
+
+Medium priority.
+
+- [ ] 259. **AI Streaming Cost Enforcement** — Apply cost ceilings as streaming responses arrive.
+- [ ] 260. **Shared Agent Budget** — Share budgets across parent and child agents.
+- [ ] 261. **Multi-Agent Concurrency Control** — Limit agents and tools per workflow.
+- [ ] 262. **Human Approval Policies** — Require human approval for sensitive tool calls.
+- [ ] 263. **Tool Output Validation** — Validate tool responses before returning them to a model.
+- [ ] 264. **Agent Data Access Boundaries** — Restrict per-agent resources and data.
+- [ ] 265. **RAG Retrieval Budget** — Cap documents, context size and retrieval cost.
+- [ ] 266. **AI Budget Forecasting** — Estimate spend and time to budget exhaustion.
+
+## 3.10.0 · Cloud & Service Mesh · Planned
+
+Medium priority.
+
+- [ ] 267. **Envoy External Rate Limit Service** — Serve rate limit decisions through the Envoy interface.
+- [ ] 268. **Envoy External Authorization** — Expose protection decisions through external authorization.
+- [ ] 269. **Istio Integration** — Apply policies to service mesh traffic.
+- [ ] 270. **Kubernetes Gateway API Integration** — Bind policies to Gateway and HTTPRoute resources.
+- [ ] 271. **Terraform Provider** — Manage policies, services and environments with Terraform.
+- [ ] 272. **OpenFeature Integration** — Gate protections and rollouts through feature flags.
+
+## 3.11.0 · Developer Experience · Planned
+
+Medium priority.
+
+- [ ] 273. **Policy Type Generation** — Generate TypeScript types from policies.
+- [ ] 274. **OpenAPI Policy Importer** — Infer initial policies from OpenAPI specifications.
+- [ ] 275. **Policy Unit Test Generator** — Generate boundary and combined rule tests.
+- [ ] 276. **Protection Testcontainers** — Provision Redis, PostgreSQL and message brokers for tests.
+- [ ] 277. **Framework Migration Codemods** — Transform existing third-party protection configuration.
+- [ ] 278. **Performance Regression CI** — Detect latency, memory and throughput regressions in pull requests.
+
+## 3.12.0 · Governance & Compliance · Planned
+
+Medium priority.
+
+- [ ] 279. **Resource-Scoped RBAC** — Scope grants to service, environment, organization and policy.
+- [ ] 280. **Separation of Duties** — Enforce distinct author, reviewer and publisher identities.
+- [ ] 281. **Time-Limited Access** — Expire temporary administrative grants.
+- [ ] 282. **Immutable Audit Storage** — Export audit events to write-once storage.
+- [ ] 283. **Data Retention Policies** — Define retention, deletion and anonymization rules.
+- [ ] 284. **Compliance Evidence Export** — Produce technical evidence for control reviews.
+
+## 4.0.0 · Universal Protection Platform · Planned
+
+Strategic priority.
+
+- [ ] 285. **Framework-Agnostic Adapter API** — Connect protection to frameworks with a shared contract.
+- [ ] 286. **Official Express & Fastify Packages** — Install standalone Express and Fastify adapters without NestJS.
+- [ ] 287. **Hono & Elysia Integration** — Support Hono, Elysia and Bun applications independently.
+- [ ] 288. **Edge Runtime Engine** — Provide a lightweight Web Standards engine for edge runtimes.
+- [ ] 289. **Protection Sidecar** — Expose protection to non-JavaScript services.
+- [ ] 290. **Extensible Control Plane API** — Offer versioned management APIs for dashboards, CLI and external SDKs.
+
 ## Release process
 
 For each version, update the feature checklist and release notes, run the project checks in [.release-it.json](.release-it.json), exercise Redis and Memcached, and inspect the npm tarball. Publication is a separate step. The existing release workflow bumps the npm version, updates the lockfile, tags and pushes the release, creates a GitHub release and publishes to npm. Confirm the published package version before marking a release as published.
