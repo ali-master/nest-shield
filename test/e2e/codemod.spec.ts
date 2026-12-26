@@ -6,5 +6,5 @@ it("cover codemod behavior", async () => {
   const out = migrateThrottle(input);
   expect(out.code).toContain("@ShieldRateLimit({ points: 2");
   expect(migrateThrottle(out.code).code).toBe(out.code);
-  expect(migrateThrottle(input.replace("1000", "1500")).code).toBe(input);
+  expect(migrateThrottle(input.replace("1000", "1500")).code).toBe(input.replace("1000", "1500"));
 });
