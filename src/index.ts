@@ -70,3 +70,4 @@ export * from "./engine/prisma.js";
 export * from "./engine/typeorm.js";
 export * from "./engine/slo.js";
 export * from "./engine/heatmap.js";
+export * from "./engine/correlation.js";
