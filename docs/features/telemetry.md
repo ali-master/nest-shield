@@ -29,3 +29,7 @@ Call `incidentHistory(["api", "db"], startMs, endMs, events)` on a merged deploy
 ## Persistent Audit Log
 
 Provide a file-backed SQLite connection to `new AuditTrail(db)`. Append an actor, action and JSON metadata after each decision or change. `search(actor, sinceMs, limit)` returns newest first, up to 1000 entries. Built-in field redaction applies. Restrict database access, define retention and avoid free-form secrets. This table is mutable by database administrators.
+
+## Metric Exporter Health
+
+Wrap a final batch attempt with `health.send(batch.length, sendAndReturnAcceptedCount)`. A rejected batch counts as fully dropped and rethrows. A partial receipt counts only the remainder. `snapshot()` reports cumulative failures, dropped samples, slow batches, in-flight samples and last elapsed milliseconds. Place retries inside the callback.
