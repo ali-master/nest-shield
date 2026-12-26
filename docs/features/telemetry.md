@@ -21,3 +21,7 @@ Share `new LabelBudget(100)` per instrument with a fixed set of label names. Pas
 ## Distributed Request Timeline
 
 Collect ServiceSpan records from each service in one clock domain. `requestPath(traceId, spans)` filters and orders observations and resolves callers by parent span ID. Missing parents produce an undefined caller. Duplicate span IDs and negative durations fail. Preserve raw timestamps when investigating clock skew.
+
+## Incident Timeline
+
+Call `incidentHistory(["api", "db"], startMs, endMs, events)` on a merged deployment and health feed. The inclusive window is sorted stably by epoch milliseconds with elapsedMs relative to the window start. Supply redacted summaries in detail. A nearby policy change alone cannot establish cause.
