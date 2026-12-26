@@ -23,7 +23,7 @@ export class ReplayGuard {
     positive(toleranceMs, "toleranceMs");
     positive(capacity, "capacity");
   }
-  verify({ scope, timestamp, nonce, signature, body }: SignedRequest) {
+  authenticate({ scope, timestamp, nonce, signature, body }: SignedRequest) {
     const now = Date.now();
     if (!Number.isSafeInteger(timestamp) || Math.abs(timestamp - now) > this.toleranceMs)
       throw new Error("Stale timestamp");
@@ -36,6 +36,12 @@ export class ReplayGuard {
       !timingSafeEqual(tag, Buffer.from(signature, "hex"))
     )
       throw new Error("Invalid signature");
+    return key;
+  }
+  verify(request: SignedRequest) {
+    const key = this.authenticate(request);
+    const { timestamp } = request;
+    const now = Date.now();
     for (const [id, expires] of this.seen) if (expires < now) this.seen.delete(id);
     if (this.seen.has(key)) throw new Error("Replayed nonce");
     if (this.seen.size >= this.capacity) throw new BudgetExceeded("nonce capacity");
