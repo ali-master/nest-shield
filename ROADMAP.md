@@ -298,7 +298,7 @@ High priority.
 - [x] 128. **Decompression Protection** — Bound inflated bytes and compression ratios.
 - [x] 129. **Sensitive Data Redaction** — Remove secrets from logs, traces and reports.
 - [x] 130. **API Key Lifecycle Hooks** — Consult identity providers for expiry, revocation and rotation.
-- [ ] 131. **Session Concurrency Control** — Limit active sessions per user.
+- [x] 131. **Session Concurrency Control** — Limit active sessions per user.
 - [ ] 132. **Outbound Request Policies** — Restrict outbound destinations, protocols and redirects.
 
 ## 2.12.0 · Enterprise policy management · Planned

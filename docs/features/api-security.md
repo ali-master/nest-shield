@@ -25,3 +25,7 @@ Call `redactAttributes(attributes, ["email"])` before forwarding structured JSON
 ## API Key Lifecycle Hooks
 
 Use `await authorizeKey(credential, provider.verify, notifyRotation)` with a verifier that authenticates the raw credential and returns trusted metadata or null. Millisecond timestamps are exclusive deadlines. A future replacedAt invokes the optional hook with the subject only. At cutover the old key is denied. Provider failures propagate. Never log the credential.
+
+## Session Concurrency Control
+
+Create `new SessionLimit(state, 3, 900000)` on each replica. Call `change(userId, opaqueSessionId, "open")` after authentication, renew on validated activity and close on logout. False means no slot or a missing session. Renewal never recreates a logged-out session. Use consistent settings and store opaque identifiers instead of bearer tokens.
