@@ -129,18 +129,20 @@ Protect consequential operations and bound untrusted inputs before applying beha
 - [x] 30. **Risk-based protection** — Choose the protection level using request risk signals.
 - [x] 27. **Adaptive CAPTCHA** — Request a challenge when risk warrants it.
 
-## 2.2.0 · Traffic shaping and admission · Planned
+## 2.2.0 · Traffic shaping and admission · Released
+
+See the [integration guide](docs/features/traffic.md).
 
 Reserve capacity fairly before tuning budgets, byte limits and routing policies.
 
-- [ ] 07. **Concurrency limiting** — Cap simultaneous requests per identity or service.
-- [ ] 06. **Fair queuing** — Distribute processing slots fairly across clients.
-- [ ] 20. **Backpressure management** — Match incoming work to consumer capacity.
-- [ ] 05. **Burst control** — Allow brief traffic spikes within a separate burst allowance.
-- [ ] 04. **Dynamic rate limiting** — Adapt point budgets to measured capacity.
-- [ ] 08. **Scheduled policies** — Activate rules by time of day or weekday.
-- [ ] 09. **Bandwidth limiting** — Meter upload and download volume.
-- [ ] 10. **Geo-based policies** — Select rules by country, region or ASN.
+- [x] 07. **Concurrency limiting** — Cap simultaneous requests per identity or service.
+- [x] 06. **Fair queuing** — Distribute processing slots fairly across clients.
+- [x] 20. **Backpressure management** — Match incoming work to consumer capacity.
+- [x] 05. **Burst control** — Allow brief traffic spikes within a separate burst allowance.
+- [x] 04. **Dynamic rate limiting** — Adapt point budgets to measured capacity.
+- [x] 08. **Scheduled policies** — Activate rules by time of day or weekday.
+- [x] 09. **Bandwidth limiting** — Meter upload and download volume.
+- [x] 10. **Geo-based policies** — Select rules by country, region or ASN.
 
 ## 2.3.0 · Dependency resilience and HTTP clients · Planned
 

@@ -1,5 +1,26 @@
 # NestShield changelog
 
+## [2.2.0](https://github.com/ali-master/nest-shield/releases/tag/2.2.0) — Traffic shaping and admission
+
+Reserve capacity, share waiting slots fairly and adapt admission to load, geography and the time of day.
+
+### Added
+
+- **Concurrency limiting** — Cap simultaneous requests per identity or service.
+- **Fair queuing** — Distribute processing slots fairly across clients.
+- **Backpressure management** — Match incoming work to consumer capacity.
+- **Burst control** — Allow brief traffic spikes within a separate burst allowance.
+- **Dynamic rate limiting** — Adapt point budgets to measured capacity.
+- **Scheduled policies** — Activate rules by time of day or weekday.
+- **Bandwidth limiting** — Meter upload and download volume.
+- **Geo-based policies** — Select rules by country, region or ASN.
+
+### Upgrade notes
+
+Set bounded queue sizes and independent byte budgets for uploads and downloads. Scheduled policies use UTC. Feed geographic selectors with trusted lookup results and calibrate dynamic limits under realistic load.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.2.0/docs/features/traffic.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.1.0...2.2.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.2.0)
+
 ## [2.1.0](https://github.com/ali-master/nest-shield/releases/tag/2.1.0) — Request integrity and abuse prevention
 
 Protect writes, signed events and authentication endpoints against duplicate work and excessive traffic. Combine risk signals before requesting a challenge.

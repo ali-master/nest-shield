@@ -547,6 +547,10 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
+### 2.2.0
+
+[Traffic shaping and admission](./docs/features/traffic.md) — Reserve capacity fairly before tuning budgets, byte limits and routing policies.
+
 ### 2.1.0
 
 [Request integrity and abuse prevention](./docs/features/abuse.md) — Protect consequential operations and bound untrusted inputs before applying behavioral controls.
