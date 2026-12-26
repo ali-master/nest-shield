@@ -518,7 +518,7 @@ High priority.
 - [x] 230. **Prepaid Credit Wallet** — Track top-ups, draws, reservations and expiring balances.
 - [x] 231. **Spending Caps** — Enforce daily, monthly and organizational spending limits.
 - [x] 232. **Stripe Billing Integration** — Bridge metered usage and subscription events to Stripe Billing.
-- [ ] 233. **Usage Statement Generation** — Generate periodic usage and cost reports by operation.
+- [x] 233. **Usage Statement Generation** — Generate periodic usage and cost reports by operation.
 - [ ] 234. **Billing Dispute Replay** — Reproduce charges with historical policies and prices.
 
 ## 3.6.0 · Intelligent Traffic Management · Planned

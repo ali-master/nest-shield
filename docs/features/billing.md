@@ -37,3 +37,9 @@ Call spendWithin(state, org, account, cost, caps) once per charge. It atomically
 Pass your Stripe SDK client and stable usage identifier to meterUsage with a configured [meter event](https://docs.stripe.com/api/billing/meter-event/create) name. Feed only verified [subscription events](https://docs.stripe.com/billing/subscriptions/webhooks) with unexpanded customer IDs to subscriptionChange. Ignore undefined results, deduplicate event IDs and reconcile ordering with Stripe before granting access.
 
 [Executable example](../../test/engine/stripe-meter.spec.ts)
+
+## 233. Usage Statement Generation
+
+Call usageStatement(lines, fromMs, toMs) with one account and currency at a time. The interval includes its start and excludes its end. Each Map entry totals units and previously computed line costs by operation. Supply deduplicated lines.
+
+[Executable example](../../test/engine/statements.spec.ts)
