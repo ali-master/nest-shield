@@ -13,3 +13,7 @@ Apply `deploy/chart/crds/policies.yaml` once with cluster-level permission. Appl
 ## HPA Metrics Integration
 
 Serve `scalingMetrics(active, capacity, backlog)` as Prometheus text from application pods. Configure the metrics adapter to map shield_saturation to the corresponding pod and namespace in custom.metrics.k8s.io. Apply the manifest returned by `shieldHpa("orders", 2, 10, 75)` for a 0.75 average utilization target. Use consistent pod capacities.
+
+## KEDA Integration
+
+With KEDA installed, apply `shieldScaledObject("orders", "shop", "https://prom.example", 50, 20)`. Set job and namespace scrape labels to the deployment name and namespace. Report local backlog once per partition to avoid double counting. Sum backlog targets 50 per replica and average saturation targets 0.8. Use one autoscaler per workload.
