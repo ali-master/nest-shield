@@ -183,7 +183,7 @@ it("posts each threshold crossing once and isolates failed deliveries", async ()
     charge(1);
     expect(() => charge(2)).toThrow("user");
     await hook.flush();
-    expect(events.map((e) => JSON.parse(e).threshold).sort()).toEqual([2, 4]);
+    expect(events.map((e) => JSON.parse(e).threshold).sort((a, b) => a - b)).toEqual([2, 4]);
     expect(events.join("")).not.toContain("public-id");
     expect(hook.failures).toBe(1);
     expect(() => new UsageWebhook("http://example.org", {})).toThrow("HTTPS");
