@@ -473,7 +473,7 @@ Critical priority.
 
 - [x] 201. **Distributed Token Bucket** — Share capacity and refill rates across replicas.
 - [x] 202. **Distributed Sliding Window** — Run exact and approximate sliding windows on Redis.
-- [ ] 203. **Distributed GCRA** — Enforce request spacing across replicas.
+- [x] 203. **Distributed GCRA** — Enforce request spacing across replicas.
 - [ ] 204. **Distributed Composite Limiter** — Charge multiple distributed algorithms atomically.
 - [ ] 205. **Reservation Expiration Recovery** — Recover expired reservations after worker crashes.
 - [ ] 206. **Idempotency Heartbeat** — Renew ownership of long running operations.

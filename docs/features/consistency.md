@@ -13,3 +13,9 @@ Use `new SharedBucket(state, "login-v1", 10, 2, 1000).charge(user)` to refill tw
 Use `new SharedSliding(state, id, limit, windowMs, mode).charge(key)`. Exact mode retains events for the window. Approximate mode weights two buckets to bound storage and can differ near window boundaries.
 
 [Executable example](../../test/engine/shared-sliding.spec.ts)
+
+## 203. Distributed GCRA
+
+Call `new SharedGcra(state,id,spacingMs,burst).charge(owner, units)` to enforce spacing without a queue. Burst defaults to one. Reads and updates use the same shared theoretical arrival time.
+
+[Executable example](../../test/engine/shared-gcra.spec.ts)
