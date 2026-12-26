@@ -29,3 +29,7 @@ Create `new RepeatedQueries(5, warn)` once. Wrap each request in `detector.run(h
 ## Transaction Budget
 
 Create `new TransactionBudget(500, 10, 100)` inside a managed transaction. Wrap every statement in `budget.run(cost, query)` and call `budget.check()` immediately before completing the callback. Failed work consumes its reservation. Propagate exceptions for rollback. Configure server-side timeouts separately because a deadline check cannot interrupt an in-flight statement.
+
+## Live verification
+
+Run `bash scripts/check-databases.sh` from the repository root with Node, npm and Docker. It installs pinned drivers in a temporary directory, starts disposable PostgreSQL and MongoDB containers on loopback and checks native clients, Drizzle, managed rollback in Sequelize, and Mongoose. It does not use external databases.
