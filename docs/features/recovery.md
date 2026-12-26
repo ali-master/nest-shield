@@ -29,3 +29,7 @@ Call `fallbackChain([primary, replica, cache], isTransient, signal)` for equival
 ## Circuit Breaker Recovery Ramp
 
 Share `new RecoveryRamp(20, 30000)` per process and dependency. Call `recover()` once on a breaker transition from half-open to closed. Wrap traffic in `run(task)` to start at one concurrent call and linearly restore full capacity over 30 seconds. Excess calls reject immediately and existing work drains normally.
+
+## Dependency-Aware Load Shedding
+
+Before dispatch, evaluate `dependencyAdmission(health, ["checkout"])` and shed when allowed is false. The blocked list includes required services affected by a failed descendant. A third argument of true tolerates registered but unsampled requirements during warmup. Missing names always block. Register unrelated routes separately.
