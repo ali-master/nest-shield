@@ -241,3 +241,4 @@ export * from "./engine/capabilities.js";
 export * from "./engine/online-migration.js";
 export * from "./engine/local-block.js";
 export * from "./engine/regional-escrow.js";
+export * from "./engine/stream-cost.js";

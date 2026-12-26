@@ -206,3 +206,4 @@ export * from "./capabilities.js";
 export * from "./online-migration.js";
 export * from "./local-block.js";
 export * from "./regional-escrow.js";
+export * from "./stream-cost.js";
