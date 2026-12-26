@@ -452,7 +452,7 @@ The release sequence below preserves feature IDs. Within each release, prerequis
 | 19 | 259 | AI Streaming Cost Enforcement | High |
 | 20 | 262 | Human Approval Policies | High |
 
-## 3.1.0 · Unified Protection Engine · Planned
+## 3.1.0 · Unified Protection Engine · Unreleased
 
 Critical priority.
 

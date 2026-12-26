@@ -267,6 +267,7 @@
     "docs/features/databases.md",
     "docs/features/telemetry.md",
     "docs/features/policy-operations.md",
+    "docs/features/unified.md",
     "docs/features/api-security.md",
     "docs/features/recovery.md",
     "docs/features/delivery.md",
