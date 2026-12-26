@@ -25,3 +25,9 @@ Use temporaryAccess with scoped grants carrying absolute from and until timestam
 Call archiveAudit with an S3-compatible Object Lock writer, bucket, redacted event and future retain-until date. The request uses conditional creation and compliance retention. Storage configuration enforces immutability. Test retention settings on disposable data before production. No cloud calls are made during unit tests.
 
 [Executable example](../../test/engine/immutable-audit.spec.ts)
+
+## 283. Data Retention Policies
+
+Run retainRecords on bounded batches in a retention job. Supply ages in milliseconds and an allowlist-based anonymizer. Apply replacements and deletions transactionally to the source system after checking holds. Keep the returned deletion list private. This planner does not delete database rows itself.
+
+[Executable example](../../test/engine/retention.spec.ts)
