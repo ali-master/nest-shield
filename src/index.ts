@@ -145,3 +145,4 @@ export * from "./engine/sequelize.js";
 export * from "./engine/fingerprint.js";
 export * from "./engine/repeated-queries.js";
 export * from "./engine/transaction-budget.js";
+export * from "./engine/kafka-lag.js";
