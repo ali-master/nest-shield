@@ -1,0 +1,35 @@
+{
+  "skill_name": "nest-shield-platform",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our plain Fastify app uses 3.0.0. Can I install a Nest guard directly?",
+      "expected_output": "Select the standalone engine, map the result in a native hook and check for a later adapter export only when available.",
+      "files": [],
+      "expectations": [
+        "Does not require ShieldModule",
+        "Tests a clean consumer"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "A policy registered from our plugin SDK is never called.",
+      "expected_output": "Show explicit resolve and invocation, kind checks, duplicate registration and disposal.",
+      "files": [],
+      "expectations": [
+        "Validates apiVersion",
+        "Recognizes registry is not a sandbox"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "How do we share edgeWindow state across regions?",
+      "expected_output": "Explain isolate-local limits and use a shared admission service when agreement is needed.",
+      "files": [],
+      "expectations": [
+        "Distinguishes edge runtime and Node dependencies",
+        "Includes outage behavior"
+      ]
+    }
+  ]
+}
