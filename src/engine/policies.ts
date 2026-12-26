@@ -189,3 +189,49 @@ export function composePolicy(
   }
   return validatePolicy({ rules: [...merged.values()] });
 }
+
+/** Fetch one trusted JSON snapshot. The application owns the refresh schedule. */
+export async function refreshPolicy(
+  book: PolicyBook,
+  endpoint: string,
+  headers: Record<string, string> = {},
+  signal?: AbortSignal,
+) {
+  const url = new URL(endpoint);
+  if (
+    url.username ||
+    url.password ||
+    !(url.protocol === "https:" || (url.protocol === "http:" && url.hostname === "127.0.0.1"))
+  )
+    throw new TypeError("Expected HTTPS endpoint");
+  const version = book.version;
+  const timeout = AbortSignal.timeout(5000);
+  const response = await fetch(url, {
+    headers,
+    redirect: "error",
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  });
+  if (!response.ok || !response.body) {
+    await response.body?.cancel();
+    throw new Error(`Policy request failed: ${response.status}`);
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let bytes = 0;
+  let body = "";
+  try {
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      bytes += chunk.value.byteLength;
+      if (bytes > 262144) throw new RangeError("Policy too large");
+      body += decoder.decode(chunk.value, { stream: true });
+    }
+  } finally {
+    await reader.cancel();
+  }
+  const policy = validatePolicy(JSON.parse(body + decoder.decode()));
+  if (book.version !== version) throw new Error("Stale revision");
+  if (JSON.stringify(policy) === JSON.stringify(book.current.policy)) return book.current;
+  return book.publish(policy, version);
+}
