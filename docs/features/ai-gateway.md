@@ -21,3 +21,7 @@ Supply `promptPrivacy(knownSecrets)` as the gateway filter before dispatch, embe
 ## Tool Permission Policies
 
 Wrap each tool with `protectedTool(name, schema, authorize, execute)`. Register only wrapped tools. Pass the authenticated actor separately from model output. A strict schema transforms arguments before the application checks resource permissions. Only explicit true runs the tool. Repeat authorization at the resource boundary for mutable grants.
+
+## Agent Loop Detection
+
+Instantiate `new AgentLoopGuard(40, 3)` per run. Call `check(toolName, stableArgumentKey)` before each invocation using a non-sensitive canonical fingerprint. Repeating the same suffix three times, including alternating tools, stops the run. The absolute call cap bounds memory. Use AgentBudget alongside it for time and step limits.
