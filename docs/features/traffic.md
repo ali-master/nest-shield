@@ -13,3 +13,7 @@ export const read = <T>(userId: string, operation: () => Promise<T>) => pool.run
 ```
 
 At most 32 operations can run together and at most four per authenticated identity. To protect a service, share a key across callers. Excess work throws `BudgetExceeded` immediately. For event-driven lifetimes call `acquire(key)` and invoke the returned idempotent release function on every terminal path. `running` counts all held slots.
+
+## Fair queuing
+
+Use `new FairQueue(8, 200, 20)` for eight slots, 200 total waiting jobs and 20 waiting jobs per client. Call `run(clientId, task, signal)`. Waiting clients rotate in round-robin order. Within a client, jobs start in submission order. A full queue rejects immediately. Cancellation removes a waiter. A running task must observe its own signal and retains capacity until settlement.
