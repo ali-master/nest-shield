@@ -29,3 +29,7 @@ An authorized scheduler calls `schedule(version, unixMs)` to replace the pending
 ## Automatic Policy Rollback
 
 From a trusted health monitor call `rollbackUnhealthy(channel, generation, window, 0.05, 100)` for a new rollout. Use errors and requests for that generation only. At or above five percent errors after at least 100 requests, it reactivates the previous deployed version without seeking a second approval. Do not monitor the rollback as a fresh rollout.
+
+## Configuration Drift Detection
+
+Compare the desired revision against worker-reported active state with `policyDrift(target, {east, west, canary:null})`. Pass null explicitly for a silent worker. Each deviation reports the worker and reason. A matching version with different effective rules still flags content drift. Reports omit raw documents.
