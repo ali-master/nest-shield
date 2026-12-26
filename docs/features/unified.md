@@ -55,3 +55,9 @@ Call `compileProtection(document)` once at startup. The resulting book reuses a 
 Build the chain at bootstrap with `orderStages(entries).map(entry => entry.run)`. Each entry has a unique name, an optional after list and your stage implementation. Missing prerequisites, duplicate names and cycles fail during setup.
 
 [Executable example](../../test/engine/stage-graph.spec.ts)
+
+## 200. Unified Protection Decorator
+
+Decorate async provider methods with `@Protect({timeout:5000, concurrency:{limit:20}, rateLimit:{algorithm:"token-bucket",capacity:100,refill:10}})`. Pools and buckets are per provider instance and method. For distributed concurrency inject a shared execute wrapper. For quota pass a ledger, limit, ttlMs longer than the timeout and refundOnFailure. Circuit breaker and other Shield metadata require the usual Nest interceptors. A timeout does not forcibly cancel external work.
+
+[Executable example](../../test/e2e/protect.spec.ts)

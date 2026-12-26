@@ -465,7 +465,7 @@ Critical priority.
 - [x] 197. **Async Policy Resolution** — Resolve dynamic policies through asynchronous providers.
 - [x] 198. **Policy Compilation** — Compile policies at load time to reduce request overhead.
 - [x] 199. **Protection Dependency Graph** — Order protections by dependency and detect cycles.
-- [ ] 200. **Unified Protection Decorator** — Configure a typed stack of protections in one Nest decorator.
+- [x] 200. **Unified Protection Decorator** — Configure a typed stack of protections in one Nest decorator.
 
 ## 3.2.0 · Distributed Consistency · Planned
 
