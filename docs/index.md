@@ -30,6 +30,7 @@ Welcome to the NestShield documentation! This comprehensive guide will help you 
 - [**3.7.0 · Observability & Diagnostics**](./features/diagnostics.md) - Features 243–250.
 - [**3.8.0 · Storage & Infrastructure**](./features/backends.md) - Features 251–258.
 - [**3.9.0 · AI & Agent Protection**](./features/agent-protection.md) - Features 259–266.
+- [**3.10.0 · Cloud & Service Mesh**](./features/mesh.md) - Features 267–272.
 - [**Request integrity and abuse prevention**](./features/abuse.md) - Protect consequential operations and bound untrusted inputs before applying behavioral controls.
 - [**Traffic shaping and admission**](./features/traffic.md) - Reserve capacity fairly before tuning budgets, byte limits and routing policies.
 - [**Dependency resilience and HTTP clients**](./features/dependencies.md) - Use dependency health to shed optional work, serve stale reads and control outbound calls and long-lived responses.

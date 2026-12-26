@@ -280,6 +280,7 @@
     "docs/features/diagnostics.md",
     "docs/features/backends.md",
     "docs/features/agent-protection.md",
+    "docs/features/mesh.md",
     "docs/features/api-security.md",
     "docs/features/recovery.md",
     "docs/features/delivery.md",

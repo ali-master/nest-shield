@@ -573,7 +573,7 @@ Medium priority.
 - [x] 265. **RAG Retrieval Budget** — Cap documents, context size and retrieval cost.
 - [x] 266. **AI Budget Forecasting** — Estimate spend and time to budget exhaustion.
 
-## 3.10.0 · Cloud & Service Mesh · Planned
+## 3.10.0 · Cloud & Service Mesh · Unreleased
 
 Medium priority.
 
