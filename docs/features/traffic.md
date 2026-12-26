@@ -29,3 +29,7 @@ Use `new BurstLimit({ limit: 50, windowMs: 1000 }, { limit: 10, windowMs: 60_000
 ## Dynamic rate limiting
 
 Use `new CapacityRate(10, 100, 0.25)`. Call `rate.observe(pool.running, pool.limit)` at a fixed sampling interval. Before the first sample, the minimum applies. The exponentially smoothed fraction of free capacity linearly scales the point budget from minimum to maximum. Saturation clamps spare capacity to zero. Use `rate.apply(rule)` with the shared ledger. Only the limit changes, so consumed units remain charged. Choose a meaningful capacity metric and refresh it regularly.
+
+## Scheduled policies
+
+Build `const select = schedulePolicy(base, [{ days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00", policy: peak }])`. Use `select().rules` in the guard, or supply a Date to test. Times are UTC, Sunday is 0, the start is inclusive and the end exclusive. Overnight ranges belong to the starting weekday. The first matching document wins. A fallback is mandatory. Changing selection does not clear ledger counters.
