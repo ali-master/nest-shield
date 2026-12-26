@@ -1,0 +1,6 @@
+<templateSet group="NestShield">
+  <template name="shieldtimeout" value="@Timeout($MS$)&#10;$END$" description="Limit async route duration in milliseconds" toReformat="true" toShortenFQNames="true">
+    <variable name="MS" expression="" defaultValue="&quot;500&quot;" alwaysStopAt="true"/>
+    <context><option name="TypeScript" value="true"/></context>
+  </template>
+</templateSet>
