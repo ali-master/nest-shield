@@ -183,3 +183,4 @@ export * from "./engine/decision-scope.js";
 export * from "./engine/async-resolution.js";
 export * from "./engine/compiled-policy.js";
 export * from "./engine/stage-graph.js";
+export * from "./decorators/protect.js";
