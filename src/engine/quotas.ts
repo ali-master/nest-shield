@@ -55,13 +55,14 @@ export class QuotaLedger {
   constructor(
     private readonly maxKeys = 10000,
     private readonly meter?: UsageMeter,
+    private readonly now: () => number = () => Date.now(),
   ) {
     positive(maxKeys, "maxKeys");
   }
 
   /** Counters are replaced on commit. Replays have independent maps and no meter. */
   fork() {
-    const copy = new QuotaLedger(this.maxKeys);
+    const copy = new QuotaLedger(this.maxKeys, undefined, this.now);
     for (const [key, row] of this.counters) copy.counters.set(key, row);
     return copy;
   }
@@ -74,7 +75,7 @@ export class QuotaLedger {
     positive(units, "units");
     if (!rules.length || new Set(rules.map((rule) => rule.id)).size !== rules.length)
       throw new TypeError("Expected distinct quota rules");
-    const now = Date.now();
+    const now = this.now();
     const pending = new Map<string, Counter>();
     let added = 0;
     let rejected: BudgetExceeded | undefined;

@@ -88,7 +88,7 @@ export class PolicyBook {
   }
   private temporary?: { expiresAt: number; policy: PolicyDocument };
   override(policy: PolicyDocument, ttlMs: number) {
-    const expiresAt = positive(Date.now() + positive(ttlMs, "ttlMs"), "expiresAt");
+    const expiresAt = positive(this.now() + positive(ttlMs, "ttlMs"), "expiresAt");
     this.temporary = { expiresAt, policy: validatePolicy(policy) };
     return expiresAt;
   }
@@ -97,7 +97,7 @@ export class PolicyBook {
   }
   resolve(subject: QuotaSubject) {
     if (this.temporary) {
-      if (this.temporary.expiresAt > Date.now())
+      if (this.temporary.expiresAt > this.now())
         return { source: "override", ...structuredClone(this.temporary) } as const;
       this.clearOverride();
     }
@@ -114,6 +114,7 @@ export class PolicyBook {
   constructor(
     initial: PolicyDocument,
     private readonly capacity = 100,
+    private readonly now: () => number = () => Date.now(),
   ) {
     positive(capacity, "capacity");
     this.commit(initial, 0);
@@ -138,7 +139,7 @@ export class PolicyBook {
   private commit(input: unknown, expected: number, restoredFrom?: number) {
     const policy = validatePolicy(input);
     if (this.version !== expected) throw new Error("Stale revision");
-    const revision = { version: this.version + 1, at: Date.now(), policy, restoredFrom };
+    const revision = { version: this.version + 1, at: this.now(), policy, restoredFrom };
     this.revisions.push(revision);
     this.clearCanary();
     this.clearOverride();
