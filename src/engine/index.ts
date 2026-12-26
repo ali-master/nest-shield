@@ -147,3 +147,4 @@ export * from "./settlement.js";
 export * from "./atomic-admission.js";
 export * from "./decision-scope.js";
 export * from "./async-resolution.js";
+export * from "./compiled-policy.js";

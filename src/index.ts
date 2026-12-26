@@ -181,3 +181,4 @@ export * from "./engine/settlement.js";
 export * from "./engine/atomic-admission.js";
 export * from "./engine/decision-scope.js";
 export * from "./engine/async-resolution.js";
+export * from "./engine/compiled-policy.js";
