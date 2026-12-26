@@ -21,3 +21,7 @@ Call `consumeOrIsolate(message, 3, handle, quarantine)` inside an acknowledged c
 ## Queue Backlog Protection
 
 Share `new BacklogLimit(500)` per queue. `enqueue(readDepth, publish)` reserves local in-flight capacity, samples broker depth and rejects overflow before sending. Depth failures propagate. Independent producers and stale samples can race. Configure the broker's queue length cap for a hard global bound.
+
+## Producer Rate Limiting
+
+Wrap broker calls in `publishLimited(bucket, topic, messages.length, send)`. Supply a limiter such as TokenBucket that throws or rejects on denial. A failed publish keeps its charge, so retries also consume capacity. Use a tenant-qualified topic key for tenant isolation.
