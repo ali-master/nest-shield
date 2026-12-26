@@ -307,7 +307,7 @@ High priority.
 
 High priority.
 
-- [ ] 133. **Persistent Policy Repository** — Store revisions in a persistent backend.
+- [x] 133. **Persistent Policy Repository** — Store revisions in a persistent backend.
 - [ ] 134. **Policy Distribution** — Propagate active policy revisions across instances.
 - [ ] 135. **Policy Diff** — Describe changes between two policy revisions.
 - [ ] 136. **Approval Workflow** — Require independent approval before activation.
