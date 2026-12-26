@@ -21,3 +21,7 @@ Keep one `new AnomalyResponse(0.9, 20, 60000)` per trusted route. Call observe w
 ## Model Drift Detection
 
 Compare two independent labeled windows with `detectorDrift(reference, recent, 0.1)`. True indicates a correct prediction, false an error. A ten percentage point increase flags degradation. Each window needs 30 samples by default. Control for label changes and class imbalance before retraining.
+
+## Feedback-Based Tuning
+
+Supply one authenticated review per operator to `tuneRecommendation(limit, reviews, floor, ceiling)`. A strict rating requests more capacity and loose requests less. The net share adjusts the candidate by up to ten percent before integer rounding and clamping. Empty or balanced reviews leave it unchanged. Apply through the normal approval process.

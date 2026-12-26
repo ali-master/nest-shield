@@ -384,7 +384,7 @@ Medium priority.
 - [x] 172. **Automatic Policy Recommendations** — Suggest settings from observed demand.
 - [x] 173. **Anomaly-Driven Protection** — Apply temporary protection when anomalies are detected.
 - [x] 174. **Model Drift Detection** — Measure deterioration in detector accuracy.
-- [ ] 175. **Feedback-Based Tuning** — Adjust recommendations using operator feedback.
+- [x] 175. **Feedback-Based Tuning** — Adjust recommendations using operator feedback.
 
 ## 2.18.0 · Cloud native and Kubernetes · Planned
 
