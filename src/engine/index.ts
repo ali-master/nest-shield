@@ -174,3 +174,4 @@ export * from "./json-limits.js";
 export * from "./persisted-query.js";
 export * from "./socket-schema.js";
 export * from "./outbound-address.js";
+export * from "./entitlements.js";
