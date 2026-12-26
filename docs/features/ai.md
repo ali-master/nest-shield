@@ -72,3 +72,8 @@ export function answer(model: Parameters<typeof wrapLanguageModel>[0]["model"], 
 ```
 
 Create middleware per authenticated account and call. It clamps the provider's `maxOutputTokens`, reserves before each model attempt and reconciles reported input and output totals from generation or the final stream event. Consume the stream through completion. Missing totals retain their estimate. Failure or cancellation without a report keeps the full reservation. Count all prompt context in the input estimate. SDK retries and agent steps are separate attempts. Use a priced or composed budget instead of the token budget when required. NestShield has no runtime dependency on `ai`.
+
+
+## Agent execution
+
+Create one `new AgentBudget({ maxSteps: 8, maxTools: 4, durationMs: 30_000 }, signal)` per run. Use `await budget.step(signal => plan(signal))` around every reasoning step and `await budget.tool(signal => execute(signal))` around each tool attempt. Both consume a slot before invoking the callback, including parallel and failed calls. Reaching one count limit blocks that kind of work. The shared deadline starts at construction. Forward `budget.signal` to nested operations and cancel on client disconnect. A timeout ends the caller's wait. Non-cooperative work can continue. This budget does not install hooks automatically.

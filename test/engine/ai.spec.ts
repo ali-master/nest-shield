@@ -1,4 +1,5 @@
 import {
+  AgentBudget,
   providerFailover,
   BudgetExceeded,
   limitTokenStream,
@@ -129,4 +130,23 @@ it("tries approved providers in order only on classified transient failures", as
     providerFailover(providers, ["cancel", "backup"], () => true, control.signal),
   ).rejects.toThrow("abort");
   expect(backup).toHaveBeenCalledTimes(1);
+});
+
+it("counts concurrent tool attempts, including failures, separately from steps", async () => {
+  const budget = new AgentBudget({ maxTools: 1, maxSteps: 1, durationMs: 1000 });
+  const first = budget.tool(async () => {
+    throw new Error("failed");
+  });
+  await expect(budget.tool(async () => 2)).rejects.toThrow("tools");
+  await expect(first).rejects.toThrow("failed");
+  await expect(budget.step(async () => 3)).resolves.toBe(3);
+  await expect(budget.step(async () => 4)).rejects.toThrow("steps");
+});
+it("bounds a stalled step and propagates external cancellation", async () => {
+  const budget = new AgentBudget({ maxTools: 1, maxSteps: 1, durationMs: 30 });
+  await expect(budget.step(() => new Promise(() => {}))).rejects.toThrow(/timeout|duration/i);
+  const ctrl = new AbortController();
+  const cancelled = new AgentBudget({ maxTools: 1, maxSteps: 1, durationMs: 1000 }, ctrl.signal);
+  ctrl.abort(new Error("stop"));
+  await expect(cancelled.tool(async () => 2)).rejects.toThrow("stop");
 });
