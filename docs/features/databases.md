@@ -17,3 +17,7 @@ Use `drizzleQuery(limit, "orders", 2, authorize, () => db.select().from(orders))
 ## Sequelize Integration
 
 Use `guard.query(() => db.query(sql))` for single statements and `guard.transaction(db, tx => Model.create(data, {transaction:tx}))` for managed Sequelize transactions. One permit covers the full managed commit or rollback. Pass the transaction to every statement and avoid acquiring a second permit inside it.
+
+## Query Fingerprinting
+
+Group observations by `queryFingerprint(sql)`. A bounded tokenizer normalizes whitespace, comments, common quoted values, numeric literals and positional parameters, then emits only a digest. Dialect-specific strings, quoted identifiers and list length may split or merge groups. Use for diagnostics only. Never log the input or use the digest as authorization or a result cache key.

@@ -341,7 +341,7 @@ High priority.
 - [x] 150. **MongoDB & Mongoose Integration** — Bound database concurrency and execution time.
 - [x] 151. **Drizzle ORM Integration** — Apply policies to Drizzle query execution.
 - [x] 152. **Sequelize Integration** — Protect Sequelize queries and transactions.
-- [ ] 153. **Query Fingerprinting** — Group similar queries without retaining sensitive values.
+- [x] 153. **Query Fingerprinting** — Group similar queries without retaining sensitive values.
 - [ ] 154. **N+1 Query Detection** — Find repeated query patterns within a request.
 - [ ] 155. **Transaction Budget** — Limit transaction duration, operations and resource use.
 
