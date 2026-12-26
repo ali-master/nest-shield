@@ -163,3 +163,42 @@ export class ModelPolicies {
     };
   }
 }
+
+export async function* limitTokenStream<T>(
+  budget: AIBudget,
+  account: AIAccount,
+  estimate: TokenUsage,
+  open: (signal: AbortSignal) => AsyncIterable<T>,
+  tokensIn: (chunk: T) => number,
+  signal?: AbortSignal,
+): AsyncGenerator<T> {
+  signal?.throwIfAborted();
+  const { input, output } = estimate;
+  positive(output, "output");
+  const settle = budget.reserve(account, estimate);
+  const controller = new AbortController();
+  const combined = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
+  let used = 0;
+  let iterator: AsyncIterator<T> | undefined;
+  try {
+    iterator = open(combined)[Symbol.asyncIterator]();
+    while (used < output) {
+      combined.throwIfAborted();
+      const item = await iterator.next();
+      if (item.done) {
+        iterator = undefined;
+        break;
+      }
+      const chunk = item.value;
+      combined.throwIfAborted();
+      used = count(used + count(tokensIn(chunk)));
+      if (used >= output) controller.abort(new BudgetExceeded("stream output"));
+      if (used > output) throw controller.signal.reason;
+      yield chunk;
+    }
+  } finally {
+    controller.abort();
+    settle({ input, output: used });
+    await iterator?.return?.();
+  }
+}
