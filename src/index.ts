@@ -196,3 +196,4 @@ export * from "./engine/server-clock.js";
 export * from "./engine/last-good.js";
 export * from "./engine/policy-watch.js";
 export * from "./engine/rollout-acks.js";
+export * from "./engine/progressive.js";
