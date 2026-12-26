@@ -77,7 +77,7 @@ See the [integration guide](docs/features/quotas.md) for setup and limitations.
 
 ## 1.6.0 · Policy management
 
-- [ ] 32. **Policy versioning** — Review revisions and restore previous policies.
+- [x] 32. **Policy versioning** — Review revisions and restore previous policies.
 - [ ] 33. **Canary policies** — Evaluate changes on a stable percentage of identities.
 - [ ] 34. **Policy simulator** — Compare proposed and current outcomes before activation.
 - [ ] 36. **Policy conflict detection** — Flag conflicting rules before activation.
