@@ -10,7 +10,11 @@ it("limits inflation", async () => {
     ["deflate", deflateSync(raw)],
   ] as const)
     expect(await decodeBody(compressed, encoding, 4096, 1024)).toEqual(raw);
-  await expect(decodeBody(g, "gzip", 4095, 1024)).rejects.toThrow();
-  await expect(decodeBody(g, "gzip", 5000, 2)).rejects.toThrow();
-  await expect(decodeBody(raw, "gzip", 5000, 2)).rejects.toThrow();
+  await expect(decodeBody(g, "gzip", 4095, 1024)).rejects.toMatchObject({
+    code: "ERR_BUFFER_TOO_LARGE",
+  });
+  await expect(decodeBody(g, "gzip", 5000, 2)).rejects.toMatchObject({
+    code: "ERR_BUFFER_TOO_LARGE",
+  });
+  await expect(decodeBody(raw, "gzip", 5000, 2)).rejects.toMatchObject({ code: "Z_DATA_ERROR" });
 });
