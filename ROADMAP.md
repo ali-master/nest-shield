@@ -486,7 +486,7 @@ Critical priority.
 
 Critical priority.
 
-- [ ] 211. **Last Known Good Policy** — Continue using a validated policy during control plane outages.
+- [x] 211. **Last Known Good Policy** — Continue using a validated policy during control plane outages.
 - [ ] 212. **Policy Watch & Push Updates** — Push changes via Pub/Sub and recover missed revisions.
 - [ ] 213. **Distributed Rollout Acknowledgement** — Track installation acknowledgements from replicas.
 - [ ] 214. **Progressive Policy Rollout** — Increase rollout in stages with health checks.
