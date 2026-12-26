@@ -19,3 +19,9 @@ Pass cumulative integer through limits and prices in one minor currency unit to 
 Call volumePrice(totalUnits, bands) once per billing period and currency. All units use the rate for the last occupied band. At a threshold crossing the total can decrease. Zero usage costs zero.
 
 [Executable example](../../test/engine/volume-price.spec.ts)
+
+## 230. Prepaid Credit Wallet
+
+Use one in-process CreditWallet per account and currency. Call topUp(units, expiryMs), draw(units) or keep the function returned by reserve(units). Call it exactly once with true to commit or false to refund unexpired lots. Earliest expiry is consumed first. Persist financial records in your own ledger.
+
+[Executable example](../../test/engine/credit-wallet.spec.ts)

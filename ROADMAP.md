@@ -515,7 +515,7 @@ High priority.
 - [x] 227. **Entitlement Engine** — Grant feature access by subscription plan.
 - [x] 228. **Tiered Usage Pricing** — Charge progressive price tiers.
 - [x] 229. **Volume-Based Pricing** — Select a unit price from total usage.
-- [ ] 230. **Prepaid Credit Wallet** — Track top-ups, draws, reservations and expiring balances.
+- [x] 230. **Prepaid Credit Wallet** — Track top-ups, draws, reservations and expiring balances.
 - [ ] 231. **Spending Caps** — Enforce daily, monthly and organizational spending limits.
 - [ ] 232. **Stripe Billing Integration** — Bridge metered usage and subscription events to Stripe Billing.
 - [ ] 233. **Usage Statement Generation** — Generate periodic usage and cost reports by operation.
