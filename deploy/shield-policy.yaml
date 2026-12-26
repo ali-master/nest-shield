@@ -1,0 +1,31 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: shieldpolicies.shield.usestrict.dev
+spec:
+  group: shield.usestrict.dev
+  scope: Namespaced
+  names:
+    plural: shieldpolicies
+    singular: shieldpolicy
+    kind: ShieldPolicy
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            spec:
+              type: object
+              required: [targetRef]
+              properties:
+                targetRef:
+                  type: object
+                  required: [group, kind, name]
+                  properties:
+                    group: {type: string, enum: [gateway.networking.k8s.io]}
+                    kind: {type: string, enum: [Gateway, HTTPRoute]}
+                    name: {type: string, minLength: 1}

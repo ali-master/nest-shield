@@ -217,3 +217,4 @@ export * from "./spend-forecast.js";
 export * from "./envoy-rate.js";
 export * from "./envoy-auth.js";
 export * from "./istio-policy.js";
+export * from "./gateway-binding.js";
