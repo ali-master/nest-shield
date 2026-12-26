@@ -102,3 +102,4 @@ export * from "./otel-logs.js";
 export * from "./exemplars.js";
 export * from "./cardinality.js";
 export * from "./request-path.js";
+export * from "./incident-history.js";

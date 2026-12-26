@@ -135,3 +135,4 @@ export * from "./engine/otel-logs.js";
 export * from "./engine/exemplars.js";
 export * from "./engine/cardinality.js";
 export * from "./engine/request-path.js";
+export * from "./engine/incident-history.js";
