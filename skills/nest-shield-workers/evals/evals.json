@@ -1,0 +1,35 @@
+{
+  "skill_name": "nest-shield-workers",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our BullMQ workers saturate Prisma with four pods. Set a limit of 12.",
+      "expected_output": "Distinguish aggregate connections, queue rate and worker concurrency. Use the extended client and test saturation.",
+      "files": [],
+      "expectations": [
+        "Accounts for replicas",
+        "Checks timeouts and release"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Kafka never resumes after the last partition pauses.",
+      "expected_output": "Move liveness sampling outside the paused partition and test resumption.",
+      "files": [],
+      "expectations": [
+        "Uses coherent offsets",
+        "Preserves unprocessed messages"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "NestShield flags N+1 queries but our report contains private values.",
+      "expected_output": "Scope detection to a request and export fingerprints with bounded counts.",
+      "files": [],
+      "expectations": [
+        "Avoids raw SQL logs",
+        "Includes a second request control"
+      ]
+    }
+  ]
+}
