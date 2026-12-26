@@ -137,3 +137,17 @@ it("carries unused base units once, capped and retained during capacity pressure
     clock.mockRestore();
   }
 });
+
+it("meters only newly incurred excess and enforces the hard stop atomically", () => {
+  const ledger = new QuotaLedger();
+  const price = { read: 1 };
+  const extra: QuotaRule = { ...rules[0], overage: { mode: "allow", maxUnits: 3 } };
+  const pay = (n: number) => spendCredits(ledger, subject, [extra], price, "read", n)[0];
+  expect(pay(3)).toMatchObject({ overage: 1, chargedOverage: 1, remaining: 0 });
+  expect(() => pay(3)).toThrow("user");
+  expect(pay(2)).toMatchObject({ overage: 3, chargedOverage: 2, used: 5 });
+  expect(() => pay(1)).toThrow("user");
+  expect(() =>
+    new QuotaLedger().consume(subject, [{ ...extra, overage: { mode: "deny" } }], 3),
+  ).toThrow("user");
+});

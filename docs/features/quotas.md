@@ -51,3 +51,8 @@ Set a quota rule's `period` to `"daily"`, `"weekly"` or `"monthly"` instead of m
 ## Rollover
 
 Set `rollover: 20` to carry up to 20 unused base units into the next period. Omit to disable. The smaller of the old and new caps applies. The returned `limit` includes `carried`. Reservations spend the base allocation first. Carried credits never roll twice. A missed full period forfeits the balance. Fixed windows with eligible carry stay aligned to the original boundary. The ledger keeps eligible counters until the carry expires, even under capacity pressure.
+
+
+## Overage policies
+
+The default and `overage: { mode: "deny" }` reject excess consumption. To accept a bounded amount beyond the included balance, set `overage: { mode: "allow", maxUnits: 50 }`. The ceiling includes carried units plus the extra allowance. `overage` on a usage row is cumulative. `chargedOverage` covers only this reservation. The credit balance stops at zero. No payment is collected. Rejecting a reservation above the ceiling leaves all counters unchanged.
