@@ -250,3 +250,4 @@ export * from "./engine/agent-data.js";
 export * from "./engine/rag-budget.js";
 export * from "./engine/spend-forecast.js";
 export * from "./engine/envoy-rate.js";
+export * from "./engine/envoy-auth.js";

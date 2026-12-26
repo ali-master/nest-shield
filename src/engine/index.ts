@@ -215,3 +215,4 @@ export * from "./agent-data.js";
 export * from "./rag-budget.js";
 export * from "./spend-forecast.js";
 export * from "./envoy-rate.js";
+export * from "./envoy-auth.js";
