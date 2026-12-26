@@ -49,6 +49,7 @@
     "typecheck:all": "npm run typecheck && npm run typecheck --workspace playground",
     "lint:all": "vp lint src test playground/src scripts",
     "test:studio": "npm run build:all && node scripts/check-studio.mjs",
+    "pack:modules": "npm run build && node scripts/pack-modules.mjs",
     "test:package": "npm run build && node scripts/check-package.mjs"
   },
   "dependencies": {

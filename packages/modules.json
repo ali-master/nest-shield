@@ -1,0 +1,24 @@
+{
+  "engine": {
+    "entries": [
+      "index"
+    ],
+    "dependencies": [
+      "zod",
+      "yaml",
+      "rate-limiter-flexible",
+      "@opentelemetry/api"
+    ]
+  },
+  "policies": {
+    "entries": [
+      "policies",
+      "quotas",
+      "policy-diff"
+    ],
+    "dependencies": [
+      "zod",
+      "yaml"
+    ]
+  }
+}
