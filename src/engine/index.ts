@@ -107,3 +107,4 @@ export * from "./audit-trail.js";
 export * from "./export-health.js";
 export * from "./postgres.js";
 export * from "./mongo.js";
+export * from "./drizzle.js";

@@ -140,3 +140,4 @@ export * from "./engine/audit-trail.js";
 export * from "./engine/export-health.js";
 export * from "./engine/postgres.js";
 export * from "./engine/mongo.js";
+export * from "./engine/drizzle.js";
