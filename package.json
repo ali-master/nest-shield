@@ -206,6 +206,7 @@
     "docs/features/rate-limiting.md",
     "docs/features/resilience.md",
     "docs/features/observability.md",
+    "dashboards/*.json",
     "ROADMAP.md"
   ],
   "overrides": {
