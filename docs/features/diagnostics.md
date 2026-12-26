@@ -37,3 +37,9 @@ Call burnProtection(rule, objective, [short, long], threshold) with nonempty req
 Wrap a single check in profileStage(name, samples, work). Both success and failure record wall time, process CPU microseconds and signed heap-byte change. Concurrent requests and garbage collection affect these readings. Use isolated runs for comparisons.
 
 [Executable example](../../test/engine/overhead.spec.ts)
+
+## 249. Incident Replay
+
+Pass health changes, policy revisions and decisions from one service to replayIncident. It sorts by event time, preserving input order for ties. Each frame snapshots the last revision and known unavailable dependencies. Missing telemetry remains unknown.
+
+[Executable example](../../test/engine/incident-replay.spec.ts)
