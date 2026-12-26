@@ -333,7 +333,9 @@ High priority.
 - [x] 147. **Persistent Audit Log** — Persist and search decision and change history.
 - [x] 148. **Metric Exporter Health** — Track exporter failures, delays and dropped data.
 
-## 2.14.0 · Database protection · Planned
+## 2.14.0 · Database protection · Unreleased
+
+See the [integration guide](docs/features/databases.md).
 
 High priority.
 

@@ -254,6 +254,7 @@
     "docs/features/workers.md",
     "docs/features/operations.md",
     "docs/features/tooling.md",
+    "docs/features/databases.md",
     "docs/features/telemetry.md",
     "docs/features/policy-operations.md",
     "docs/features/api-security.md",
