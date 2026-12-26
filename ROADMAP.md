@@ -112,7 +112,9 @@ See the [integration guide](docs/features/studio.md) for setup and limitations.
 
 Release order and the order within each release give the implementation priority. IDs stay stable. Start with protections for irreversible operations and untrusted input. Build shared capacity controls before the integrations that consume them. Use the resulting signals and policy contracts for operational and developer tools.
 
-## 2.1.0 · Request integrity and abuse prevention · Planned
+## 2.1.0 · Request integrity and abuse prevention · Unreleased
+
+See the [integration guide](docs/features/abuse.md).
 
 Protect consequential operations and bound untrusted inputs before applying behavioral controls.
 

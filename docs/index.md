@@ -21,6 +21,7 @@ Welcome to the NestShield documentation! This comprehensive guide will help you 
 - [**Examples**](./examples/index.md) - Real-world implementation examples
 
 #### Core Features
+- [**Request integrity and abuse prevention**](./features/abuse.md) - Protect consequential operations and bound untrusted inputs before applying behavioral controls.
 - [**Release checks and feature commits**](./release-verification.md) - Review local candidates from 1.4.0 through 2.0.0 and the Policy Studio preview.
 - [**NestJS transports**](./features/transports.md) - Protect GraphQL operations and resolvers, Socket.IO connections and events, and unary and streaming gRPC calls.
 - [**Tenant quotas and metering**](./features/quotas.md) - Combine identity, organization and subscription quotas with metering, credits, calendar resets, rollover, bounded overage, webhooks and tenant reservations.

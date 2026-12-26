@@ -545,6 +545,10 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
+### 2.1.0 (unreleased)
+
+[Request integrity and abuse prevention](./docs/features/abuse.md) — Protect consequential operations and bound untrusted inputs before applying behavioral controls.
+
 ### 2.0.0 (unreleased)
 
 [Modular architecture and management dashboard](./docs/features/studio.md) — Inspect live quota decisions and edit validated policies. Import the standalone engine without Nest. Nest applications now install their companion peers explicitly.
