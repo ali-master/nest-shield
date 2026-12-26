@@ -27,3 +27,7 @@ Call `new Gcra(100, 3).consume(key, units)` on a shared instance. The first argu
 ## Composite Rate Limiting
 
 Combine distinct instances with `new CompositeRateLimit(new TokenBucket(10, 1, 100), new SlidingWindowLog(100, 60000))`. The same key and cost reach each rule at a single timestamp. If any check fails, no balances are charged. On success consume returns the remaining units in rule order. Use synchronous buckets, Gcra or rolling algorithms. LeakyBucket queues work separately.
+
+## Response-Based Charging
+
+Use `new ResponseCharger(r => r.status >= 500 ? 0 : Math.ceil(r.bytes / 1024), (key, units) => budget.consume(key, units))`. At response completion await `record(key, {status, bytes, durationMs})` once with server measurements. Return zero for exempt responses. The post callback may be asynchronous. Handle errors in the completion listener and record rejected charges for reconciliation. Post-response accounting cannot revoke an already sent response. Reserve an upper bound before expensive work when strict admission is needed.
