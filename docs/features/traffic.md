@@ -33,3 +33,7 @@ Use `new CapacityRate(10, 100, 0.25)`. Call `rate.observe(pool.running, pool.lim
 ## Scheduled policies
 
 Build `const select = schedulePolicy(base, [{ days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00", policy: peak }])`. Use `select().rules` in the guard, or supply a Date to test. Times are UTC, Sunday is 0, the start is inclusive and the end exclusive. Overnight ranges belong to the starting weekday. The first matching document wins. A fallback is mandatory. Changing selection does not clear ledger counters.
+
+## Bandwidth limiting
+
+For Node streams create `new BandwidthLimit(uploadWindow, downloadWindow)` with separate `{ limit, windowMs }` byte budgets. Insert a fresh `limits.meter(userId, "upload")` or `limits.meter(userId, "download")` into `pipeline(source, meter, destination)`. Parallel streams with the same identity share each direction. The transform stops before forwarding an unaffordable chunk. Earlier bytes remain charged. Choose before or after compression according to which bytes you intend to count. Handle pipeline failure even when response headers have been sent.

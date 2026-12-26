@@ -139,7 +139,7 @@ Reserve capacity fairly before tuning budgets, byte limits and routing policies.
 - [x] 05. **Burst control** — Allow brief traffic spikes within a separate burst allowance.
 - [x] 04. **Dynamic rate limiting** — Adapt point budgets to measured capacity.
 - [x] 08. **Scheduled policies** — Activate rules by time of day or weekday.
-- [ ] 09. **Bandwidth limiting** — Meter upload and download volume.
+- [x] 09. **Bandwidth limiting** — Meter upload and download volume.
 - [ ] 10. **Geo-based policies** — Select rules by country, region or ASN.
 
 ## 2.3.0 · Dependency resilience and HTTP clients · Planned
