@@ -1,0 +1,35 @@
+{
+  "skill_name": "nest-shield-tooling",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Replace @Throttle({default:{ttl:1500,limit:2}}) automatically.",
+      "expected_output": "Flag non-whole-second TTL for review and preserve the original behavior.",
+      "files": [],
+      "expectations": [
+        "No silent rounding",
+        "No broad bypass"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our quota tests sleep for a second and fail intermittently.",
+      "expected_output": "Use a deterministic policy fixture to test before and at reset.",
+      "files": [],
+      "expectations": [
+        "Includes exact ceiling and another subject",
+        "Keeps real Redis tests separate"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Generate NestShield policy tests from an OpenAPI file on 3.0.0.",
+      "expected_output": "Check installed exports, identify the later generators and offer a verified 3.0.0 fixture path.",
+      "files": [],
+      "expectations": [
+        "Distinguishes the two CLIs",
+        "Requires review before activating inferred rules"
+      ]
+    }
+  ]
+}
