@@ -60,3 +60,4 @@ export * from "./shared-ai.js";
 export * from "./failure-policy.js";
 export * from "./bucket.js";
 export * from "./sliding-log.js";
+export * from "./sliding-counter.js";

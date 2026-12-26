@@ -92,3 +92,4 @@ export * from "./topology.js";
 export * from "./engine/failure-policy.js";
 export * from "./engine/bucket.js";
 export * from "./engine/sliding-log.js";
+export * from "./engine/sliding-counter.js";
