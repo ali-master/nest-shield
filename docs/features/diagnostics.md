@@ -25,3 +25,9 @@ Run current and candidate rules on identical samples and pass paired allow flags
 Use reviewDenials(records, reviews) with unique decision IDs and independent review labels. True means legitimate. Unreviewed denials contribute to blocked only. Compare false positives with reviewed counts by policy and account for sampling bias.
 
 [Executable example](../../test/engine/false-positives.spec.ts)
+
+## 247. SLO Burn Rate Protection
+
+Call burnProtection(rule, objective, [short, long], threshold) with nonempty request counts. Each rate divides observed errors by the allowed error fraction. Only sustained burn across all windows lowers the returned limit. Recompute from the original rule each interval.
+
+[Executable example](../../test/engine/burn-rate.spec.ts)

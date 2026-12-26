@@ -542,7 +542,7 @@ High priority.
 - [x] 244. **Distributed Decision Explorer** — Search decisions across services.
 - [x] 245. **Policy Impact Analysis** — Estimate effects on users, revenue and denials.
 - [x] 246. **False Positive Tracking** — Track legitimate requests blocked in error.
-- [ ] 247. **SLO Burn Rate Protection** — Trigger protection based on error budget burn.
+- [x] 247. **SLO Burn Rate Protection** — Trigger protection based on error budget burn.
 - [ ] 248. **Runtime Overhead Profiler** — Measure CPU, memory and latency per protection.
 - [ ] 249. **Incident Replay** — Reconstruct dependency health, policies and decisions for an incident.
 - [ ] 250. **Automated Incident Reports** — Generate incident timelines, related factors and measured effects.
