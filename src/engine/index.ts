@@ -21,3 +21,4 @@ export * from "./login.js";
 export * from "./penalties.js";
 export * from "./reputation.js";
 export * from "./bots.js";
+export * from "./risk.js";
