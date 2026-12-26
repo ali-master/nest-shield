@@ -1,0 +1,9 @@
+{
+  "schematics": {
+    "nest-add": {
+      "description": "Register NestShield in AppModule",
+      "factory": "../dist/tooling/nest-add.js#nestAdd",
+      "schema": "./schema.json"
+    }
+  }
+}

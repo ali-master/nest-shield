@@ -172,7 +172,8 @@ assert.throws(() => require.resolve("@types/bun/package.json"));
 const pkg = JSON.parse(await readFile(new URL("../node_modules/@usex/nest-shield/package.json", import.meta.url), "utf8"));
 for (const path of Object.keys(pkg.exports)) {
   const name = "@usex/nest-shield" + (path === "." ? "" : path.slice(1));
-  await import(name);
+  if (path === "./package.json") assert.equal(require(name).name, pkg.name);
+  else await import(name);
   assert.ok(require(name));
 }
 const budget = new RetryBudget({ maxRetries: 1, windowMs: 60_000 });

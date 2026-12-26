@@ -67,7 +67,8 @@
     "nodemailer": "^11.4.0",
     "@opentelemetry/api": "^1.9.0",
     "zod": "^4.6.7",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "@babel/parser": "^8.1.9"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
@@ -108,14 +109,17 @@
     "@nestjs/terminus": "^12.2.1",
     "bullmq": "^6.9.2",
     "sql.js": "^1.17.0",
-    "typeorm": "^1.1.4"
+    "typeorm": "^1.1.4",
+    "@angular-devkit/schematics": "^22.2.7"
   },
   "bin": {
     "nestshield": "dist/tooling/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "schematics": "./schematics/collection.json",
   "exports": {
+    "./package.json": "./package.json",
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
@@ -223,6 +227,7 @@
   ],
   "files": [
     "dist",
+    "schematics/*.json",
     "README.md",
     "LICENSE",
     "docs/compatibility.md",
