@@ -208,3 +208,4 @@ export * from "./engine/unique-query.js";
 export * from "./engine/json-limits.js";
 export * from "./engine/persisted-query.js";
 export * from "./engine/socket-schema.js";
+export * from "./engine/outbound-address.js";
