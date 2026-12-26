@@ -1,4 +1,8 @@
 {
+  "plugin-sdk": {
+    "entries": ["plugin-sdk"],
+    "dependencies": []
+  },
   "engine": {
     "entries": [
       "index"

@@ -137,3 +137,4 @@ export * from "./policy-crd.js";
 export * from "./hpa.js";
 export * from "./keda.js";
 export * from "./policy-action.js";
+export * from "./plugin-sdk.js";
