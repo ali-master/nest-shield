@@ -62,7 +62,19 @@ export class RateLimitService {
           Math.max(1, Math.ceil((blocked?.msBeforeNext || 1000) / 1000)),
         );
       }
-      const res = await limiter.consume(key, 1);
+      let cost: number;
+      try {
+        const { cost: configured = 1 } = mergedConfig;
+        cost = typeof configured === "function" ? configured(context) : configured;
+        if (!Number.isSafeInteger(cost) || cost <= 0) throw new RangeError();
+      } catch {
+        this.metricsService.increment("rate_limit_invalid_cost", 1, {
+          path: context.path,
+          method: context.method,
+        });
+        throw new ServiceUnavailableException("Invalid rate limit cost");
+      }
+      const res = await limiter.consume(key, cost);
       const remaining = Math.max(0, res.remainingPoints);
       const reset = Date.now() + res.msBeforeNext;
       const response = context.response?.raw || context.response;
@@ -78,7 +90,7 @@ export class RateLimitService {
               (!successful && mergedConfig.skipFailedRequests))
           ) {
             void limiter
-              .reward(key, 1)
+              .reward(key, cost)
               .catch(() => this.metricsService.increment("rate_limit_refund_error"));
           }
         });
@@ -99,7 +111,8 @@ export class RateLimitService {
         },
       };
     } catch (error) {
-      if (error instanceof RateLimitException) throw error;
+      if (error instanceof RateLimitException || error instanceof ServiceUnavailableException)
+        throw error;
       // `rate-limiter-flexible` rejects with a RateLimiterRes when the limit is
       // exhausted (or the key is blocked); any other rejection is a backend error.
       if (error instanceof RateLimiterRes) {

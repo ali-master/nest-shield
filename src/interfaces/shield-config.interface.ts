@@ -73,6 +73,8 @@ export interface IRateLimitConfig {
   enabled: boolean;
   points: number;
   duration: number;
+  /** Positive safe integer per request. Defaults to one. */
+  cost?: number | ((context: IProtectionContext) => number);
   blockDuration?: number;
   keyGenerator?: (context: any) => string;
   skipSuccessfulRequests?: boolean;
