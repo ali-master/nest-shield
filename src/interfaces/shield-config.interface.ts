@@ -1,3 +1,5 @@
+import type { Tracer } from "@opentelemetry/api";
+
 export interface IShieldConfig {
   global?: IGlobalProtectionConfig;
   storage?: IStorageConfig;
@@ -11,6 +13,8 @@ export interface IShieldConfig {
 }
 
 export interface IGlobalProtectionConfig {
+  /** Application-owned OpenTelemetry tracer for HTTP admission decisions. */
+  tracer?: Tracer;
   enabled: boolean;
   excludePaths?: string[] | RegExp[];
   includePaths?: string[] | RegExp[];

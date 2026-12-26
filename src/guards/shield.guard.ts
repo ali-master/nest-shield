@@ -1,3 +1,4 @@
+import { observeGuard } from "../observability/decision.js";
 import type {
   ExecutionContext,
   CanActivate,
@@ -235,6 +236,12 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
    */
   async canActivate(context: ExecutionContext): Promise<boolean> {
     if (context.getType() !== "http") return true;
+    const tracer = this.config.global?.tracer;
+    if (tracer) return observeGuard(context, () => this.checkRequest(context), tracer);
+    return this.checkRequest(context);
+  }
+
+  private async checkRequest(context: ExecutionContext): Promise<boolean> {
     if (this.shutdown.isShutdownInProgress())
       throw new OverloadException("Server is shutting down");
     const request = context.switchToHttp().getRequest();
