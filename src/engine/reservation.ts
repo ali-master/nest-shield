@@ -6,10 +6,10 @@ export interface ReserveLimit {
   limit: number;
   windowMs: number;
 }
-interface Balance {
+export interface Balance {
   used: number;
   until: number;
-  holds: { token: string; units: number; expiry: number }[];
+  holds: { token: string; count: number; units: number; expiry: number }[];
 }
 export class Reservations {
   constructor(protected readonly state: AtomicState) {}
@@ -33,7 +33,7 @@ export class Reservations {
         if (expiry > row.until || row.used + units > positive(limit, "limit"))
           throw new BudgetExceeded("reservation", row.until - now);
         row.used += units;
-        row.holds.push({ token, units, expiry });
+        row.holds.push({ token, count: keys.length, units, expiry });
         return { value: row, until: row.until };
       });
       return { writes, result: { token, keys, expiry } };
