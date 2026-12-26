@@ -25,3 +25,9 @@ Each immutable event includes a millisecond timestamp, controller and method nam
 Create `const alerts = new AlertCorrelation(60000, 1000)` per process. Call `const report = alerts.record("payments", "critical", "timeout")` before dispatch. Send when report.notify is true. The report includes the fixed window start, total occurrences and a detached count per alert code.
 
 Service and severity define a group. A new code or severity still notifies, while repeats within that group's window increment counts silently. Use stable codes without identifiers. At the configured maximum distinct active alerts (default 1,000), new codes throw BudgetExceeded. Fall back to your normal delivery path on overflow.
+
+## Root cause analysis
+
+Run `likelyCauses(health, "api", incidentAt, [{service: "db", at: incidentAt - 300}], 60000)` with a DependencyHealth instance sampled at incident time and timestamped failure events. Times are milliseconds. The optional lookback defaults to one minute and includes both boundaries.
+
+Only down services on the dependency path, including the target, qualify. Rankings use matching event count, sampled failure fraction, earliest event and service name. The result includes supporting counts and times. Empty results mean no qualifying health evidence. Check traces before acting since correlation cannot prove causality.
