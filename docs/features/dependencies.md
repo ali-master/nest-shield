@@ -43,3 +43,7 @@ Wrap one trusted dependency per key. The optional second argument replaces the n
 ## Axios
 
 For Nest `HttpService` import `shieldHttp` from the package root. Use `http.get(url).pipe(shieldHttp({ key: "inventory", pool, budget, timeoutMs: 1500 }))`. Supply the shared limits from the fetch example. Each subscription acquires capacity and charges independently. The operator times out the first response and releases on completion, error or unsubscribe. Place retries outside this operator to charge each attempt. Stream response bodies require separate lifetime management. Install compatible `@nestjs/axios` and `axios` packages in the host.
+
+## Server-sent events
+
+Return `boundedEvents(pool, userId, 120_000, () => events$)` from an `@Sse` handler. A shared `ConcurrencyLimit` controls both total and per-user connections. Acquisition happens on subscription before opening the source. Over-capacity subscriptions error. The stream completes at the absolute lifetime, even when idle. Disconnects, source errors and expiry release capacity. Supply a cold observable with resource teardown and enforce a separate connection-attempt budget for reconnecting clients.

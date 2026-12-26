@@ -154,7 +154,7 @@ Use dependency health to shed optional work, serve stale reads and control outbo
 - [x] 15. **Request hedging** — Send bounded parallel attempts for slow, safe reads.
 - [x] 57. **Fetch** — Protect native outbound fetch requests.
 - [x] 56. **Axios** — Protect outgoing NestJS HttpService requests.
-- [ ] 62. **Server-sent events** — Bound concurrent streams and connection lifetime.
+- [x] 62. **Server-sent events** — Bound concurrent streams and connection lifetime.
 - [ ] 60. **NestJS Terminus** — Expose a NestShield health indicator.
 
 ## 2.4.0 · Messaging and database capacity · Planned
