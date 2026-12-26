@@ -159,3 +159,4 @@ export * from "./duplicate-wait.js";
 export * from "./shared-coalescing.js";
 export * from "./server-clock.js";
 export * from "./last-good.js";
+export * from "./policy-watch.js";
