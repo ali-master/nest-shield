@@ -243,18 +243,20 @@ Critical priority.
 - [x] 99. **Redis Cluster & Sentinel Support** — Route distributed operations through Cluster and Sentinel during failover.
 - [x] 100. **Storage Failure Policies** — Select fail-open, fail-closed or emergency capacity per policy.
 
-## 2.8.0 · Advanced rate limiting · Planned
+## 2.8.0 · Advanced rate limiting · Released
+
+See the [integration guide](docs/features/algorithms.md).
 
 Critical priority.
 
-- [ ] 101. **Sliding Window Log** — Enforce an exact rolling window.
-- [ ] 102. **Sliding Window Counter** — Approximate a rolling window with bounded counter storage.
-- [ ] 103. **Token Bucket** — Allow bursts with configurable replenishment.
-- [ ] 104. **Leaky Bucket** — Pace outgoing work at a fixed rate.
-- [ ] 105. **GCRA Algorithm** — Control request spacing with a theoretical arrival time.
-- [ ] 106. **Composite Rate Limiting** — Combine multiple algorithms for one endpoint.
-- [ ] 107. **Response-Based Charging** — Calculate cost from response status, size or duration.
-- [ ] 108. **Quota Borrowing** — Lend unused tenant allowances within configured limits.
+- [x] 101. **Sliding Window Log** — Enforce an exact rolling window.
+- [x] 102. **Sliding Window Counter** — Approximate a rolling window with bounded counter storage.
+- [x] 103. **Token Bucket** — Allow bursts with configurable replenishment.
+- [x] 104. **Leaky Bucket** — Pace outgoing work at a fixed rate.
+- [x] 105. **GCRA Algorithm** — Control request spacing with a theoretical arrival time.
+- [x] 106. **Composite Rate Limiting** — Combine multiple algorithms for one endpoint.
+- [x] 107. **Response-Based Charging** — Calculate cost from response status, size or duration.
+- [x] 108. **Quota Borrowing** — Lend unused tenant allowances within configured limits.
 
 ## 2.9.0 · Reliable delivery and persistence · Planned
 

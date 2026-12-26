@@ -1,5 +1,34 @@
 # NestShield changelog
 
+## [2.8.0](https://github.com/ali-master/nest-shield/releases/tag/2.8.0) — Advanced rate limiting
+
+Choose an admission algorithm per workload and charge according to actual response characteristics.
+
+### Added
+
+- **Sliding Window Log** — Enforce an exact rolling window.
+- **Sliding Window Counter** — Approximate a rolling window with bounded counter storage.
+- **Token Bucket** — Allow bursts with configurable replenishment.
+- **Leaky Bucket** — Pace outgoing work at a fixed rate.
+- **GCRA Algorithm** — Control request spacing with a theoretical arrival time.
+- **Composite Rate Limiting** — Combine multiple algorithms for one endpoint.
+- **Response-Based Charging** — Calculate cost from response status, size or duration.
+- **Quota Borrowing** — Lend unused tenant allowances within configured limits.
+
+### Integration and compatibility
+
+The new algorithms hold local state. Their counters are independent of the distributed ledger.
+
+### Upgrade notes
+
+Keep a limiter instance per policy. Use the exact log for strict rolling windows and a bounded counter for lower memory use. Configure borrowing ceilings before sharing spare capacity.
+
+### Verification
+
+The source candidate passed 412 tests and 12 Nest application checks across Express and Fastify on Node and Bun.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.8.0/docs/features/algorithms.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.7.0...2.8.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.8.0)
+
 ## [2.7.0](https://github.com/ali-master/nest-shield/releases/tag/2.7.0) — Distributed protection
 
 Coordinate admission, capacity and retry decisions across application replicas with a shared Redis backend.

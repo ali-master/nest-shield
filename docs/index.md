@@ -27,6 +27,7 @@ Welcome to the NestShield documentation! This comprehensive guide will help you 
 - [**Messaging and database capacity**](./features/workers.md) - Protect message handlers, workers, queries and connections with the shared admission controls.
 - [**Operational insights**](./features/operations.md) - Measure reliability, inspect decisions, investigate correlated failures and estimate future capacity and avoided costs.
 - [**Distributed protection**](./features/distributed.md) - 2.7.0
+- [**Advanced rate limiting**](./features/algorithms.md) - 2.8.0
 - [**Testing, setup and migration**](./features/tooling.md) - Make policies reproducible under test, then automate diagnosis, installation, linting and migration.
 - [**Release checks for 2.1.0 through 2.6.0**](./release-verification-2.x.md) - Review all 46 implementation and test pairs, package checks and integration limits.
 - [**Release checks and feature commits**](./release-verification.md) - Review local candidates from 1.4.0 through 2.0.0 and the Policy Studio preview.
