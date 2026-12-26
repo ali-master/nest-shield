@@ -46,3 +46,8 @@ This measures admitted work, including downstream failures. Sum the record units
 ## Calendar periods
 
 Set a quota rule's `period` to `"daily"`, `"weekly"` or `"monthly"` instead of milliseconds. Reset times use UTC midnight, Monday for weeks and the first day for months. A request at the exact boundary belongs to the new period. `resetAt` is an absolute Unix timestamp in milliseconds. There is no background reset job.
+
+
+## Rollover
+
+Set `rollover: 20` to carry up to 20 unused base units into the next period. Omit to disable. The smaller of the old and new caps applies. The returned `limit` includes `carried`. Reservations spend the base allocation first. Carried credits never roll twice. A missed full period forfeits the balance. Fixed windows with eligible carry stay aligned to the original boundary. The ledger keeps eligible counters until the carry expires, even under capacity pressure.

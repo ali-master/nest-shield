@@ -117,3 +117,23 @@ it.each([
     clock.mockRestore();
   }
 });
+
+it("carries unused base units once, capped and retained during capacity pressure", () => {
+  const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
+  try {
+    const ledger = new QuotaLedger(1);
+    const rule = { ...rules[0], period: 100, limit: 10, rollover: 4 };
+    const charge = (units: number) => ledger.consume(subject, [rule], units)[0];
+    expect(charge(3).limit).toBe(10);
+    clock.mockReturnValue(1110);
+    expect(() => ledger.consume({ ...subject, user: "unrelated" }, [rule])).toThrow("capacity");
+    expect(charge(9)).toMatchObject({ limit: 14, carried: 4, resetAt: 1200 });
+    expect(charge(1).carried).toBe(4);
+    clock.mockReturnValue(1200);
+    expect(charge(8).carried).toBe(0);
+    clock.mockReturnValue(1500);
+    expect(charge(10).carried).toBe(0);
+  } finally {
+    clock.mockRestore();
+  }
+});
