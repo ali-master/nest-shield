@@ -5,6 +5,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
+    "studio": "node dist/policy-studio.js",
     "start:bun": "bun dist/main.js",
     "start:dev": "npm run build && node --watch dist/main.js",
     "start:debug": "npm run build && node --inspect --watch dist/main.js",

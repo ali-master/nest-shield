@@ -49,6 +49,9 @@ export class PolicyRuntime {
     }
   }
 
+  get sequenceNumber() {
+    return this.sequence;
+  }
   snapshot() {
     return {
       sequence: this.sequence,

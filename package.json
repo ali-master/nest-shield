@@ -48,6 +48,7 @@
     "build:all": "npm run build && npm run build --workspace playground",
     "typecheck:all": "npm run typecheck && npm run typecheck --workspace playground",
     "lint:all": "vp lint src test playground/src scripts",
+    "test:studio": "npm run build:all && node scripts/check-studio.mjs",
     "test:package": "npm run build && node scripts/check-package.mjs"
   },
   "dependencies": {
@@ -100,7 +101,8 @@
     "@grpc/proto-loader": "^0.8.1",
     "@nestjs/microservices": "^12.7.6",
     "ai": "^7.1.20",
-    "@modelcontextprotocol/sdk": "^1.32.3"
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "playwright": "^1.66.1"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -220,6 +222,7 @@
     "docs/features/policies.md",
     "docs/features/ai.md",
     "dashboards/*.json",
+    "dashboards/policies.html",
     "ROADMAP.md"
   ],
   "overrides": {
