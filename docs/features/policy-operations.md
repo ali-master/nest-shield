@@ -9,3 +9,7 @@ Use `new PolicyRepository(state, "orders")` with a dedicated Redis namespace, pe
 ## Policy Distribution
 
 Call `channel.publish(version, expectedGeneration)` on a trusted control node. Generation starts at zero and increases even on rollback. Poll `channel.sync(rev => install(rev.policy))` on each worker at startup and periodically. Install synchronously. A failed install is retried next poll. Polling converges to the latest revision and can skip intermediate deployments.
+
+## Policy Diff
+
+Use `diffPolicy(before, after)` on two documents. Both are validated first. Each result includes the ID, kind, and the previous and next rule when present. Results are ordered by ID and ignore rule reordering. A rename appears as removal and addition.
