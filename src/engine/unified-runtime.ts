@@ -5,6 +5,7 @@ export class UnifiedRuntime {
   constructor(
     readonly book:
       | Pick<PolicyBook, "resolve">
+      | import("./last-good.js").LastGoodPolicy
       | ReturnType<typeof import("./compiled-policy.js").compileProtection>
       | import("./async-resolution.js").AsyncPolicies,
     readonly ledger: Pick<QuotaLedger, "consume"> | Pick<DistributedQuotaLedger, "consume">,
