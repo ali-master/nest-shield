@@ -52,3 +52,4 @@ export * from "./engine/concurrency.js";
 export * from "./engine/fair-queue.js";
 export * from "./engine/backpressure.js";
 export * from "./engine/burst.js";
+export * from "./engine/dynamic.js";
