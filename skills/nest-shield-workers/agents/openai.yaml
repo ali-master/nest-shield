@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestShield Workers and Databases"
+  short_description: "Protect broker consumers, queries and transactions"
+  default_prompt: "Use $nest-shield-workers to keep a worker backlog from exhausting the database pool."
