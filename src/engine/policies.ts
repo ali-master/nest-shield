@@ -85,7 +85,21 @@ export class PolicyBook {
   clearCanary() {
     this.canary = undefined;
   }
+  private temporary?: { expiresAt: number; policy: PolicyDocument };
+  override(policy: PolicyDocument, ttlMs: number) {
+    const expiresAt = positive(Date.now() + positive(ttlMs, "ttlMs"), "expiresAt");
+    this.temporary = { expiresAt, policy: validatePolicy(policy) };
+    return expiresAt;
+  }
+  clearOverride() {
+    this.temporary = undefined;
+  }
   resolve(subject: QuotaSubject) {
+    if (this.temporary) {
+      if (this.temporary.expiresAt > Date.now())
+        return { source: "override", ...structuredClone(this.temporary) } as const;
+      this.clearOverride();
+    }
     const roll = this.canary;
     if (roll) {
       const key = JSON.stringify([roll.salt, roll.by, identity(subject[roll.by] ?? "")]);
@@ -126,6 +140,7 @@ export class PolicyBook {
     const revision = { version: this.version + 1, at: Date.now(), policy, restoredFrom };
     this.revisions.push(revision);
     this.clearCanary();
+    this.clearOverride();
     if (this.revisions.length > this.capacity) this.revisions.shift();
     return this.current;
   }
