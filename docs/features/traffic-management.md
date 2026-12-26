@@ -19,3 +19,9 @@ Use PriorityQueueWithAging(ageMs) for queued work. Priorities range from 0 to 10
 Use `new ReservedSlots(total, reserved).run(isPremium, work)`. Standard work cannot occupy reserved slots. Premium work can borrow ordinary slots. Overflow rejects immediately and completion releases the slot even when work fails.
 
 [Executable example](../../test/engine/reserved-pool.spec.ts)
+
+## 238. Latency-Aware Load Shedding
+
+Call latencyPressure(samplesMs, p95Limit, p99Limit) over a recent window. Shed optional requests when shed is true. Nearest-rank percentiles use a sorted copy. Small windows amplify individual spikes.
+
+[Executable example](../../test/engine/latency-shed.spec.ts)
