@@ -93,7 +93,10 @@
     "@opentelemetry/sdk-trace": "3.2.0",
     "@opentelemetry/exporter-trace-otlp-http": "0.303.0",
     "graphql": "^16.15.0",
-    "socket.io-client": "^4.8.4"
+    "socket.io-client": "^4.8.4",
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
+    "@nestjs/microservices": "^12.7.6"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
