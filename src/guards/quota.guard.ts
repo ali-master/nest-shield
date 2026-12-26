@@ -3,6 +3,15 @@ import type { QuotaLedger, QuotaSubject, QuotaRule } from "../engine/quotas.js";
 import { ShieldException } from "../core/exceptions.js";
 import { BudgetExceeded } from "../engine/window.js";
 
+import { SetMetadata } from "@nestjs/common";
+import { composePolicy, validatePolicy } from "../engine/policies.js";
+import type { PolicyDocument } from "../engine/policies.js";
+
+const key = Symbol("quota.policy");
+export function QuotaPolicy(policy: PolicyDocument) {
+  return SetMetadata(key, validatePolicy(policy));
+}
+
 export class QuotaGuard implements CanActivate {
   constructor(
     private readonly ledger: QuotaLedger,
@@ -13,9 +22,13 @@ export class QuotaGuard implements CanActivate {
     },
   ) {}
   canActivate(ctx: ExecutionContext) {
-    const { subject, rules, units } = this.resolve(ctx);
     try {
-      this.ledger.consume(subject, rules, units);
+      const { subject, rules, units } = this.resolve(ctx);
+      const controller: PolicyDocument | undefined = Reflect.getMetadata(key, ctx.getClass());
+      const method: PolicyDocument | undefined = Reflect.getMetadata(key, ctx.getHandler());
+      const effective =
+        controller || method ? composePolicy({ rules }, controller, method).rules : rules;
+      this.ledger.consume(subject, effective, units);
     } catch (error) {
       if (error instanceof BudgetExceeded)
         throw new ShieldException(

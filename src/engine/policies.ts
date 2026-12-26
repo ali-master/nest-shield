@@ -177,3 +177,15 @@ function conflicts(doc: PolicyDocument) {
   });
   return issues;
 }
+
+export function composePolicy(
+  module: PolicyDocument,
+  controller?: PolicyDocument,
+  method?: PolicyDocument,
+): PolicyDocument {
+  const merged = new Map<string, QuotaRule>();
+  for (const layer of [module, controller, method]) {
+    if (layer) for (const rule of validatePolicy(layer).rules) merged.set(rule.id, rule);
+  }
+  return validatePolicy({ rules: [...merged.values()] });
+}
