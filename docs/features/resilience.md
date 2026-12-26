@@ -133,3 +133,72 @@ The outer decorator runs first. Here the deadline covers the queue, both attempt
 - `getShieldSignal()` reads the current signal across asynchronous calls and returns undefined outside a protected scope. `getShieldSignal(other)` combines it with another signal. The earliest cancellation wins. Explicitly pass the result to Fetch, database drivers and other cooperating operations.
 - A deadline stops waiting and requests cancellation. It cannot interrupt synchronous JavaScript, roll back writes or force an uncooperative driver to stop. HTTP disconnects require the application to pass a cancellation signal. A circuit breaker timeout is separate.
 - Nest's scheduler also exports a decorator called `Timeout`. Alias the NestShield import when using both.
+
+## Request coalescing
+
+Authorize each caller **before** entering the coalesced method. Only the first matching call runs its method body. A follower skips that body and receives the same result or failure. Authorization inside the loader cannot protect followers.
+
+```ts
+import { RequestCoalescer } from "@usex/nest-shield";
+
+interface Item {
+  readonly id: string;
+  readonly price: number;
+}
+
+const reads = new RequestCoalescer<Item>();
+
+export function readAuthorizedItem(
+  accessScope: string,
+  itemId: string,
+  locale: string,
+  load: (signal: AbortSignal) => Promise<Item>,
+  caller?: AbortSignal,
+) {
+  return reads.read(
+    { scope: accessScope, key: JSON.stringify(["item", itemId, locale]) },
+    load,
+    caller,
+  );
+}
+```
+
+- `scope` and `key` are mandatory non-blank strings. NestShield compares them separately. Derive the scope from trusted server-side identity, tenant and permissions. Include the user identity when responses are personalized. Never use an unverified header as proof of access.
+- The key must distinguish every input affecting the read, including operation, filter, locale and projection. If the access boundary or equivalence is uncertain, perform separate reads.
+- The loader receives a shared signal. An individual caller can stop waiting by cancelling its own signal. The last cancellation aborts the shared signal and removes the entry. Pass the shared signal to the dependency. Capturing the first caller's personal signal in the loader can interrupt other readers.
+- Completion and failure both remove the entry. A later call starts fresh. This is in-flight sharing with no cache or cross-process coordination. Results are shared by reference. Return immutable data or copy it before per-caller changes. Do not share writes, streams, raw Fetch responses, request objects or response objects.
+
+## Combining all five protections
+
+```ts
+import { ServiceUnavailableException } from "@nestjs/common";
+import {
+  Bulkhead, Coalesce, Retry, RetryBudget, Timeout, getShieldSignal,
+} from "@usex/nest-shield";
+
+const budget = new RetryBudget({ maxRetries: 10, windowMs: 10_000 });
+
+export class ProductReader {
+  // The caller has already authorized this scope and product.
+  @Timeout(2000)
+  @Coalesce((scope: string, id: string) => ({ scope, key: id }))
+  @Retry({ attempts: 3, delayMs: 50, budget })
+  @Bulkhead({ maxConcurrent: 8, maxQueue: 16 })
+  async read(scope: string, id: string) {
+    const url = new URL("https://catalog.example/products/" + encodeURIComponent(id));
+    url.searchParams.set("scope", scope);
+    const response = await fetch(url, { signal: getShieldSignal() });
+    if (response.status === 503) throw new ServiceUnavailableException();
+    if (!response.ok) throw new Error("Cannot load product");
+    return response.json();
+  }
+}
+```
+
+Each caller has two seconds. Concurrent reads with the same authorized scope and product join one operation. Only the leader runs the retry sequence. Each extra attempt spends one shared retry slot, and each actual call competes for a bulkhead slot. A caller that times out leaves other readers running. To cap the total lifetime of shared work as well, place another `@Timeout` immediately below `@Coalesce`.
+
+The method decorators preserve the original method name and Nest metadata. Their order is significant. The existing `@CircuitBreaker` is an HTTP interceptor policy. To protect a service call with a circuit outside an HTTP handler, use `CircuitBreakerService.execute` around that call.
+
+## Verification
+
+Run `npm run test:unit` for policy tests or `npm test` for the whole suite. Run `npm run test:package` to install the packed library into independent NestJS 10, 11 and 12 applications on Express and Fastify. The consumer checks compose all five protections on an injected provider, exercise a transient failure and verify the shared retry count. Set `SHIELD_TEST_BUN=1` to repeat the runtime checks on Bun.

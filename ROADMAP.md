@@ -1,6 +1,6 @@
 # NestShield roadmap
 
-The numbers are stable feature IDs. A checked box means the implementation, tests and documentation are in the repository. Release status is tracked separately. Each numbered release targets a separate npm publication of `@usex/nest-shield`. Versions after 1.1.0 are planning targets.
+The numbers are stable feature IDs. A checked box means the implementation, tests and documentation are in the repository. Release status is tracked separately. Each numbered release targets a separate npm publication of `@usex/nest-shield`. Versions after 1.2.0 are planning targets.
 
 ## Delivery order
 
@@ -40,7 +40,7 @@ See the [resilience guide](docs/features/resilience.md) for provider examples an
 - [x] 12. **Retry policy** — Retry eligible operations with bounded exponential backoff and jitter.
 - [x] 13. **Retry budget** — Cap additional attempts during sustained failures.
 - [x] 14. **Timeout and cancellation** — Propagate deadlines through AbortSignal to cooperating operations.
-- [ ] 16. **Request coalescing** — Share one in-flight operation across equivalent, authorized reads.
+- [x] 16. **Request coalescing** — Share one in-flight operation across equivalent, authorized reads.
 
 ## 1.3.0 · Observability and API documentation
 
