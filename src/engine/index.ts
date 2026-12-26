@@ -221,3 +221,4 @@ export * from "./gateway-binding.js";
 export * from "./terraform.js";
 export * from "./open-feature.js";
 export * from "./policy-types.js";
+export * from "./openapi-import.js";

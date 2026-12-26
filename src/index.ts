@@ -256,3 +256,4 @@ export * from "./engine/gateway-binding.js";
 export * from "./engine/terraform.js";
 export * from "./engine/open-feature.js";
 export * from "./engine/policy-types.js";
+export * from "./engine/openapi-import.js";
