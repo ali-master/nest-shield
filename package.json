@@ -1,6 +1,6 @@
 {
   "name": "@usex/nest-shield",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Enterprise-grade overload protection and traffic management for NestJS applications with distributed rate limiting, circuit breakers, and comprehensive monitoring",
   "license": "MIT",
   "url": "https://github.com/ali-master/nest-shield#readme",
@@ -91,7 +91,12 @@
     "@nestjs/platform-socket.io": "12.7.6",
     "@types/nodemailer": "^8.0.2",
     "@opentelemetry/sdk-trace": "3.2.0",
-    "@opentelemetry/exporter-trace-otlp-http": "0.303.0"
+    "@opentelemetry/exporter-trace-otlp-http": "0.303.0",
+    "graphql": "^16.15.0",
+    "socket.io-client": "^4.8.4",
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
+    "@nestjs/microservices": "^12.7.6"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -207,6 +212,7 @@
     "docs/features/rate-limiting.md",
     "docs/features/resilience.md",
     "docs/features/observability.md",
+    "docs/features/transports.md",
     "dashboards/*.json",
     "ROADMAP.md"
   ],

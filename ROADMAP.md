@@ -1,6 +1,6 @@
 # NestShield roadmap
 
-The numbers are stable feature IDs. A checked box means the implementation, tests and documentation are in the repository. Release status is tracked separately. Each numbered release targets a separate npm publication of `@usex/nest-shield`. Versions after 1.3.0 are planning targets.
+The numbers are stable feature IDs. A checked box means the implementation, tests and documentation are in the repository. Release status is tracked separately. Each numbered release targets a separate npm publication of `@usex/nest-shield`. See [the changelog](./CHANGELOG.md) for released versions.
 
 ## Delivery order
 
@@ -52,11 +52,13 @@ See the [integration guide](docs/features/observability.md) for setup and verifi
 - [x] 61. **Swagger integration** — Document applicable quota headers and 429 and 503 responses.
 - [x] 82. **Protection coverage report** — Identify unprotected routes and explicit bypasses.
 
-## 1.4.0 · NestJS transports
+## 1.4.0 · NestJS transports · Released
 
-- [ ] 51. **GraphQL protection** — Limit operation depth, complexity and resolver usage.
-- [ ] 52. **WebSocket protection** — Limit connections, messages and events per identity.
-- [ ] 53. **gRPC protection** — Apply policies to unary calls and streams.
+See the [integration guide](docs/features/transports.md) for setup and limitations.
+
+- [x] 51. **GraphQL protection** — Limit operation depth, complexity and resolver usage.
+- [x] 52. **WebSocket protection** — Limit connections, messages and events per identity.
+- [x] 53. **gRPC protection** — Apply policies to unary calls and streams.
 
 ## 1.5.0 · Tenant quotas and metering
 

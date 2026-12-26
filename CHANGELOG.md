@@ -1,5 +1,21 @@
 # NestShield changelog
 
+## [1.4.0](https://github.com/ali-master/nest-shield/releases/tag/1.4.0) — NestJS transports
+
+Apply admission controls beyond HTTP to GraphQL operations, WebSocket events and gRPC calls.
+
+### Added
+
+- **GraphQL protection** — Limit operation depth, complexity and resolver usage.
+- **WebSocket protection** — Limit connections, messages and events per identity.
+- **gRPC protection** — Apply policies to unary calls and streams.
+
+### Upgrade notes
+
+Configure identities and quotas for each transport. Set GraphQL complexity limits before resolver work, release socket capacity on disconnect and test unary calls separately from streams.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/1.4.0/docs/features/transports.md) · [All changes](https://github.com/ali-master/nest-shield/compare/1.3.0...1.4.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/1.4.0)
+
 ## [1.3.0](https://github.com/ali-master/nest-shield/releases/tag/1.3.0) — Observability and API documentation
 
 Follow an admission decision from a Nest handler to its trace, audit history, Grafana charts and OpenAPI documentation.

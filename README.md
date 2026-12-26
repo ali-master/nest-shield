@@ -547,6 +547,10 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
+### 1.4.0
+
+[NestJS transports](./docs/features/transports.md) — Protect GraphQL operations and resolvers, Socket.IO connections and events, and unary and streaming gRPC calls.
+
 ### 1.3.0
 
 [Trace guard decisions and inspect HTTP coverage](./docs/features/observability.md) with an application-supplied OpenTelemetry tracer, a bounded audit log and two Grafana dashboards for [traffic](./dashboards/nestshield-traffic.json) and [recovery](./dashboards/nestshield-recovery.json).
