@@ -274,3 +274,4 @@ export * from "./engine/hono.js";
 export * from "./engine/elysia.js";
 export * from "./engine/edge.js";
 export * from "./engine/sidecar.js";
+export * from "./engine/control-api.js";

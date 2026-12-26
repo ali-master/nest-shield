@@ -238,3 +238,4 @@ export * from "./hono.js";
 export * from "./elysia.js";
 export * from "./edge.js";
 export * from "./sidecar.js";
+export * from "./control-api.js";

@@ -5,6 +5,7 @@
   "elysia": {"entries":["elysia"],"dependencies":[],"symbol":"elysiaProtection"},
   "edge": {"entries":["edge"],"dependencies":[],"symbol":"edgeProtection"},
   "sidecar": {"entries":["sidecar"],"dependencies":[],"symbol":"protectionSidecar"},
+  "control-plane": {"entries":["control-api"],"dependencies":[],"symbol":"controlApi"},
   "plugin-sdk": {
     "entries": ["plugin-sdk"],
     "dependencies": []
