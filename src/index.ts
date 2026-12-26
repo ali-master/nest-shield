@@ -179,3 +179,4 @@ export * from "./engine/protection-pipeline.js";
 export * from "./engine/reservation.js";
 export * from "./engine/settlement.js";
 export * from "./engine/atomic-admission.js";
+export * from "./engine/decision-scope.js";

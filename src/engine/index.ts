@@ -145,3 +145,4 @@ export * from "./protection-pipeline.js";
 export * from "./reservation.js";
 export * from "./settlement.js";
 export * from "./atomic-admission.js";
+export * from "./decision-scope.js";
