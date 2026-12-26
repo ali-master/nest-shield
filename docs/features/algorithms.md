@@ -15,3 +15,7 @@ For strict rolling limits use `new SlidingWindowLog(100, 60000)`. Each consume c
 ## Sliding Window Counter
 
 Use `new SlidingWindowCounter(1000, 60000)` to retain two epoch-aligned buckets per key. A consume adds the current window to the overlapping fraction of the previous window and returns whole remaining units. The estimate assumes uniform traffic in the prior window and may overcount or undercount clustered requests.
+
+## Leaky Bucket
+
+Use `const out = new LeakyBucket(50, 100)` and `await out.run(send, signal)` to start at most one operation every 50 ms, with 100 pending entries. Each bucket owns one FIFO queue. The first call can start immediately. Cancellation before dispatch skips work. Started requests can overlap. Use a concurrency limit inside send to cap active calls.
