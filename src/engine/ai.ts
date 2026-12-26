@@ -234,3 +234,58 @@ export async function providerFailover<T>(
   }
   throw new TypeError("Missing provider");
 }
+
+export class AgentBudget {
+  readonly signal: AbortSignal;
+  private readonly deadline: number;
+  private steps: number;
+  private tools: number;
+  constructor(
+    options: { maxSteps: number; maxTools: number; durationMs: number },
+    signal?: AbortSignal,
+  ) {
+    this.steps = positive(options.maxSteps, "maxSteps");
+    this.tools = positive(options.maxTools, "maxTools");
+    const duration = positive(options.durationMs, "durationMs");
+    if (duration > 2147483647) throw new RangeError("Invalid duration");
+    this.deadline = performance.now() + duration;
+    const timeout = AbortSignal.timeout(duration);
+    this.signal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  }
+
+  step<T>(run: (signal: AbortSignal) => Promise<T>) {
+    return this.invoke("steps", run);
+  }
+  tool<T>(run: (signal: AbortSignal) => Promise<T>) {
+    return this.invoke("tools", run);
+  }
+
+  private async invoke<T>(
+    kind: "steps" | "tools",
+    run: (signal: AbortSignal) => Promise<T>,
+  ): Promise<T> {
+    this.signal.throwIfAborted();
+    if (performance.now() >= this.deadline) throw new BudgetExceeded("duration");
+    if (!this[kind]) throw new BudgetExceeded(kind);
+    this[kind]--;
+    let abort!: () => void;
+    const cancelled = new Promise<never>((_, reject) => {
+      abort = () => reject(this.signal.reason);
+      this.signal.addEventListener("abort", abort, { once: true });
+    });
+    try {
+      const result = await Promise.race([
+        cancelled,
+        Promise.resolve().then(() => {
+          this.signal.throwIfAborted();
+          return run(this.signal);
+        }),
+      ]);
+      this.signal.throwIfAborted();
+      if (performance.now() >= this.deadline) throw new BudgetExceeded("duration");
+      return result;
+    } finally {
+      this.signal.removeEventListener("abort", abort);
+    }
+  }
+}
