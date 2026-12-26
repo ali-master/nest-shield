@@ -103,3 +103,4 @@ export * from "./engine/outbox.js";
 export * from "./engine/delivery.js";
 export * from "./engine/webhook-signing.js";
 export * from "./engine/dead-letters.js";
+export * from "./engine/inbox.js";
