@@ -218,6 +218,7 @@
     "docs/features/transports.md",
     "docs/features/quotas.md",
     "docs/features/policies.md",
+    "docs/features/ai.md",
     "dashboards/*.json",
     "ROADMAP.md"
   ],

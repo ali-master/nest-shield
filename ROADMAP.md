@@ -88,7 +88,9 @@ See the [integration guide](docs/features/policies.md) for setup and limitations
 - [x] 39. **Temporary overrides** — Expire exceptional rules automatically.
 - [x] 40. **Policy as code** — Validate JSON and YAML policies and define a rate limiting DSL.
 
-## 1.7.0 · AI workloads
+## 1.7.0 · AI workloads · Unreleased
+
+See the [integration guide](docs/features/ai.md) for setup and limitations.
 
 - [x] 71. **Token-based rate limiting** — Meter model input and output tokens.
 - [x] 72. **LLM cost budgets** — Enforce per-user and per-tenant spending limits.
