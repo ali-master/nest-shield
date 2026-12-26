@@ -194,7 +194,7 @@ Make policies reproducible under test, then automate diagnosis, installation, li
 - [x] 86. **Benchmark suite** — Measure overhead by protection mechanism.
 - [x] 81. **Shield Doctor** — Diagnose configuration and integration issues.
 - [x] 79. **NestShield CLI** — Generate configuration and inspect projects.
-- [ ] 80. **NestJS schematics** — Support setup through nest add.
+- [x] 80. **NestJS schematics** — Support setup through nest add.
 - [ ] 87. **ESLint plugin** — Detect incorrect decorator usage.
 - [ ] 88. **Migration assistant** — Help migrate from @nestjs/throttler.
 

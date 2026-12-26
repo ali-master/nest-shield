@@ -44,3 +44,9 @@ npx nestshield benchmark 10000
 ```
 
 init creates nestshield.json with a 100 per minute user quota and refuses to replace existing files. Pass a JSON file path after init, inspect or doctor to override the default. Inspect validates and summarizes the rules. Doctor also checks installed Nest dependencies. Benchmark accepts an iteration count. Output is JSON on stdout and invalid commands or failed checks exit nonzero. Load the policy explicitly with validatePolicy and map a trusted user identity before enforcing it.
+
+## NestJS schematics
+
+Run `nest add @usex/nest-shield` from the Nest project root. With the package already installed use `nest add @usex/nest-shield --skip-install`. The nest-add schematic reads the configured sourceRoot (default src), patches a named exported AppModule with literal @Module metadata and creates nestshield.json if absent. Existing imports and policy files are preserved.
+
+Registration starts with global.enabled set to false so installation cannot immediately block traffic. Install the integration peers listed by doctor, review defaults and enable protection explicitly. The JSON file is a policy template for a separate PolicyGuard. Dynamic imports metadata, aliased modules or alternative bootstrap layouts require manual setup.
