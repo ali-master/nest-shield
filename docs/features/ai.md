@@ -77,3 +77,21 @@ Create middleware per authenticated account and call. It clamps the provider's `
 ## Agent execution
 
 Create one `new AgentBudget({ maxSteps: 8, maxTools: 4, durationMs: 30_000 }, signal)` per run. Use `await budget.step(signal => plan(signal))` around every reasoning step and `await budget.tool(signal => execute(signal))` around each tool attempt. Both consume a slot before invoking the callback, including parallel and failed calls. Reaching one count limit blocks that kind of work. The shared deadline starts at construction. Forward `budget.signal` to nested operations and cancel on client disconnect. A timeout ends the caller's wait. Non-cooperative work can continue. This budget does not install hooks automatically.
+
+## MCP tools
+
+```ts
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpToolProtection } from "@usex/nest-shield";
+const tools = new McpToolProtection({
+  read: { maxConcurrent: 2, maxQueue: 5, rules: [
+    { id: "calls", by: ["tenant", "user", "operation"], limit: 30, period: 60_000 },
+  ] },
+});
+export function register(server: McpServer, principal: { tenant: string; user: string }) {
+  server.registerTool("read", {}, extra => tools.execute("read", principal,
+    async () => ({content: [{type: "text" as const, text: "ok"}]}), extra.signal));
+}
+```
+
+For a per-session server, capture the verified principal at registration. On a shared server derive it from authenticated request context on every invocation. Use the same protection instance across sessions. Unlisted tools fail closed. Each listed tool has an independent concurrency pool. Quotas charge after acquiring a slot. Include `operation` in the dimensions for per-tool quotas or omit it and use matching IDs for shared quotas. An optional second constructor argument supplies a shared ledger. Forward the cancellation signal to the underlying operation too. Authorize inputs separately and map internal errors to safe tool responses.

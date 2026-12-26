@@ -97,7 +97,7 @@ See the [integration guide](docs/features/policies.md) for setup and limitations
 - [x] 75. **Provider failover** — Retry eligible requests with approved fallback providers.
 - [x] 76. **Vercel AI SDK integration** — Connect model calls and usage reports to NestShield.
 - [x] 77. **Agent execution budgets** — Bound tool calls, steps and elapsed time.
-- [ ] 78. **MCP protection** — Apply quotas and concurrency limits to tool calls.
+- [x] 78. **MCP protection** — Apply quotas and concurrency limits to tool calls.
 
 ## 2.0.0 · Modular architecture and management dashboard
 
