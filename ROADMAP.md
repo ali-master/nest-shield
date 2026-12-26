@@ -343,7 +343,7 @@ High priority.
 - [x] 152. **Sequelize Integration** — Protect Sequelize queries and transactions.
 - [x] 153. **Query Fingerprinting** — Group similar queries without retaining sensitive values.
 - [x] 154. **N+1 Query Detection** — Find repeated query patterns within a request.
-- [ ] 155. **Transaction Budget** — Limit transaction duration, operations and resource use.
+- [x] 155. **Transaction Budget** — Limit transaction duration, operations and resource use.
 
 ## 2.15.0 · Event-driven architecture · Planned
 

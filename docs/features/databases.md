@@ -25,3 +25,7 @@ Group observations by `queryFingerprint(sql)`. A bounded tokenizer normalizes wh
 ## N+1 Query Detection
 
 Create `new RepeatedQueries(5, warn)` once. Wrap each request in `detector.run(handler)` and pass statements to `observe(sql)` from the driver query hook. Each fingerprint triggers once at threshold. Tracking stops admitting new shapes at 512 by default. Investigate repeated reads before concluding an N+1 problem.
+
+## Transaction Budget
+
+Create `new TransactionBudget(500, 10, 100)` inside a managed transaction. Wrap every statement in `budget.run(cost, query)` and call `budget.check()` immediately before completing the callback. Failed work consumes its reservation. Propagate exceptions for rollback. Configure server-side timeouts separately because a deadline check cannot interrupt an in-flight statement.
