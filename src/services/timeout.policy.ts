@@ -1,11 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { ConfigurationException, ShieldTimeoutException } from "../core/exceptions.js";
 
-const current = new AsyncLocalStorage<AbortSignal>();
+export const operationSignal = new AsyncLocalStorage<AbortSignal>();
 
 /** Combine an optional caller signal with the enclosing operation's deadline. */
 export function getShieldSignal(caller?: AbortSignal): AbortSignal | undefined {
-  const parent = current.getStore();
+  const parent = operationSignal.getStore();
   if (!parent || !caller || parent === caller) return parent ?? caller;
   return AbortSignal.any([parent, caller]);
 }
@@ -30,7 +30,7 @@ export async function withTimeout<T>(
     signal.addEventListener("abort", onAbort, { once: true });
   });
   try {
-    return await Promise.race([cancelled, current.run(signal, async () => run(signal))]);
+    return await Promise.race([cancelled, operationSignal.run(signal, async () => run(signal))]);
   } finally {
     clearTimeout(timer);
     signal.removeEventListener("abort", onAbort!);

@@ -11,4 +11,5 @@ export * from "./throttle.service.js";
 export * from "./bulkhead.policy.js";
 export * from "./retry.policy.js";
 export * from "./retry-budget.js";
-export * from "./timeout.policy.js";
+export { getShieldSignal, withTimeout } from "./timeout.policy.js";
+export * from "./request-coalescer.js";
