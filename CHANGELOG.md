@@ -1,5 +1,20 @@
 # NestShield changelog
 
+## [2.0.0](https://github.com/ali-master/nest-shield/releases/tag/2.0.0) — Modular architecture and management dashboard
+
+Use the protection engine outside Nest or mount Policy Studio to inspect live decisions and edit policy revisions.
+
+### Added
+
+- **Policy visualizer** — Show evaluation order and outcomes in a real-time dashboard with a visual configuration editor.
+- **Standalone core** — Separate framework-independent protection logic from NestJS adapters.
+
+### Upgrade notes
+
+**Breaking installation change.** Nest peers are optional. Nest applications must explicitly install the [matching companion packages](https://github.com/ali-master/nest-shield/blob/2.0.0/docs/compatibility.md) and their HTTP adapter. The root and `/core` entry points still load Nest. Use `@usex/nest-shield/standalone` in framework-independent code. Restrict Studio to authorized operators and keep the demo on loopback.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.0.0/docs/features/studio.md) · [All changes](https://github.com/ali-master/nest-shield/compare/1.7.0...2.0.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.0.0)
+
 ## [1.7.0](https://github.com/ali-master/nest-shield/releases/tag/1.7.0) — AI workloads
 
 Control spending and execution time across model calls, streaming responses, agents and MCP tools.

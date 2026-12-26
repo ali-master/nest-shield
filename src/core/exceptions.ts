@@ -82,9 +82,4 @@ export class StorageException extends Error {
   }
 }
 
-export class ConfigurationException extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "ConfigurationException";
-  }
-}
+export { ConfigurationException } from "../engine/errors.js";

@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Policy studio · NestShield</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f6fa;
+        color: #192637;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+      }
+      header {
+        background: #152538;
+        color: white;
+      }
+      header > div,
+      main {
+        max-width: 1280px;
+        margin: auto;
+        padding: 0 4%;
+      }
+      header > div,
+      .row,
+      .line,
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header > div {
+        height: 66px;
+      }
+      header b {
+        font-size: 19px;
+        letter-spacing: -0.7px;
+      }
+      header span {
+        font-size: 13px;
+        color: #b9c9de;
+        border-left: 1px solid #536376;
+        padding-left: 16px;
+      }
+      #connection {
+        margin-left: auto;
+        color: #ffd69d;
+        font-weight: 600;
+      }
+      #connection.live {
+        color: #68edc4;
+      }
+      #connection:before,
+      .status:before {
+        content: "";
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        margin-right: 7px;
+        vertical-align: 2px;
+      }
+      main {
+        padding-bottom: 54px;
+      }
+      .row,
+      .actions {
+        justify-content: space-between;
+      }
+      .hero {
+        padding: 30px 0 23px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 30px;
+        letter-spacing: -1.1px;
+      }
+      h2 {
+        font-size: 17px;
+        letter-spacing: -0.4px;
+      }
+      small,
+      .sub {
+        color: #58677b;
+        font-size: 13px;
+      }
+      .panel {
+        border: 1px solid #dfe4ec;
+        border-radius: 14px;
+        background: white;
+        box-shadow: 0 3px 8px #15253805;
+        min-width: 0;
+      }
+      #totals {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin-bottom: 20px;
+        padding: 20px 0;
+      }
+      #totals div {
+        display: grid;
+        gap: 3px;
+        padding: 0 24px;
+        border-left: 1px solid #e6eaf0;
+      }
+      #totals div:first-child {
+        border: 0;
+      }
+      #totals strong {
+        font-size: 28px;
+        letter-spacing: -0.8px;
+        font-variant-numeric: tabular-nums;
+      }
+      .columns {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+        align-items: start;
+      }
+      section {
+        padding: 22px;
+      }
+      .left {
+        display: grid;
+        gap: 20px;
+      }
+      .tag,
+      .status {
+        font: 600 12px/1.6 system-ui;
+        border-radius: 6px;
+        padding: 4px 9px;
+        background: #eef2f8;
+        color: #51627a;
+        display: inline-block;
+      }
+      .allowed {
+        color: #087356;
+      }
+      .rejected {
+        color: #b03345;
+      }
+      .error {
+        color: #955213;
+      }
+      .status.allowed {
+        background: #def7ee;
+      }
+      .status.rejected {
+        background: #ffeaef;
+      }
+      .status.error {
+        background: #fff0d9;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        background: white;
+        border: 1px solid #d1d9e3;
+        border-radius: 7px;
+        padding: 8px 11px;
+        max-width: 100%;
+        min-width: 0;
+      }
+      button {
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      button:hover {
+        background: #f0f5fa;
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #7ac5fa;
+        outline-offset: 1px;
+      }
+      .primary {
+        background: #115ec7;
+        color: white;
+        border: 1px solid #115ec7;
+        padding: 10px 18px;
+      }
+      .primary:hover {
+        background: #084baf;
+      }
+      .mono,
+      code {
+        font:
+          13px/1.5 ui-monospace,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      #checks {
+        margin-top: 16px;
+      }
+      .check {
+        padding: 13px 0;
+        position: relative;
+        display: grid;
+        grid-template-columns: 29px 1fr auto;
+        align-items: center;
+        gap: 14px;
+      }
+      .num {
+        z-index: 1;
+        border: 1px solid #c9d6e5;
+        background: #f3f6fb;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 28px;
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .check + .check:before {
+        content: "";
+        position: absolute;
+        left: 14px;
+        bottom: 50%;
+        height: 100%;
+        border-left: 1px dashed #b6c8d8;
+      }
+      .track {
+        margin: 7px 0 5px;
+        background: #edf0f6;
+        height: 5px;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+      .track div {
+        background: #16a77d;
+        height: 100%;
+      }
+      .track .denied {
+        background: #dc5162;
+      }
+      .empty {
+        text-align: center;
+        background: #f7f9fc;
+        padding: 34px 20px;
+        border: 1px dashed #d1d9e3;
+        border-radius: 10px;
+        color: #5a697d;
+      }
+      #history {
+        max-height: 345px;
+        overflow: auto;
+        margin-top: 12px;
+      }
+      .event {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        align-items: center;
+        text-align: left;
+        gap: 8px;
+        border: none;
+        border-top: 1px solid #edf0f4;
+        padding: 12px 8px;
+        border-radius: 0;
+      }
+      .event.selected {
+        background: #eef5ff;
+      }
+      .event span:last-child {
+        justify-self: end;
+      }
+      #rules {
+        display: grid;
+        gap: 10px;
+        margin: 18px 0 12px;
+      }
+      .rule {
+        border: 1px solid #dee4ee;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .rule > .line {
+        padding: 10px;
+        background: #fafbfd;
+        gap: 5px;
+      }
+      .line button {
+        padding: 5px 9px;
+      }
+      .summary {
+        flex: 1;
+        text-align: left;
+        background: none;
+        border: none;
+        overflow-wrap: anywhere;
+      }
+      .summary small {
+        display: block;
+        font-weight: 400;
+      }
+      .fields {
+        padding: 14px;
+        border-top: 1px solid #e1e6ee;
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .wide {
+        grid-column: 1/-1;
+      }
+      label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #485770;
+      }
+      label input,
+      label select {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+        font-size: 14px;
+        font-weight: 400;
+        color: #1b2a41;
+      }
+      .remove {
+        color: #a63644;
+        justify-self: start;
+        border: none;
+        padding: 3px 0;
+      }
+      .actions {
+        padding-top: 16px;
+        margin-top: 17px;
+        border-top: 1px solid #e4e9ef;
+      }
+      #add {
+        width: 100%;
+        border-style: dashed;
+        color: #1255ae;
+      }
+      #notice {
+        font-size: 13px;
+        overflow-wrap: anywhere;
+        margin-top: 12px;
+      }
+      #notice:empty {
+        display: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 850px) {
+        .columns {
+          grid-template-columns: 1fr;
+        }
+        .left {
+          display: contents;
+        }
+        #activity {
+          order: 2;
+        }
+        .hero {
+          padding: 22px 0;
+        }
+        #totals div {
+          padding: 0 15px;
+        }
+      }
+      @media (max-width: 550px) {
+        #totals {
+          grid-template-columns: 1fr 1fr;
+          gap: 12px 0;
+        }
+        #totals div:nth-child(3) {
+          border: 0;
+        }
+        header span {
+          display: none;
+        }
+        section {
+          padding: 15px;
+        }
+        .hero {
+          align-items: flex-start;
+        }
+        h1 {
+          font-size: 25px;
+        }
+        .hero .tag {
+          white-space: nowrap;
+        }
+        #totals strong {
+          font-size: 23px;
+        }
+        .event {
+          grid-template-columns: 1fr auto auto;
+        }
+        .check {
+          gap: 9px;
+        }
+        .fields {
+          grid-template-columns: 1fr;
+        }
+        .actions {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <svg width="29" height="33" viewBox="0 0 30 34" fill="none" aria-hidden="true">
+          <path d="M15 2 28 7v9q0 10-13 16Q2 26 2 16V7Z" stroke="#6de5c1" stroke-width="2.8" />
+          <path
+            d="M8 16h4l2-5 3 10 2-5h4"
+            stroke="#6de5c1"
+            stroke-width="2.3"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <b>NestShield</b><span>Management</span>
+        <div id="connection" role="status">Connecting</div>
+      </div>
+    </header>
+    <main>
+      <div class="row hero">
+        <div>
+          <h1>Policy studio</h1>
+          <p class="sub">Inspect admission decisions and edit the active quota policy.</p>
+        </div>
+        <div id="version" class="tag">Loading</div>
+      </div>
+      <div class="panel" id="totals">
+        <div><small>Evaluations</small><strong id="total">–</strong></div>
+        <div><small>Allowed</small><strong class="allowed" id="allowed">–</strong></div>
+        <div><small>Rejected</small><strong class="rejected" id="rejected">–</strong></div>
+        <div><small>Errors</small><strong class="error" id="error">–</strong></div>
+      </div>
+      <div class="columns">
+        <div class="left">
+          <section class="panel">
+            <div class="row">
+              <h2>Evaluation trace</h2>
+              <button id="follow" hidden>Follow latest</button>
+            </div>
+            <p class="sub" id="meta">Checks appear in execution order.</p>
+            <div id="checks"><div class="empty">Waiting for the first evaluation</div></div>
+            <p class="sub" id="verdict"></p>
+          </section>
+          <section class="panel" id="activity">
+            <div class="row">
+              <h2>Recent decisions</h2>
+              <small>Last 25</small>
+            </div>
+            <div id="history"></div>
+          </section>
+        </div>
+        <section class="panel">
+          <div class="row">
+            <h2>Policy editor</h2>
+            <div class="tag" id="draft">Current</div>
+          </div>
+          <p class="sub">All rules must pass before any charge is applied.</p>
+          <form id="editor">
+            <div id="rules"></div>
+            <button type="button" id="add">+ Add rule</button>
+            <div class="actions">
+              <button type="button" id="reset" disabled>Discard changes</button
+              ><button type="submit" class="primary" id="publish" disabled>Apply revision</button>
+            </div>
+            <p role="status" id="notice"></p>
+          </form>
+        </section>
+      </div>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const base = location.pathname.replace(/\/$/, "");
+      let latest,
+        selected,
+        draft = [],
+        version = 0,
+        dirty = false,
+        saving = false;
+      const fmt = (n) => n.toLocaleString("en-US");
+      function el(tag, text, cls) {
+        const node = document.createElement(tag);
+        if (text != null) node.textContent = text;
+        if (cls) node.className = cls;
+        return node;
+      }
+      function status(s) {
+        return el("span", s[0].toUpperCase() + s.slice(1), "status " + s);
+      }
+      function renderTrace() {
+        const d = selected || latest.recent[0];
+        $("follow").hidden = !selected;
+        if (!d) return;
+        $("meta").textContent =
+          "#" +
+          d.sequence +
+          " · Revision " +
+          d.version +
+          " · " +
+          d.source +
+          " · " +
+          new Date(d.at).toLocaleTimeString();
+        $("checks").replaceChildren();
+        d.checks.forEach((c, i) => {
+          const row = el("div", null, "check"),
+            body = el("div"),
+            bar = el("div", null, "track"),
+            fill = el("div", null, c.allowed ? "" : "denied");
+          fill.style.width = Math.min(100, (c.proposed / c.ceiling) * 100) + "%";
+          bar.append(fill);
+          body.append(
+            el("code", c.rule),
+            bar,
+            el("small", fmt(c.before) + " → " + fmt(c.proposed) + " of " + fmt(c.ceiling)),
+          );
+          row.append(
+            el("span", i + 1, "num"),
+            body,
+            el(
+              "span",
+              c.allowed ? "Pass" : "Deny",
+              "status " + (c.allowed ? "allowed" : "rejected"),
+            ),
+          );
+          $("checks").append(row);
+        });
+        $("verdict").textContent =
+          d.outcome === "allowed"
+            ? "Allowed · Charges committed."
+            : d.outcome === "error"
+              ? "Error · Evaluation did not complete."
+              : "Rejected · No charges committed.";
+        $("history").replaceChildren();
+        for (const event of latest.recent) {
+          const b = el(
+            "button",
+            null,
+            "event" + (event.sequence === d.sequence ? " selected" : ""),
+          );
+          b.append(
+            el("span", "#" + event.sequence + " · v" + event.version, "mono"),
+            el("small", new Date(event.at).toLocaleTimeString()),
+            status(event.outcome),
+          );
+          b.onclick = () => {
+            selected = event;
+            renderTrace();
+          };
+          $("history").append(b);
+        }
+      }
+      $("follow").onclick = () => {
+        selected = null;
+        renderTrace();
+      };
+      function notify(text, error = false) {
+        $("notice").textContent = text;
+        $("notice").className = error ? "rejected" : "allowed";
+      }
+      function actions() {
+        const stale = latest && version !== latest.current.version;
+        $("draft").textContent = stale ? "Out of date" : dirty ? "Draft · v" + version : "Current";
+        $("publish").disabled = !dirty || saving || stale;
+        $("reset").disabled = !dirty || saving;
+        $("add").disabled = !latest || saving || draft.length >= 256;
+        if (stale) notify("A newer revision is available. Discard changes to reload.", true);
+      }
+      function change() {
+        dirty = true;
+        notify("");
+        actions();
+      }
+      function button(text, label, click) {
+        const node = el("button", text);
+        node.type = "button";
+        node.setAttribute("aria-label", label);
+        node.onclick = click;
+        return node;
+      }
+      function renderEditor(open = 0) {
+        $("rules").replaceChildren();
+        draft.forEach((r, i) => {
+          const box = el("div", null, "rule"),
+            head = el("div", null, "line"),
+            fields = el("div", null, "fields");
+          const summary = button("", "Edit rule " + (i + 1), () => {
+            fields.hidden = !fields.hidden;
+            summary.setAttribute("aria-expanded", String(!fields.hidden));
+          });
+          fields.hidden = i !== open;
+          summary.className = "summary";
+          summary.setAttribute("aria-expanded", String(!fields.hidden));
+          function refresh() {
+            summary.replaceChildren(
+              el("code", i + 1 + ". " + r.id),
+              el(
+                "small",
+                r.by.join(" + ") +
+                  " · " +
+                  r.limit +
+                  " / " +
+                  (typeof r.period === "number" ? r.period + " ms" : r.period),
+              ),
+            );
+          }
+          refresh();
+          const move = (j) => {
+            [draft[i], draft[j]] = [draft[j], draft[i]];
+            change();
+            renderEditor(j);
+          };
+          const up = button("↑", "Move rule " + (i + 1) + " up", () => move(i - 1)),
+            down = button("↓", "Move rule " + (i + 1) + " down", () => move(i + 1));
+          up.disabled = !i;
+          down.disabled = i === draft.length - 1;
+          head.append(summary, up, down);
+          function field(name, value, update, type = "text", options) {
+            const label = el("label", name),
+              input = el(options ? "select" : "input");
+            if (options) for (const option of options) input.add(new Option(option, option));
+            else input.type = type;
+            if (type === "number") {
+              input.min = "1";
+              input.step = "1";
+            }
+            input.value = value;
+            input.oninput = () => {
+              update(input.value);
+              refresh();
+              change();
+            };
+            label.append(input);
+            fields.append(label);
+            return label;
+          }
+          field("Rule ID", r.id, (v) => (r.id = v.trim()));
+          field("Included units", r.limit, (v) => (r.limit = Number(v)), "number");
+          field(
+            "Group by · comma separated",
+            r.by.join(", "),
+            (v) => (r.by = v.split(",").map((x) => x.trim())),
+          ).className = "wide";
+          const fixed = typeof r.period === "number";
+          field(
+            "Reset",
+            fixed ? "fixed" : r.period,
+            (v) => {
+              r.period = v === "fixed" ? 60000 : v;
+              ms.hidden = v !== "fixed";
+              ms.lastChild.value = 60000;
+            },
+            "text",
+            ["fixed", "daily", "weekly", "monthly"],
+          );
+          const ms = field(
+            "Window (ms)",
+            fixed ? r.period : 60000,
+            (v) => (r.period = Number(v)),
+            "number",
+          );
+          ms.hidden = !fixed;
+          field(
+            "Rollover cap",
+            r.rollover ?? "",
+            (v) => {
+              if (v) r.rollover = Number(v);
+              else delete r.rollover;
+            },
+            "number",
+          );
+          field(
+            "Extra units allowed",
+            r.overage?.maxUnits ?? "",
+            (v) => {
+              r.overage = v ? { mode: "allow", maxUnits: Number(v) } : { mode: "deny" };
+            },
+            "number",
+          );
+          const remove = button("Remove rule", "Remove rule " + (i + 1), () => {
+            draft.splice(i, 1);
+            change();
+            renderEditor();
+          });
+          remove.className = "remove";
+          remove.disabled = draft.length === 1;
+          fields.append(remove);
+          box.append(head, fields);
+          $("rules").append(box);
+        });
+        actions();
+      }
+      function load(revision) {
+        draft = structuredClone(revision.policy.rules);
+        version = revision.version;
+        dirty = false;
+        renderEditor();
+      }
+      $("add").onclick = () => {
+        draft.push({ id: "rule-" + (draft.length + 1), by: ["user"], limit: 10, period: 60000 });
+        change();
+        renderEditor(draft.length - 1);
+      };
+      $("reset").onclick = () => {
+        load(latest.current);
+        notify("");
+      };
+      $("editor").onsubmit = async (e) => {
+        e.preventDefault();
+        if (!dirty || saving) return;
+        saving = true;
+        actions();
+        $("rules").inert = true;
+        try {
+          const res = await fetch(base + "/publish", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Shield-Edit": "1" },
+            body: JSON.stringify({ expectedVersion: version, policy: { rules: draft } }),
+          });
+          const result = await res.json();
+          if (!res.ok) throw Error([result.message].flat().join(" · ") || "Unable to save");
+          if (result.version >= latest.current.version) latest.current = result;
+          load(latest.current);
+          $("version").textContent = "Revision " + version;
+          notify("Revision " + result.version + " applied");
+        } catch (error) {
+          notify(error.message, true);
+        } finally {
+          saving = false;
+          $("rules").inert = false;
+          actions();
+        }
+      };
+      actions();
+      const stream = new EventSource(base + "/events");
+      stream.onerror = () => {
+        $("connection").textContent = "Reconnecting";
+        $("connection").className = "";
+      };
+      stream.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+        $("connection").textContent = "Live";
+        $("connection").className = "live";
+        latest = data;
+        $("total").textContent = fmt(data.sequence);
+        for (const key of ["allowed", "rejected", "error"])
+          $(key).textContent = fmt(data.counts[key]);
+        $("version").textContent = "Revision " + data.current.version;
+        if (!dirty && version !== data.current.version) load(data.current);
+        actions();
+        renderTrace();
+      };
+    </script>
+  </body>
+</html>

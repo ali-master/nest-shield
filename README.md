@@ -547,6 +547,10 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
+### 2.0.0
+
+[Modular architecture and management dashboard](./docs/features/studio.md) — Inspect live quota decisions and edit validated policies. Import the standalone engine without Nest. Nest applications now install their companion peers explicitly.
+
 ### 1.7.0
 
 [AI workloads](./docs/features/ai.md) — Reserve tokens and spend, select model policies, bound streams and agents, configure provider failover and protect AI SDK and MCP calls.

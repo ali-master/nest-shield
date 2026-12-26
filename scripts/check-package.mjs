@@ -37,6 +37,65 @@ function run(command, args, cwd) {
   execFileSync(command, args, { cwd, stdio: "inherit", timeout: 180_000 });
 }
 
+async function checkStandalone(tarball) {
+  const consumer = join(directory, "standalone");
+  await mkdir(consumer);
+  await writeFile(
+    join(consumer, "package.json"),
+    JSON.stringify({
+      private: true,
+      type: "module",
+      dependencies: { "@usex/nest-shield": `file:${tarball}` },
+      devDependencies: {
+        typescript: config.devDependencies.typescript,
+        "@types/node": config.devDependencies["@types/node"],
+      },
+    }),
+  );
+  await writeFile(
+    join(consumer, "standalone.ts"),
+    `
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+import {PolicyRuntime, PolicyBook, parsePolicy, TokenBudget, BulkheadPolicy, retryOperation, withTimeout, BudgetExceeded} from "@usex/nest-shield/standalone";
+const require=createRequire(import.meta.url);
+for(const dependency of ["@nestjs/core","@nestjs/common","ai","@modelcontextprotocol/sdk/server/mcp.js"]){
+ assert.throws(()=>require.resolve(dependency));
+}
+assert.equal(require("@usex/nest-shield/standalone").TokenBudget,TokenBudget);
+const policy=parsePolicy("limit calls by user to 1 per daily","dsl");
+const runtime=new PolicyRuntime(new PolicyBook(policy));
+runtime.admit({user:"a"});
+assert.throws(()=>runtime.admit({user:"a"}),BudgetExceeded);
+const pool=new BulkheadPolicy({maxConcurrent:1});
+assert.equal(await pool.execute(()=>withTimeout(1000,()=>retryOperation(async attempt=>attempt))),1);
+const account={user:"a",tenant:"demo"};
+const budget=new TokenBudget({limit:5,windowMs:1000});
+budget.reserve(account,{input:2,output:2})({input:1,output:1});
+assert.equal(budget.usage(account).input,1);
+console.log(JSON.stringify({standalone:true,runtime:process.versions.bun?"bun":"node"}));
+`,
+  );
+  run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], consumer);
+  run(
+    process.execPath,
+    [
+      join(consumer, "node_modules/typescript/bin/tsc"),
+      "--strict",
+      "--module",
+      "NodeNext",
+      "--target",
+      "ES2022",
+      "--types",
+      "node",
+      "standalone.ts",
+    ],
+    consumer,
+  );
+  run(process.execPath, ["standalone.js"], consumer);
+  if (process.env.SHIELD_TEST_BUN === "1") run("bun", ["standalone.js"], consumer);
+}
+
 /** Verifies exported types and HTTP behavior without borrowing workspace dependencies. */
 async function checkConsumer(major, platform, tarball) {
   const version = versions[major];
@@ -47,7 +106,6 @@ async function checkConsumer(major, platform, tarball) {
   const peers = { ...config.peerDependencies };
   for (const name of Object.keys(peers)) {
     if (name.startsWith("@nestjs/")) peers[name] = version.nest;
-    if (config.peerDependenciesMeta?.[name]?.optional) delete peers[name];
   }
   Object.assign(peers, {
     "@nestjs/event-emitter": version.events,
@@ -103,6 +161,7 @@ ${
 }
 import { AnomalyDetectionService as AdvancedAnomalyDetectionService } from "@usex/nest-shield/anomaly-detection";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import {PolicyBook,PolicyRuntime,PolicyDashboardModule} from "@usex/nest-shield";
 import { applyShieldSwagger, getShieldCoverage, ShieldAuditService } from "@usex/nest-shield";
 import { Bulkhead, Retry, RetryBudget, Timeout, Coalesce, getShieldSignal } from "@usex/nest-shield";
 import { ShieldModule, MonitoringModule, AnomalyDetectionModule, RateLimit, RateLimitService, DI_TOKENS } from "@usex/nest-shield";
@@ -150,7 +209,8 @@ class ProtectedController {
     adapter.send(response, { ip: adapter.getIp(request), cookies: adapter.getCookies(request) }, 202);
   }
 }
-@Module({ imports: [ShieldModule.forRoot({global: { enabled: true, audit: { maxEntries: 2 } }}), MonitoringModule.forRoot(), AnomalyDetectionModule], controllers: [ProtectedController], providers: [Catalog] })
+const studio=PolicyDashboardModule.register({runtime:new PolicyRuntime(new PolicyBook({rules:[{id:"calls",by:["user"],period:"daily",limit:1}]})),authorize:()=>true});
+@Module({ imports: [studio, ShieldModule.forRoot({global: { enabled: true, audit: { maxEntries: 2 } }}), MonitoringModule.forRoot(), AnomalyDetectionModule], controllers: [ProtectedController], providers: [Catalog] })
 class AppModule {}
 const app = await NestFactory.create(AppModule, ${platform === "fastify" ? "new FastifyAdapter(), " : ""}{ logger: false });
 try {
@@ -164,6 +224,7 @@ try {
   for (const [path, status] of [["/limited", "protected"], ["/shadow", "shadow"], ["/native", "unprotected"]]) {
     assert.equal(report.routes.find(route => route.path === path && route.method === "GET")?.status, status);
   }
+  assert.match(await (await fetch(base+"/shield/policies")).text(),/Policy studio/);
   const catalog = app.get(Catalog);
   const read = () => catalog.read("tenant-1", "item");
   assert.deepEqual(await Promise.all([read(), read()]), [["tenant-1", "item"], ["tenant-1", "item"]]);
@@ -208,6 +269,7 @@ try {
 try {
   run("npm", ["pack", "--ignore-scripts", "--pack-destination", directory, "--quiet"], root);
   const tarball = join(directory, `usex-nest-shield-${config.version}.tgz`);
+  await checkStandalone(tarball);
   for (const major of (process.env.SHIELD_TEST_NEST ?? "10,11,12").split(",")) {
     for (const platform of ["express", "fastify"]) await checkConsumer(major, platform, tarball);
   }

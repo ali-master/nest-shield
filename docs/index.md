@@ -21,10 +21,12 @@ Welcome to the NestShield documentation! This comprehensive guide will help you 
 - [**Examples**](./examples/index.md) - Real-world implementation examples
 
 #### Core Features
+- [**Release checks and feature commits**](./release-verification.md) - Review local candidates from 1.4.0 through 2.0.0 and the Policy Studio preview.
 - [**NestJS transports**](./features/transports.md) - Protect GraphQL operations and resolvers, Socket.IO connections and events, and unary and streaming gRPC calls.
 - [**Tenant quotas and metering**](./features/quotas.md) - Combine identity, organization and subscription quotas with metering, credits, calendar resets, rollover, bounded overage, webhooks and tenant reservations.
 - [**Policy management**](./features/policies.md) - Version and restore quota rules, stage canaries, simulate changes, detect conflicts and compose overrides from local or remote documents.
 - [**AI workloads**](./features/ai.md) - Reserve tokens and spend, select model policies, bound streams and agents, configure provider failover and protect AI SDK and MCP calls.
+- [**Modular architecture and management dashboard**](./features/studio.md) - Inspect live quota decisions and edit validated policies. Import the standalone engine without Nest. Nest applications now install their companion peers explicitly.
 - [**Observability and API documentation**](./features/observability.md) - Trace guard decisions, monitor quotas, audit policy changes, generate Swagger responses and inspect route coverage
 - [**Resilience policies**](./features/resilience.md) - Isolate dependencies, retry safely, cancel work and share authorized reads
 - [**Rate Limiting**](./features/rate-limiting.md) - Control request rates and prevent abuse

@@ -36,3 +36,5 @@ export * from "./engine/policies.js";
 export * from "./engine/ai.js";
 export * from "./engine/ai-sdk.js";
 export * from "./services/mcp.js";
+export * from "./engine/runtime.js";
+export * from "./dashboard/policy-dashboard.module.js";

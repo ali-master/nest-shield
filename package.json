@@ -1,6 +1,6 @@
 {
   "name": "@usex/nest-shield",
-  "version": "1.7.0",
+  "version": "2.0.0",
   "description": "Enterprise-grade overload protection and traffic management for NestJS applications with distributed rate limiting, circuit breakers, and comprehensive monitoring",
   "license": "MIT",
   "url": "https://github.com/ali-master/nest-shield#readme",
@@ -48,6 +48,7 @@
     "build:all": "npm run build && npm run build --workspace playground",
     "typecheck:all": "npm run typecheck && npm run typecheck --workspace playground",
     "lint:all": "vp lint src test playground/src scripts",
+    "test:studio": "npm run build:all && node scripts/check-studio.mjs",
     "test:package": "npm run build && node scripts/check-package.mjs"
   },
   "dependencies": {
@@ -100,7 +101,8 @@
     "@grpc/proto-loader": "^0.8.1",
     "@nestjs/microservices": "^12.7.6",
     "ai": "^7.1.20",
-    "@modelcontextprotocol/sdk": "^1.32.3"
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "playwright": "^1.66.1"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -156,6 +158,10 @@
     "./monitoring": {
       "types": "./dist/modules/monitoring.module.d.ts",
       "default": "./dist/modules/monitoring.module.js"
+    },
+    "./standalone": {
+      "types": "./dist/engine/index.d.ts",
+      "default": "./dist/engine/index.js"
     }
   },
   "peerDependencies": {
@@ -220,7 +226,9 @@
     "docs/features/quotas.md",
     "docs/features/policies.md",
     "docs/features/ai.md",
+    "docs/features/studio.md",
     "dashboards/*.json",
+    "dashboards/policies.html",
     "ROADMAP.md"
   ],
   "overrides": {
@@ -228,6 +236,35 @@
     "vitest": "5.1.2",
     "@nestjs/swagger": {
       "js-yaml": "5.6.1"
+    }
+  },
+  "peerDependenciesMeta": {
+    "@nestjs/common": {
+      "optional": true
+    },
+    "@nestjs/core": {
+      "optional": true
+    },
+    "reflect-metadata": {
+      "optional": true
+    },
+    "rxjs": {
+      "optional": true
+    },
+    "@nestjs/websockets": {
+      "optional": true
+    },
+    "@nestjs/platform-socket.io": {
+      "optional": true
+    },
+    "@nestjs/event-emitter": {
+      "optional": true
+    },
+    "@nestjs/schedule": {
+      "optional": true
+    },
+    "@nestjs/swagger": {
+      "optional": true
     }
   }
 }

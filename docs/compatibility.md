@@ -4,7 +4,7 @@ NestShield supports NestJS 10, 11 and 12 on Node.js 22.18+, 24.11+ and 26. Bun 1
 
 ## Nest companion packages
 
-Install companion peers matching the Nest major already used by the application. They are peers because bundling another Nest installation can split dependency injection and decorator metadata. They are required because public entrypoints import them. The HTTP platform is supplied by the application: choose one. Neither platform is a Shield dependency or peer, avoiding npm resolving an unused platform from another Nest major.
+Install companion peers matching the Nest major already used by the application. They are peers because bundling another Nest installation can split dependency injection and decorator metadata. In 2.0.0 these peers are optional at install time for the [standalone engine](features/studio.md#standalone-core). The package root and Nest adapters require the companion peers at runtime. The HTTP platform is supplied by the application: choose one. Neither platform is a Shield dependency or peer, avoiding npm resolving an unused platform from another Nest major.
 
 | Package | NestJS 10 | NestJS 11 | NestJS 12 |
 | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ npm run start:bun --workspace playground
 SHIELD_TEST_BUN=1 npm run test:package
 ```
 
-Tests run with Vite+'s Vitest runner under Node.js. TypeScript compiles the fixtures first to preserve Nest decorator metadata. Distributed tests skip when their port variables are absent; CI provides both backends. `npm run test:package` packs the actual release artifact and installs six independent consumers with npm, covering both platforms on NestJS 10, 11 and 12. It checks TypeScript, all public entrypoints via ESM and CommonJS, monitoring, rate limits and native request/reply integration. Set `SHIELD_TEST_NEST=10,11` to narrow a local check. Release scripts publish explicitly and are not part of verification.
+Tests run with Vite+'s Vitest runner under Node.js. TypeScript compiles the fixtures first to preserve Nest decorator metadata. Distributed tests skip when their port variables are absent; CI provides both backends. `npm run test:package` packs the actual release artifact and installs a standalone consumer and six independent Nest consumers with npm, covering both platforms on NestJS 10, 11 and 12. It checks TypeScript, all public entrypoints via ESM and CommonJS, monitoring, rate limits and native request/reply integration. Set `SHIELD_TEST_NEST=10,11` to narrow a local check. Release scripts publish explicitly and are not part of verification.
 
 ## Changes applications must account for
 
