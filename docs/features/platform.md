@@ -11,3 +11,21 @@ Run `npm run pack:modules` after installing the repository. The command builds f
 Use @usex/nest-shield-plugin-sdk or the root PluginRegistry. Register a trusted in-process object such as `{apiVersion:1,name:"rules",kind:"policy",implementation:{allow: input => input !== null}}`. Resolve with `registry.resolve("policy","rules")`. The adapter, detector, policy and integration contracts are typed by kind. Duplicate names reject. Unregister removes visibility before awaiting disposal. Coordinate in-flight tasks first. Plugins run with host privileges.
 
 After packing, run `SHIELD_TEST_BUN=1 node scripts/check-modules.mjs` to install each artifact in its own temporary consumer, check strict declaration resolution and import from Node and Bun.
+
+## Centralized Control Plane
+
+Import `ShieldControlModule.register({targets, authenticate})` in a private Nest application. Each target supplies service, environment, a PolicyChannel with its own repository name, and a Map of roles to grants. Resolve authenticate from a verified server session to {id, roles} or null. Use same-origin access and require read for dashboard visibility. Keep other credentials and Redis private.
+
+```ts
+const grants = new Map<string, PolicyGrant[]>([
+  ["editor", ["read", "edit"]],
+  ["reviewer", ["read", "approve"]],
+  ["operator", ["read", "publish"]],
+])
+const targets = ["staging", "production"].map(environment => ({
+  service: "orders", environment, grants,
+  channel: new PolicyChannel(new PolicyRepository(state, "orders-" + environment)),
+}))
+```
+
+Open /shield/control. Choose a target, enter an unused positive revision number and save the JSON draft. A different reviewer loads and approves it. A publisher activates it against the displayed generation. Refresh after conflicts. Each service still polls its channel to install the approved document.
