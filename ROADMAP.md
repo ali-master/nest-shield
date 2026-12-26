@@ -39,7 +39,7 @@ See the [resilience guide](docs/features/resilience.md) for provider examples an
 - [x] 11. **Bulkhead isolation** — Reserve separate concurrency and queue capacity for each dependency.
 - [x] 12. **Retry policy** — Retry eligible operations with bounded exponential backoff and jitter.
 - [x] 13. **Retry budget** — Cap additional attempts during sustained failures.
-- [ ] 14. **Timeout and cancellation** — Propagate deadlines through AbortSignal to cooperating operations.
+- [x] 14. **Timeout and cancellation** — Propagate deadlines through AbortSignal to cooperating operations.
 - [ ] 16. **Request coalescing** — Share one in-flight operation across equivalent, authorized reads.
 
 ## 1.3.0 · Observability and API documentation
