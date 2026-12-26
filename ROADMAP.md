@@ -303,7 +303,9 @@ High priority.
 - [x] 131. **Session Concurrency Control** — Limit active sessions per user.
 - [x] 132. **Outbound Request Policies** — Restrict outbound destinations, protocols and redirects.
 
-## 2.12.0 · Enterprise policy management · Planned
+## 2.12.0 · Enterprise policy management · Unreleased
+
+See the [integration guide](docs/features/policy-operations.md).
 
 High priority.
 
