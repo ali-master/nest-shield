@@ -150,7 +150,10 @@ export interface UsageRecord {
 export class UsageMeter {
   private readonly history = new Map<number, UsageRecord>();
   private sequence = 0;
-  constructor(private readonly capacity = 1000) {
+  constructor(
+    private readonly capacity = 1000,
+    private readonly webhook?: UsageWebhook,
+  ) {
     positive(capacity, "capacity");
   }
 
@@ -163,6 +166,7 @@ export class UsageMeter {
       quotas: quotas.map((row) => ({ ...row })),
     });
     this.history.delete(this.sequence - this.capacity);
+    this.webhook?.notify(this.history.get(this.sequence)!);
   }
 
   snapshot(
@@ -206,4 +210,72 @@ function nextReset(now: number, period: QuotaRule["period"]) {
       throw new TypeError("Invalid calendar period");
   }
   return date.getTime();
+}
+
+export class UsageWebhook {
+  private readonly target: string;
+  private readonly levels = new Map<string, number[]>();
+  private readonly pending = new Set<Promise<void>>();
+  private errors = 0;
+  get failures() {
+    return this.errors;
+  }
+
+  constructor(
+    endpoint: string,
+    thresholds: Record<string, readonly number[]>,
+    private readonly timeoutMs = 3000,
+    private readonly maxPending = 100,
+  ) {
+    const url = new URL(endpoint);
+    if (
+      url.username ||
+      url.password ||
+      !(url.protocol === "https:" || (url.protocol === "http:" && url.hostname === "127.0.0.1"))
+    )
+      throw new TypeError("Expected HTTPS endpoint");
+    this.target = url.href;
+    positive(timeoutMs, "timeoutMs");
+    if (timeoutMs > 2147483647) throw new RangeError("Invalid timeoutMs");
+    positive(maxPending, "maxPending");
+    for (const [id, levels] of Object.entries(thresholds))
+      this.levels.set(identity(id), [...new Set(levels.map((v) => positive(v, "threshold")))]);
+  }
+  notify(record: UsageRecord) {
+    for (const row of record.quotas) {
+      for (const threshold of this.levels.get(row.rule) ?? []) {
+        if (row.used < threshold || row.used - record.units >= threshold) continue;
+        if (this.pending.size >= this.maxPending) {
+          this.errors++;
+          continue;
+        }
+        const { tenant, organization, user, team } = record.subject;
+        const task = this.deliver({
+          at: record.at,
+          subject: { tenant, organization, user, team },
+          threshold,
+          quota: row,
+        })
+          .catch(() => {
+            this.errors++;
+          })
+          .finally(() => this.pending.delete(task));
+        this.pending.add(task);
+      }
+    }
+  }
+  async flush() {
+    await Promise.all(this.pending);
+  }
+  private async deliver(event: object) {
+    const response = await fetch(this.target, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      redirect: "error",
+      body: JSON.stringify(event),
+      signal: AbortSignal.timeout(this.timeoutMs),
+    });
+    await response.body?.cancel();
+    if (!response.ok) throw new Error("Usage notification failed");
+  }
 }
