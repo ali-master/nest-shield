@@ -43,3 +43,7 @@ Call `penalties.check(key)` on admission. Use `new ProgressivePenalties(1000, 60
 ## IP reputation
 
 Use `new IpReputation(600_000)` with a trusted source IP. `record(ip, "failure")` adds 10 points, `"violation"` adds 30 and `"success"` subtracts 5. `risk(ip)` returns a decaying 0–100 score, initially zero. Equivalent IPv6 forms and IPv4-mapped addresses share state. Entries expire after ten half-lives. Treat the score as one signal since clients may share an IP.
+
+## Bot detection
+
+Use `new BotDetector(12, 1000)` and call `observe(clientId, routeTemplate, userAgent)` once per request. Signals are a missing or automation-like agent, reaching the frequency threshold in a fixed window and repeating a route consecutively to the threshold. Each adds 30 risk points. Two or more set `suspicious`. This heuristic also catches legitimate automation. Review signals before taking action. The detector stores only the route template, counters and expiry per identity.
