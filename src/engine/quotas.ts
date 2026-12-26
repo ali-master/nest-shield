@@ -14,6 +14,7 @@ export interface QuotaRule {
   by: readonly (keyof QuotaSubject)[];
   limit: number;
   rollover?: number;
+  overage?: { mode: "deny" } | { mode: "allow"; maxUnits: number };
   period: number | "daily" | "weekly" | "monthly";
 }
 export interface QuotaUsage {
@@ -22,6 +23,8 @@ export interface QuotaUsage {
   limit: number;
   resetAt: number;
   carried: number;
+  overage: number;
+  chargedOverage: number;
 }
 interface Counter extends QuotaUsage {
   expires: number;
@@ -70,11 +73,28 @@ export class QuotaLedger {
       const base = positive(rule.limit, "limit");
       const limit = positive(base + carried, "effective limit");
       const used = (current?.used ?? 0) + units;
-      if (used > limit && (!rejected || resetAt - now > rejected.retryAfterMs!))
+      const extra =
+        rule.overage?.mode === "allow" ? positive(rule.overage.maxUnits, "maxUnits") : 0;
+      const overage = Math.max(0, used - limit);
+      const chargedOverage = Math.min(units, overage);
+      if (
+        used > positive(limit + extra, "hard limit") &&
+        (!rejected || resetAt - now > rejected.retryAfterMs!)
+      )
         rejected = new BudgetExceeded(rule.id, resetAt - now);
       const eligible = Math.max(0, Math.min(cap, base - used));
       const expires = eligible ? nextReset(resetAt, rule.period) : resetAt;
-      pending.set(key, { rule: rule.id, used, limit, resetAt, carried, eligible, expires });
+      pending.set(key, {
+        rule: rule.id,
+        used,
+        limit,
+        resetAt,
+        carried,
+        overage,
+        chargedOverage,
+        eligible,
+        expires,
+      });
     }
     if (rejected) throw rejected;
     if (this.counters.size + added > this.maxKeys) {
@@ -83,13 +103,18 @@ export class QuotaLedger {
       if (this.counters.size + added > this.maxKeys) throw new BudgetExceeded("capacity");
     }
     for (const [key, row] of pending) this.counters.set(key, row);
-    const result = Array.from(pending.values(), ({ rule, used, limit, resetAt, carried }) => ({
-      rule,
-      used,
-      limit,
-      resetAt,
-      carried,
-    }));
+    const result = Array.from(
+      pending.values(),
+      ({ rule, used, limit, resetAt, carried, overage, chargedOverage }) => ({
+        overage,
+        chargedOverage,
+        rule,
+        used,
+        limit,
+        resetAt,
+        carried,
+      }),
+    );
     this.meter?.record(now, subject, units, result);
     return result;
   }
@@ -160,7 +185,7 @@ export function spendCredits(
   const cost = positive(prices[operation], "price") * positive(count, "count");
   return ledger
     .consume({ ...subject, operation }, rules, cost)
-    .map((row) => ({ ...row, remaining: row.limit - row.used }));
+    .map((row) => ({ ...row, remaining: Math.max(0, row.limit - row.used) }));
 }
 
 function nextReset(now: number, period: QuotaRule["period"]) {
