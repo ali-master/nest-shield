@@ -29,3 +29,7 @@ Wrap broker calls in `publishLimited(bucket, topic, messages.length, send)`. Sup
 ## Event Priority Scheduling
 
 Use `new PriorityEvents(100)` as a small in-memory dispatch buffer. Call `push(event, priority, ttlMs)` then `next()` when a worker is free. Larger integer priorities go first, preserving arrival order for ties. Expired entries leave before admission or dispatch. A full buffer rejects. Persist work separately if required.
+
+## Live verification
+
+Run `bash scripts/check-brokers.sh` from the repository root with Docker and npm available. The script starts temporary brokers on an internal network without publishing host ports. It checks Kafka partition pause and resume with offset lag, producer rejection, RabbitMQ prefetch and acknowledgement, and JetStream negative acknowledgement followed by redelivery and success. Each broker runs as a single disposable node. The integration does not test broker failover or guarantee exactly-once processing.
