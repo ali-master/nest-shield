@@ -133,7 +133,7 @@ Protect consequential operations and bound untrusted inputs before applying beha
 
 Reserve capacity fairly before tuning budgets, byte limits and routing policies.
 
-- [ ] 07. **Concurrency limiting** — Cap simultaneous requests per identity or service.
+- [x] 07. **Concurrency limiting** — Cap simultaneous requests per identity or service.
 - [ ] 06. **Fair queuing** — Distribute processing slots fairly across clients.
 - [ ] 20. **Backpressure management** — Match incoming work to consumer capacity.
 - [ ] 05. **Burst control** — Allow brief traffic spikes within a separate burst allowance.
