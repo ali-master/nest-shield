@@ -25,7 +25,7 @@ export class RestorableLedger extends QuotaLedger {
   constructor(private readonly capacity = 10000) {
     super(positive(capacity, "capacity"));
   }
-  snapshot() {
+  snapshot(): z.infer<typeof snapshot> {
     return structuredClone({ version: 1 as const, rows: [...this.counters] });
   }
   restore(input: unknown) {
