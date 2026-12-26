@@ -264,3 +264,4 @@ export * from "./engine/perf-check.js";
 export * from "./engine/scoped-grants.js";
 export * from "./engine/separate-duties.js";
 export * from "./engine/temporary-grants.js";
+export * from "./engine/immutable-audit.js";

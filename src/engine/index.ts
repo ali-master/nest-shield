@@ -228,3 +228,4 @@ export * from "./perf-check.js";
 export * from "./scoped-grants.js";
 export * from "./separate-duties.js";
 export * from "./temporary-grants.js";
+export * from "./immutable-audit.js";
