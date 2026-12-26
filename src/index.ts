@@ -87,3 +87,4 @@ export * from "./engine/shared-pool.js";
 export * from "./engine/shared-breaker.js";
 export * from "./engine/shared-replay.js";
 export * from "./engine/shared-retry.js";
+export * from "./engine/shared-ai.js";
