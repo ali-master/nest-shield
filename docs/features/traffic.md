@@ -25,3 +25,7 @@ Call `await consumeWithBackpressure(source, 8, handle, signal)` for a pull-based
 ## Burst control
 
 Use `new BurstLimit({ limit: 50, windowMs: 1000 }, { limit: 10, windowMs: 60_000 })`. Each `consume(key, points)` spends regular points first, then the separate reserve. The reserve window starts on the first overflow and can outlive several regular windows. An unaffordable charge consumes neither balance. Returned fields distinguish regular, excess and remaining allowances.
+
+## Dynamic rate limiting
+
+Use `new CapacityRate(10, 100, 0.25)`. Call `rate.observe(pool.running, pool.limit)` at a fixed sampling interval. Before the first sample, the minimum applies. The exponentially smoothed fraction of free capacity linearly scales the point budget from minimum to maximum. Saturation clamps spare capacity to zero. Use `rate.apply(rule)` with the shared ledger. Only the limit changes, so consumed units remain charged. Choose a meaningful capacity metric and refresh it regularly.
