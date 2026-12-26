@@ -70,3 +70,33 @@ export function readWithSignal(signal: AbortSignal) {
 The default predicate accepts Nest HTTP exceptions with status 408, 502, 503 or 504 and errors with code `ETIMEDOUT`, `ECONNRESET` or `EAI_AGAIN`. It excludes NestShield rejections. A custom predicate replaces this selection. Abort errors and an aborted caller signal stop retries. A resolved value is a success, including an HTTP error response returned by Fetch. Translate eligible responses to exceptions yourself.
 
 With jitter off, four attempts at 100 ms capped at 350 ms wait 100, 200 and 350 ms. Only one attempt runs at a time. Exhaustion propagates the final error unchanged. Passing a signal to `retryOperation` cancels a pending delay and prevents further attempts. Pass it to the underlying operation to stop active I/O.
+
+## Retry budget
+
+`attempts` bounds one operation. Share a `RetryBudget` to cap additional calls across many operations during an outage.
+
+```ts
+import { Retry, RetryBudget, retryOperation } from "@usex/nest-shield";
+
+const catalogBudget = new RetryBudget({ maxRetries: 20, windowMs: 10_000 });
+
+export class Catalog {
+  constructor(private readonly load: (id: string) => Promise<string>) {}
+
+  @Retry({ attempts: 3, budget: catalogBudget })
+  async read(id: string) {
+    return this.load(id);
+  }
+
+  async preview(id: string) {
+    return retryOperation(() => this.load(id), { budget: catalogBudget });
+  }
+}
+```
+
+This example permits at most 20 extra attempts in any rolling ten seconds across both methods in one process. Initial calls remain eligible when the budget is empty. Use separate instances for independent dependencies. Creating a budget inside every request defeats sharing.
+
+- `maxRetries` is a non-negative safe integer. Zero disables all extra attempts. `windowMs` is a positive safe integer in milliseconds.
+- An empty budget propagates the last failure. A slot is consumed synchronously after backoff immediately before the retry. A cancelled wait consumes nothing. Every started retry counts, including a successful one.
+- `budget.remaining` reports available slots. `budget.tryAcquire()` consumes a slot for a manual retry if one is available. Avoid manually charging retries already managed by NestShield.
+- Entries expire individually using a monotonic clock. The budget stores at most one timestamp per permitted retry and owns no background timer.
