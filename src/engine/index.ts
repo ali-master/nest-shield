@@ -37,3 +37,4 @@ export * from "./hedging.js";
 export * from "./fetch.js";
 export * from "./bullmq.js";
 export * from "./prisma.js";
+export * from "./typeorm.js";

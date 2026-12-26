@@ -67,3 +67,4 @@ export * from "./services/terminus.js";
 export * from "./transports/messaging.js";
 export * from "./engine/bullmq.js";
 export * from "./engine/prisma.js";
+export * from "./engine/typeorm.js";
