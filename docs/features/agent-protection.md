@@ -13,3 +13,9 @@ Wrap an async iterable with limitStreamCost(source, limit, incrementalCost, cont
 Create one SharedAgentBudget per local workflow. Pass child(name, cap) to subagents. A successful charge debits every ancestor. A failed ancestor check leaves the child unchanged. Retain each child instance for its full lifetime.
 
 [Executable example](../../test/engine/agent-budget.spec.ts)
+
+## 261. Multi-Agent Concurrency Control
+
+Use WorkflowSlots(redisState, agents, tools) on every worker. Call run(workflowId, kind, work) with agent or tool. Limits are independent per workflow. Respect the AbortSignal when distributed lease renewal fails.
+
+[Executable example](../../test/engine/agent-slots.spec.ts)
