@@ -5,25 +5,61 @@
       "id": 1,
       "prompt": "Add latency anomaly detection to my NestJS 10 Node.js app. Give me a complete example that proves normal latency is accepted and a spike is detected; keep tenant baselines separate.",
       "expected_output": "Uses public exports and configure/train/isReady/detect with finite epoch-ms samples and a nonconstant baseline; isolates tenant instances, validates normal and spike output, does not require Bun or Nest12, and does not claim HTTP requests are automatically blocked.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Trains independent nonconstant baselines for each tenant",
+        "Checks readiness and demonstrates both a normal sample and a detected spike"
+      ]
     },
     {
       "id": 2,
       "prompt": "I imported AnomalyDetectionModule and injected the root AnomalyDetectionService with InjectAnomalyDetection. switchDetector('knn') doesn't work and startup mentions Function. Fix my integration advice.",
       "expected_output": "Distinguishes basic root and advanced subpath services; uses the advanced class alias to avoid the shared legacy token, explains the fixed runtime EventEmitter2/controller DI and asks to verify the installed version for old Function errors; explains display names versus factory slugs and KNN absence from orchestrator; gives a trained KNN path.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Injects the advanced class from the anomaly-detection subpath",
+        "Uses a trained KNN detector directly and explains why switching by slug fails"
+      ]
     },
     {
       "id": 3,
       "prompt": "Enable Slack paging, automatic Kubernetes scaling, S3 backups and clustered AI models. Can I trust the dashboard's 95% detection accuracy and SENT notification records?",
       "expected_output": "Configures real Slack HTTP delivery, requires ok acknowledgement and distinguishes SENT acceptance from final delivery; explains explicit timeout/retries and duplicate risk. Identifies logical scaling, backup/cluster stubs and fixed/estimated accuracy; keeps administration authenticated and does not claim Redis quotas distribute models.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Requires Slack acknowledgement and distinguishes acceptance from delivery",
+        "Does not promise automatic infrastructure changes or measured accuracy"
+      ]
     },
     {
       "id": 4,
       "prompt": "Configure SMTP email and Twilio SMS alerts. One email recipient is rejected; the SMS API times out. Make status reporting honest and stop pending escalation when I acknowledge an alert.",
       "expected_output": "Uses enabled channels and exact SMTP/Twilio configuration, separate recipient records, FAILED on rejected/timeout attempts, SENT only after acceptance, bounded optional retry with duplication caveat, cumulative escalation and lifecycle cancellation; validates with local receivers before any authorized real delivery.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Records a rejected email recipient and an SMS timeout as failures",
+        "Verifies that acknowledgement cancels pending escalation"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "We trained an Isolation Forest and expect the Nest guard to reject all spikes. Show a safe rollout.",
+      "expected_output": "Separate model training from a bounded admission response, use representative labels and verify recovery.",
+      "files": [],
+      "expectations": [
+        "Requires explicit enforcement",
+        "Includes a normal control and a rollback"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "A new route has only three hourly samples. Can we auto-tune its traffic limit?",
+      "expected_output": "Keep the approved fallback, preserve empty windows and collect enough representative history for recommendations.",
+      "files": [],
+      "expectations": [
+        "Does not conflate latency samples and counts",
+        "Tests sparse history and route isolation"
+      ]
     }
   ]
 }
