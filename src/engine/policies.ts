@@ -46,8 +46,11 @@ const schema = z.strictObject({ rules: z.array(ruleSchema).min(1).max(256) });
 
 export function validatePolicy(input: unknown): PolicyDocument {
   const doc = schema.parse(input);
-  if (new Set(doc.rules.map((rule) => rule.id)).size !== doc.rules.length)
-    throw new TypeError("Duplicate rule ID");
+  const issue = conflicts(doc)[0];
+  if (issue)
+    throw new TypeError(
+      `Policy ${issue.kind} conflict between rules ${issue.first} and ${issue.second}`,
+    );
   return doc;
 }
 
@@ -153,4 +156,24 @@ export function simulatePolicies(
     candidate: after[index],
     changed: result.allowed !== after[index].allowed,
   }));
+}
+
+export function policyConflicts(input: unknown) {
+  return conflicts(schema.parse(input));
+}
+
+function conflicts(doc: PolicyDocument) {
+  const ids = new Map<string, number>();
+  const scopes = new Map<string, number>();
+  const issues: { kind: "id" | "scope"; first: number; second: number }[] = [];
+  doc.rules.forEach((rule, index) => {
+    const scope = JSON.stringify([[...rule.by].sort(), rule.period]);
+    const sameId = ids.get(rule.id);
+    const sameScope = scopes.get(scope);
+    if (sameId !== undefined) issues.push({ kind: "id", first: sameId, second: index });
+    else ids.set(rule.id, index);
+    if (sameScope !== undefined) issues.push({ kind: "scope", first: sameScope, second: index });
+    else scopes.set(scope, index);
+  });
+  return issues;
 }
