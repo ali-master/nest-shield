@@ -223,3 +223,4 @@ export * from "./engine/reserved-pool.js";
 export * from "./engine/latency-shed.js";
 export * from "./engine/loop-pressure.js";
 export * from "./engine/memory-pressure.js";
+export * from "./engine/cpu-pressure.js";
