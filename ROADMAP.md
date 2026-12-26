@@ -1,6 +1,6 @@
 # NestShield roadmap
 
-The numbers are stable feature IDs. A checked box means the implementation, tests and documentation are in the repository. Release status is tracked separately. Each numbered release targets a separate npm publication of `@usex/nest-shield`. Versions after 1.1.0 are planning targets.
+The numbers are stable feature IDs. A checked box means the implementation, tests and documentation are in the repository. Release status is tracked separately. Each numbered release targets a separate npm publication of `@usex/nest-shield`. Versions after 1.2.0 are planning targets.
 
 ## Delivery order
 
@@ -32,13 +32,15 @@ The first fifteen priorities guide work across releases. Related changes share a
 
 See the [rate limiting guide](docs/features/rate-limiting.md) for examples and migration details. These features apply to the rate limiter. Other protection mechanisms retain their existing behavior.
 
-## 1.2.0 · Resource isolation and recovery
+## 1.2.0 · Resource isolation and recovery · Released
 
-- [ ] 11. **Bulkhead isolation** — Reserve separate concurrency and queue capacity for each dependency.
-- [ ] 12. **Retry policy** — Retry eligible operations with bounded exponential backoff and jitter.
-- [ ] 13. **Retry budget** — Cap additional attempts during sustained failures.
-- [ ] 14. **Timeout and cancellation** — Propagate deadlines through AbortSignal to cooperating operations.
-- [ ] 16. **Request coalescing** — Share one in-flight operation across equivalent, authorized reads.
+See the [resilience guide](docs/features/resilience.md) for provider examples and operational limits.
+
+- [x] 11. **Bulkhead isolation** — Reserve separate concurrency and queue capacity for each dependency.
+- [x] 12. **Retry policy** — Retry eligible operations with bounded exponential backoff and jitter.
+- [x] 13. **Retry budget** — Cap additional attempts during sustained failures.
+- [x] 14. **Timeout and cancellation** — Propagate deadlines through AbortSignal to cooperating operations.
+- [x] 16. **Request coalescing** — Share one in-flight operation across equivalent, authorized reads.
 
 ## 1.3.0 · Observability and API documentation
 

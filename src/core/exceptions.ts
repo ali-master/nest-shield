@@ -64,6 +64,14 @@ export class OverloadException extends ShieldException {
   }
 }
 
+export class ShieldTimeoutException extends ShieldException {
+  constructor() {
+    super("Dependency deadline exceeded", HttpStatus.GATEWAY_TIMEOUT, undefined, {
+      type: "timeout",
+    });
+  }
+}
+
 export class StorageException extends Error {
   constructor(
     message: string,

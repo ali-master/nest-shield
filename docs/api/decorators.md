@@ -8,6 +8,7 @@ Complete reference for all NestShield decorators with detailed examples and use 
 
 ## 📋 Table of Contents
 
+- [Async provider methods](#async-provider-methods)
 - [Protection Decorators](#protection-decorators)
   - [@Shield](#shield)
   - [@RateLimit](#ratelimit)
@@ -19,6 +20,17 @@ Complete reference for all NestShield decorators with detailed examples and use 
   - [@ShieldContext](#shieldcontext)
 - [Decorator Composition](#decorator-composition)
 - [Custom Decorators](#custom-decorators)
+
+## Async provider methods
+
+Use these directly on Promise-returning provider methods. They wrap the method in declaration order from outermost to innermost. See [resilience policies](../features/resilience.md) for all settings, lifecycle behavior and examples.
+
+| Decorator | Behavior |
+| --- | --- |
+| `@Bulkhead(optionsOrPool)` | Bound active calls and queue size per dependency. |
+| `@Retry(options)` | Repeat eligible operations with capped delays and jitter. Pass a shared `RetryBudget` in `options.budget` to limit extra attempts. |
+| `@Timeout(milliseconds)` | Reject at the deadline and propagate cancellation through `getShieldSignal()`. |
+| `@Coalesce(identify)` | Return a shared result for authorized reads with the same `{ scope, key }`. Perform authorization before calling the method. |
 
 ## Protection Decorators
 

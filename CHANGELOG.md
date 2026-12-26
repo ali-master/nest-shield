@@ -1,5 +1,23 @@
 # NestShield changelog
 
+## [1.2.0](https://github.com/ali-master/nest-shield/releases/tag/1.2.0) — Resource isolation and recovery
+
+Isolate an unreliable upstream and keep retry traffic within a shared budget. Promise-based provider methods can combine queues, deadlines and coalescing.
+
+### Added
+
+- **Bulkhead isolation** — Reserve separate concurrency and queue capacity for each dependency.
+- **Retry policy** — Retry eligible operations with bounded exponential backoff and jitter.
+- **Retry budget** — Cap additional attempts during sustained failures.
+- **Timeout and cancellation** — Propagate deadlines through AbortSignal to cooperating operations.
+- **Request coalescing** — Share one in-flight operation across equivalent, authorized reads.
+
+### Upgrade notes
+
+Use singleton providers for shared limits. Restrict retries to operations that can be repeated safely and include authorization scope in coalescing keys. Pass the operation signal to I/O that supports cancellation.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/1.2.0/docs/features/resilience.md) · [All changes](https://github.com/ali-master/nest-shield/compare/1.1.0...1.2.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/1.2.0)
+
 ## [1.1.0](https://github.com/ali-master/nest-shield/releases/tag/1.1.0) — Rate-limit decisions
 
 Measure how an expensive route would affect its quota before turning enforcement on. Request costs, shadow counters and decision callbacks let operators test a proposed policy with live traffic.

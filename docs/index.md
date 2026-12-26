@@ -21,6 +21,7 @@ Welcome to the NestShield documentation! This comprehensive guide will help you 
 - [**Examples**](./examples/index.md) - Real-world implementation examples
 
 #### Core Features
+- [**Resilience policies**](./features/resilience.md) - Isolate dependencies, retry safely, cancel work and share authorized reads
 - [**Rate Limiting**](./features/rate-limiting.md) - Control request rates and prevent abuse
 - [**Throttling**](./features/throttling.md) - Manage request frequency
 - [**Circuit Breaker**](./features/circuit-breaker.md) - Prevent cascade failures
