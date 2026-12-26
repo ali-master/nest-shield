@@ -212,6 +212,7 @@
     "docs/features/resilience.md",
     "docs/features/observability.md",
     "docs/features/transports.md",
+    "docs/features/quotas.md",
     "dashboards/*.json",
     "ROADMAP.md"
   ],

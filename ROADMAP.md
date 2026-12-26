@@ -60,7 +60,9 @@ See the [integration guide](docs/features/transports.md) for setup and limitatio
 - [x] 52. **WebSocket protection** — Limit connections, messages and events per identity.
 - [x] 53. **gRPC protection** — Apply policies to unary calls and streams.
 
-## 1.5.0 · Tenant quotas and metering
+## 1.5.0 · Tenant quotas and metering · Unreleased
+
+See the [integration guide](docs/features/quotas.md) for setup and limitations.
 
 - [x] 02. **Multi-dimensional rate limiting** — Evaluate simultaneous IP, user, tenant and API key limits.
 - [x] 03. **Hierarchical quotas** — Apply organization, team and user budgets together.
