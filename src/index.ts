@@ -262,3 +262,4 @@ export * from "./engine/test-services.js";
 export * from "./tooling/codemod.js";
 export * from "./engine/perf-check.js";
 export * from "./engine/scoped-grants.js";
+export * from "./engine/separate-duties.js";
