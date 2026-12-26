@@ -25,3 +25,9 @@ Serialize istioPolicy(namespace, app, provider, paths) to JSON or YAML and apply
 Use gatewayBinding(namespace, kind, name, policy) for a same-namespace [Gateway API policy attachment](https://gateway-api.sigs.k8s.io/reference/policy-attachment/). Install the supplied CRD, then call resolveGatewayPolicy(binding, target) from your reconciler to look up the named policy before configuring the proxy. The CRD alone does not enforce traffic rules.
 
 [Executable example](../../test/engine/gateway-binding.spec.ts)
+
+## 271. Terraform Provider
+
+Build the [Terraform SDK provider](https://developer.hashicorp.com/terraform/plugin/sdkv2/resources) in terraform-provider-shield with `go test ./... && go build .`. Install via a Terraform CLI development override. Configure provider shield with endpoint (HTTPS origin) and token (sensitive). Use terraformResource(kind, name, document) to generate a .tf.json resource. shield_policy, shield_service and shield_environment use the v1 control API. Names are unique within a kind. PUT is an upsert. Store state securely.
+
+[Executable example](../../test/engine/terraform.spec.ts)

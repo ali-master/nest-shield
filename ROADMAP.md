@@ -581,7 +581,7 @@ Medium priority.
 - [x] 268. **Envoy External Authorization** — Expose protection decisions through external authorization.
 - [x] 269. **Istio Integration** — Apply policies to service mesh traffic.
 - [x] 270. **Kubernetes Gateway API Integration** — Bind policies to Gateway and HTTPRoute resources.
-- [ ] 271. **Terraform Provider** — Manage policies, services and environments with Terraform.
+- [x] 271. **Terraform Provider** — Manage policies, services and environments with Terraform.
 - [ ] 272. **OpenFeature Integration** — Gate protections and rollouts through feature flags.
 
 ## 3.11.0 · Developer Experience · Planned
