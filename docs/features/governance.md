@@ -31,3 +31,9 @@ Call archiveAudit with an S3-compatible Object Lock writer, bucket, redacted eve
 Run retainRecords on bounded batches in a retention job. Supply ages in milliseconds and an allowlist-based anonymizer. Apply replacements and deletions transactionally to the source system after checking holds. Keep the returned deletion list private. This planner does not delete database rows itself.
 
 [Executable example](../../test/engine/retention.spec.ts)
+
+## 284. Compliance Evidence Export
+
+Use controlEvidence(controlIds, events, fromMs, toMs) to export JSON for an inclusive-start, exclusive-end review period. Reference artifacts by opaque IDs. A control without evidence is missing. Any failed observation fails the control. This is technical evidence for human review.
+
+[Executable example](../../test/engine/evidence.spec.ts)

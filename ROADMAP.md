@@ -604,7 +604,7 @@ Medium priority.
 - [x] 281. **Time-Limited Access** — Expire temporary administrative grants.
 - [x] 282. **Immutable Audit Storage** — Export audit events to write-once storage.
 - [x] 283. **Data Retention Policies** — Define retention, deletion and anonymization rules.
-- [ ] 284. **Compliance Evidence Export** — Produce technical evidence for control reviews.
+- [x] 284. **Compliance Evidence Export** — Produce technical evidence for control reviews.
 
 ## 4.0.0 · Universal Protection Platform · Planned
 
