@@ -121,3 +121,39 @@ The helper updates and returns the same OpenAPI object. Repeated calls are safe.
 - Both add a possible 429 with `Retry-After` in seconds. A shadow rate limit alone adds no quota headers or 429.
 - Routes with an enabled policy document a possible 503, including dependency failures. Globally disabled, explicitly bypassed, statically excluded and unprotected routes are skipped. Request-dependent routes describe possible responses when the policy applies.
 - Existing descriptions, bodies, response references and headers (case-insensitive) take precedence. The helper does not dereference shared responses or publish policy values, custom headers or messages. Document custom exception filters and application-specific responses separately.
+
+## HTTP protection coverage
+
+Call `getShieldCoverage(app)` after configuring the application prefix and versioning. The application must import `ShieldModule`. This works before `listen()` and with async registration. You can run it during a CI bootstrap and close the app in a `finally` block.
+
+```ts
+import type { INestApplication } from "@nestjs/common";
+import { getShieldCoverage } from "@usex/nest-shield";
+
+export function checkCoverage(app: INestApplication) {
+  const report = getShieldCoverage(app);
+  console.table(report.summary);
+  const review = report.routes.filter((route) => route.status !== "protected");
+  console.table(review.map(({ method, path, status }) => ({ method, path, status })));
+  if (report.summary.unprotected || report.summary.disabled) {
+    throw new Error("Review unprotected routes before deployment");
+  }
+  return report;
+}
+```
+
+The JSON-serializable report includes a total and one count per status. Each Nest HTTP method and path template has one row per alias or URI version, including handlers hidden from Swagger. `@All()` appears as `ALL`. The first matching status wins.
+
+| Status | Meaning |
+| --- | --- |
+| `bypassed` | Explicit opt-out on the class or method, including `@BypassShield()` and `@Shield({ bypass: true })` |
+| `disabled` | Global protection disabled |
+| `excluded` | Static path rejected by the include or exclude rules |
+| `unprotected` | No enabled rate limit, throttle, overload or circuit breaker policy |
+| `shadow` | A simulated rate limit is the only enabled policy |
+| `conditional` | A path filter needs a concrete parameter value, or a trusted source can bypass a health, metrics or status path |
+| `protected` | At least one enforcing policy configured |
+
+Inspect `method`, `path`, `handler` and `protections` alongside the status. The list shows configured policies even when bypassed. The flags `bypass`, `disabled`, `excluded`, `conditional` and `shadow` can overlap. For example, a shadow rate limit combined with an active overload check counts as protected. Method metadata takes precedence over controller metadata for each policy, with module defaults used for missing settings.
+
+This is a static inventory. It does not execute handlers, key or cost callbacks, or evaluate live requests. It excludes adapter-only routes, non-HTTP transports, priority rules and unrelated guards. Review conditional routes and intended bypasses separately. Keep the report internal because it lists route templates and handler names.
