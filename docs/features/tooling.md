@@ -64,3 +64,9 @@ export default [{
 ```
 
 The rule follows named imports and aliases from the main and decorators entry points. It checks literal RateLimit points, duration and cost, Timeout bounds and BypassShield arguments. Zero points is valid. Dynamic values, namespace imports and re-exports require runtime validation. ESLint and a decorator-aware parser belong in the consuming project's development dependencies.
+
+## Migration assistant
+
+Run `npx nestshield migrate src/orders.controller.ts` per file. The command parses TypeScript locally without executing or overwriting it. It reports source lines and replacement suggestions as JSON. Exit 0 means no manual findings, 2 means review required, and 1 means invalid input. An empty plan means no recognized imports or decorators.
+
+For a named import of Throttle (including aliases), `@Throttle({default: {limit: 10, ttl: 60000}})` suggests `@RateLimit({points: 10, duration: 60})`. Import RateLimit from @usex/nest-shield and register ShieldModule. Review user keys, distributed storage, headers and block durations before removing the old guard. Verify admission and rejection responses in staging. Only static whole-second default rules qualify. SkipThrottle, named windows, dynamic values, namespaces and module setup require manual review. BypassShield has broader scope.
