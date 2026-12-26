@@ -219,3 +219,4 @@ export * from "./engine/statements.js";
 export * from "./engine/dispute.js";
 export * from "./engine/weighted-queue.js";
 export * from "./engine/priority-aging.js";
+export * from "./engine/reserved-pool.js";
