@@ -1,0 +1,32 @@
+name: Performance regression
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - run: |
+          cp scripts/performance.mjs baseline/scripts/
+          (cd baseline && npm ci --ignore-scripts && npm run build && node scripts/performance.mjs > ../before.json)
+          npm ci --ignore-scripts
+          npm run build
+          node scripts/performance.mjs > after.json
+          node --input-type=module <<'JS'
+          import { performanceRegressions } from "./dist/engine/perf-check.js"
+          import before from "./before.json" with {type:"json"}
+          import after from "./after.json" with {type:"json"}
+          const failures = performanceRegressions(before,after)
+          if (failures.length) throw Error(failures.join(", "))
+          JS

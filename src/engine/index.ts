@@ -224,3 +224,4 @@ export * from "./policy-types.js";
 export * from "./openapi-import.js";
 export * from "./generate-tests.js";
 export * from "./test-services.js";
+export * from "./perf-check.js";
