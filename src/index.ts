@@ -57,3 +57,4 @@ export * from "./engine/schedule.js";
 export * from "./engine/bandwidth.js";
 export * from "./engine/geo.js";
 export * from "./engine/health.js";
+export * from "./engine/degradation.js";

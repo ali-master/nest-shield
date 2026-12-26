@@ -31,3 +31,4 @@ export * from "./schedule.js";
 export * from "./bandwidth.js";
 export * from "./geo.js";
 export * from "./health.js";
+export * from "./degradation.js";
