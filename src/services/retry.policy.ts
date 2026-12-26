@@ -1,3 +1,4 @@
+import { getShieldSignal } from "./timeout.policy.js";
 import { setTimeout as sleep } from "node:timers/promises";
 import { HttpException } from "@nestjs/common";
 import { ConfigurationException, ShieldException } from "../core/exceptions.js";
@@ -26,7 +27,7 @@ function isTransient(error: unknown): boolean {
 export async function retryOperation<T>(
   run: (attempt: number) => Promise<T>,
   options: RetryOptions = {},
-  signal?: AbortSignal,
+  caller?: AbortSignal,
 ): Promise<T> {
   const {
     budget,
@@ -52,6 +53,7 @@ export async function retryOperation<T>(
     throw new ConfigurationException("Invalid retry attempts, delay or policy");
   }
 
+  const signal = getShieldSignal(caller);
   let delay = Math.min(delayMs, maxDelayMs);
   for (let attempt = 1; ; attempt++) {
     signal?.throwIfAborted();

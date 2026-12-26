@@ -1,3 +1,4 @@
+import { getShieldSignal } from "./timeout.policy.js";
 import { ConfigurationException, OverloadException } from "../core/exceptions.js";
 
 export interface BulkheadOptions {
@@ -28,7 +29,8 @@ export class BulkheadPolicy {
     this.maxQueue = maxQueue;
   }
 
-  async execute<T>(run: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  async execute<T>(run: () => Promise<T>, caller?: AbortSignal): Promise<T> {
+    const signal = getShieldSignal(caller);
     signal?.throwIfAborted();
     if (this.active < this.capacity) {
       this.active++;
