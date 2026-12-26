@@ -9,3 +9,7 @@ Wrap each handler with `withRequestDeadline(2000, incoming, async signal => fetc
 ## Adaptive Concurrency
 
 Share `new AdaptiveConcurrency(200, 32, 2)` per dependency. Each run(work) measures elapsed milliseconds, starting at two slots. A successful call within 200 ms adds one slot up to 32. Slower or failed calls reduce capacity by 30 percent down to the minimum. Existing work drains naturally. Saturation rejects immediately. Use observe(ms) only for external samples that have not already passed through run.
+
+## Gradient-Based Limiting
+
+Use `new GradientLimit(100, 0.1)` with interval averages. observe(latencyMs, inFlight) compares the prior smoothed baseline with current latency. A ratio below 0.9 signals saturation. Use the returned bounded limit for new admissions. Avoid mixing endpoints with different latency profiles and reset the instance after workload changes.
