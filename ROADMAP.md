@@ -407,7 +407,7 @@ Medium priority.
 - [x] 181. **VS Code Extension** — Provide policy validation, completions and route guidance.
 - [x] 182. **WebStorm Integration** — Support policies and decorators in JetBrains IDEs.
 - [x] 183. **Policy Language Server** — Share policy editing features through LSP.
-- [ ] 184. **GitHub Action** — Check policy changes and simulate traffic in pull requests.
+- [x] 184. **GitHub Action** — Check policy changes and simulate traffic in pull requests.
 - [ ] 185. **Interactive Policy Playground** — Create, compare and test policies in a browser.
 
 ## 3.0.0 · Modular architecture and control plane · Planned

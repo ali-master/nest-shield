@@ -13,3 +13,7 @@ For WebStorm projects, copy editors/vscode/schema.json into the same relative lo
 ## Policy Language Server
 
 Configure a language client to run `nestshield-lsp --stdio` only for NestShield JSON or YAML policy documents. Full-document synchronization validates rule conflicts on open and edit. Diagnostics are anchored at the start of the document. Completion lists policy keys. The server reads document content from the client and never writes workspace files.
+
+## GitHub Action
+
+In pull_request jobs install the locked library with Node 24, then use `ali-master/nest-shield/actions/check-policy@<reviewed-commit>` with baseline, candidate and traffic relative JSON paths. Supply a trusted baseline from the base revision. Traffic is an array like `[{"subject":{"user":"a"},"units":1}]`. The composite action uses the workspace installation of @usex/nest-shield 2.19 or later. Each policy starts with empty counters and a shared instant. Up to 500 requests and 20,000 total rule checks are permitted. New denials fail by default. Use read-only permissions and no secrets.
