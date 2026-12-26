@@ -31,3 +31,9 @@ Use reviewDenials(records, reviews) with unique decision IDs and independent rev
 Call burnProtection(rule, objective, [short, long], threshold) with nonempty request counts. Each rate divides observed errors by the allowed error fraction. Only sustained burn across all windows lowers the returned limit. Recompute from the original rule each interval.
 
 [Executable example](../../test/engine/burn-rate.spec.ts)
+
+## 248. Runtime Overhead Profiler
+
+Wrap a single check in profileStage(name, samples, work). Both success and failure record wall time, process CPU microseconds and signed heap-byte change. Concurrent requests and garbage collection affect these readings. Use isolated runs for comparisons.
+
+[Executable example](../../test/engine/overhead.spec.ts)
