@@ -1,6 +1,6 @@
 {
   "name": "@usex/nest-shield",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Enterprise-grade overload protection and traffic management for NestJS applications with distributed rate limiting, circuit breakers, and comprehensive monitoring",
   "license": "MIT",
   "url": "https://github.com/ali-master/nest-shield#readme",
@@ -64,7 +64,9 @@
     "class-validator": "^0.15.1",
     "class-transformer": "^0.5.1",
     "nodemailer": "^11.4.0",
-    "@opentelemetry/api": "^1.9.0"
+    "@opentelemetry/api": "^1.9.0",
+    "zod": "^4.6.7",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
@@ -214,6 +216,7 @@
     "docs/features/observability.md",
     "docs/features/transports.md",
     "docs/features/quotas.md",
+    "docs/features/policies.md",
     "dashboards/*.json",
     "ROADMAP.md"
   ],

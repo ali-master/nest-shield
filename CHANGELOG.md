@@ -1,5 +1,26 @@
 # NestShield changelog
 
+## [1.6.0](https://github.com/ali-master/nest-shield/releases/tag/1.6.0) — Policy management
+
+Roll out quota changes in stages. Compare existing and proposed decisions, promote a revision or restore a known policy.
+
+### Added
+
+- **Policy versioning** — Review revisions and restore previous policies.
+- **Canary policies** — Evaluate changes on a stable percentage of identities.
+- **Policy simulator** — Compare proposed and current outcomes before activation.
+- **Policy conflict detection** — Flag conflicting rules before activation.
+- **Policy inheritance** — Define how module, controller and method rules compose.
+- **Remote configuration** — Validate external policy updates and preserve the last valid configuration.
+- **Temporary overrides** — Expire exceptional rules automatically.
+- **Policy as code** — Validate JSON and YAML policies and define a rate limiting DSL.
+
+### Upgrade notes
+
+Validate documents before deployment. Keep a last-known-good policy on remote refresh failure. The runtime package includes the YAML parser. Test rule conflicts, canary assignments and override expiry in isolation.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/1.6.0/docs/features/policies.md) · [All changes](https://github.com/ali-master/nest-shield/compare/1.5.0...1.6.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/1.6.0)
+
 ## [1.5.0](https://github.com/ali-master/nest-shield/releases/tag/1.5.0) — Tenant quotas and metering
 
 Charge the same request against multiple limits and meter usage across subscription plans, teams and organizations.

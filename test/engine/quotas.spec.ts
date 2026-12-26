@@ -12,7 +12,7 @@ import type { AddressInfo } from "node:net";
 import { once } from "node:events";
 import { vi, expect, it } from "vite-plus/test";
 import type { QuotaRule } from "../../src/index.js";
-import type { ExecutionContext } from "@nestjs/common";
+import { ExecutionContextHost } from "@nestjs/core/helpers/execution-context-host.js";
 
 const subject = { user: "a", tenant: "b", ip: "local", apiKey: "public-id" };
 const rules: QuotaRule[] = (["user", "tenant", "ip", "apiKey"] as const).map((dim) => ({
@@ -37,8 +37,8 @@ it("checks independent keys together without partial charges", () => {
 });
 it("maps quota denial to HTTP 429", () => {
   const guard = new QuotaGuard(new QuotaLedger(), () => ({ subject, rules }));
-  expect(guard.canActivate({} as ExecutionContext)).toBe(true);
-  expect(() => guard.canActivate({} as ExecutionContext)).toThrow(
+  expect(guard.canActivate(new ExecutionContextHost([], QuotaGuard, () => true))).toBe(true);
+  expect(() => guard.canActivate(new ExecutionContextHost([], QuotaGuard, () => true))).toThrow(
     expect.objectContaining({ status: 429, retryAfter: 60 }),
   );
 });

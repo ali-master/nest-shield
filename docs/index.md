@@ -23,6 +23,7 @@ Welcome to the NestShield documentation! This comprehensive guide will help you 
 #### Core Features
 - [**NestJS transports**](./features/transports.md) - Protect GraphQL operations and resolvers, Socket.IO connections and events, and unary and streaming gRPC calls.
 - [**Tenant quotas and metering**](./features/quotas.md) - Combine identity, organization and subscription quotas with metering, credits, calendar resets, rollover, bounded overage, webhooks and tenant reservations.
+- [**Policy management**](./features/policies.md) - Version and restore quota rules, stage canaries, simulate changes, detect conflicts and compose overrides from local or remote documents.
 - [**Observability and API documentation**](./features/observability.md) - Trace guard decisions, monitor quotas, audit policy changes, generate Swagger responses and inspect route coverage
 - [**Resilience policies**](./features/resilience.md) - Isolate dependencies, retry safely, cancel work and share authorized reads
 - [**Rate Limiting**](./features/rate-limiting.md) - Control request rates and prevent abuse
