@@ -227,3 +227,4 @@ export * from "./test-services.js";
 export * from "./perf-check.js";
 export * from "./scoped-grants.js";
 export * from "./separate-duties.js";
+export * from "./temporary-grants.js";
