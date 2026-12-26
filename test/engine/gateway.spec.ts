@@ -11,6 +11,6 @@ it("reserve before calls and settle provider usage", async () => {
   expect(await g.generate(a, "x", "ok", { input: 2, output: 3 })).toBe("ok");
   await g.generate(a, "y", "ok", usage);
   expect(b.usage(a)).toEqual({ input: 2, output: 2 });
-  await expect(g.generate(a, "x", "ok", usage)).rejects.toThrow();
+  await expect(g.generate(a, "x", "ok", usage)).rejects.toThrow("tokens");
   await expect(g.generate(a, "z", "", usage)).rejects.toThrow("Unknown");
 });
