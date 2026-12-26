@@ -227,6 +227,7 @@
     "docs/features/ai.md",
     "docs/features/studio.md",
     "docs/features/abuse.md",
+    "docs/features/traffic.md",
     "dashboards/*.json",
     "dashboards/policies.html",
     "ROADMAP.md"

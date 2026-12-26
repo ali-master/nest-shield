@@ -129,7 +129,9 @@ Protect consequential operations and bound untrusted inputs before applying beha
 - [x] 30. **Risk-based protection** — Choose the protection level using request risk signals.
 - [x] 27. **Adaptive CAPTCHA** — Request a challenge when risk warrants it.
 
-## 2.2.0 · Traffic shaping and admission · Planned
+## 2.2.0 · Traffic shaping and admission · Unreleased
+
+See the [integration guide](docs/features/traffic.md).
 
 Reserve capacity fairly before tuning budgets, byte limits and routing policies.
 
