@@ -110,6 +110,8 @@ See the [integration guide](docs/features/studio.md) for setup and limitations.
 
 ## Priorities after 2.0.0
 
+See the [verification results and commit pairs](docs/release-verification-2.x.md) for all 46 features.
+
 Release order and the order within each release give the implementation priority. IDs stay stable. Start with protections for irreversible operations and untrusted input. Build shared capacity controls before the integrations that consume them. Use the resulting signals and policy contracts for operational and developer tools.
 
 ## 2.1.0 · Request integrity and abuse prevention · Unreleased
