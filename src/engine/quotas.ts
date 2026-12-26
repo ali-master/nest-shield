@@ -54,7 +54,7 @@ export class QuotaLedger {
   protected readonly counters = new Map<string, Counter>();
   constructor(
     private readonly maxKeys = 10000,
-    private readonly meter?: UsageMeter,
+    private readonly meter?: Pick<UsageMeter, "record">,
     private readonly now: () => number = () => Date.now(),
   ) {
     positive(maxKeys, "maxKeys");
