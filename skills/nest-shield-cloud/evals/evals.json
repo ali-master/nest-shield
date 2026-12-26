@@ -1,0 +1,35 @@
+{
+  "skill_name": "nest-shield-cloud",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I created a ShieldPolicy with targetRef but the operator produces no ConfigMap.",
+      "expected_output": "Compare the two API groups and schemas and identify the missing reconciler.",
+      "files": [],
+      "expectations": [
+        "Checks namespace and owner",
+        "Does not treat an attachment as a rules document"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "KEDA doubles backlog after a scale-out. Should we add an HPA too?",
+      "expected_output": "Check metric ownership, scrape labels and existing scaling controllers.",
+      "files": [],
+      "expectations": [
+        "Rejects overlapping controllers",
+        "Tests partition counting"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Our Envoy rate service is working. Does that also authorize Istio requests?",
+      "expected_output": "Distinguish RateLimitService and Authorization and verify selector, provider and failure behavior.",
+      "files": [],
+      "expectations": [
+        "Separates explicit deny and transport errors",
+        "Avoids claiming live rollout from local tests"
+      ]
+    }
+  ]
+}
