@@ -33,3 +33,4 @@ export * from "./geo.js";
 export * from "./health.js";
 export * from "./degradation.js";
 export * from "./stale.js";
+export * from "./hedging.js";
