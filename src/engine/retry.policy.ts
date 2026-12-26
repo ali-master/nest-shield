@@ -1,3 +1,4 @@
+import { retryAfterMs } from "./retry-after.js";
 import { getShieldSignal } from "./timeout.policy.js";
 import { setTimeout as sleep } from "node:timers/promises";
 
@@ -13,6 +14,7 @@ export interface RetryOptions {
   maxDelayMs?: number;
   backoff?: "exponential" | "fixed";
   jitter?: boolean;
+  retryAfter?: (error: unknown) => string | null | undefined;
   shouldRetry?: (error: unknown, failedAttempt: number) => boolean;
 }
 
@@ -67,7 +69,9 @@ export async function retryOperation<T>(
       )
         throw error;
 
-      const wait = jitter ? Math.floor(Math.random() * (delay + 1)) : delay;
+      const floor = retryAfterMs(options.retryAfter?.(error));
+      if (floor > maxDelayMs) throw error;
+      const wait = Math.max(floor, jitter ? Math.floor(Math.random() * (delay + 1)) : delay);
       if (wait > 0) {
         try {
           await sleep(wait, undefined, { signal });

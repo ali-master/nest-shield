@@ -273,18 +273,20 @@ Critical priority.
 - [x] 115. **Usage Reconciliation** — Compare recorded and settled amounts and apply corrections.
 - [x] 116. **State Snapshot & Restore** — Export and restore validated service state.
 
-## 2.10.0 · Advanced resilience · Planned
+## 2.10.0 · Advanced resilience · Released
+
+See the [integration guide](docs/features/recovery.md).
 
 Critical priority.
 
-- [ ] 117. **Adaptive Concurrency** — Adjust active capacity from observed latency.
-- [ ] 118. **Gradient-Based Limiting** — Detect saturation from changes in response time.
-- [ ] 119. **Deadline Propagation** — Carry remaining request deadlines across service boundaries.
-- [ ] 120. **Retry-After Awareness** — Respect upstream retry delays.
-- [ ] 121. **Retry Storm Prevention** — Detect and reduce cascading retries across callers.
-- [ ] 122. **Fallback Chains** — Try ordered alternatives on eligible failures.
-- [ ] 123. **Circuit Breaker Recovery Ramp** — Restore traffic gradually after recovery.
-- [ ] 124. **Dependency-Aware Load Shedding** — Shed requests selectively by required dependency health.
+- [x] 117. **Adaptive Concurrency** — Adjust active capacity from observed latency.
+- [x] 118. **Gradient-Based Limiting** — Detect saturation from changes in response time.
+- [x] 119. **Deadline Propagation** — Carry remaining request deadlines across service boundaries.
+- [x] 120. **Retry-After Awareness** — Respect upstream retry delays.
+- [x] 121. **Retry Storm Prevention** — Detect and reduce cascading retries across callers.
+- [x] 122. **Fallback Chains** — Try ordered alternatives on eligible failures.
+- [x] 123. **Circuit Breaker Recovery Ramp** — Restore traffic gradually after recovery.
+- [x] 124. **Dependency-Aware Load Shedding** — Shed requests selectively by required dependency health.
 
 ## 2.11.0 · API security · Planned
 

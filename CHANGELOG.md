@@ -1,5 +1,34 @@
 # NestShield changelog
 
+## [2.10.0](https://github.com/ali-master/nest-shield/releases/tag/2.10.0) — Advanced resilience
+
+Adjust capacity under load, carry deadlines downstream and restore traffic gradually after failures.
+
+### Added
+
+- **Adaptive Concurrency** — Adjust active capacity from observed latency.
+- **Gradient-Based Limiting** — Detect saturation from changes in response time.
+- **Deadline Propagation** — Carry remaining request deadlines across service boundaries.
+- **Retry-After Awareness** — Respect upstream retry delays.
+- **Retry Storm Prevention** — Detect and reduce cascading retries across callers.
+- **Fallback Chains** — Try ordered alternatives on eligible failures.
+- **Circuit Breaker Recovery Ramp** — Restore traffic gradually after recovery.
+- **Dependency-Aware Load Shedding** — Shed requests selectively by required dependency health.
+
+### Integration and compatibility
+
+Only retry eligible operations. Backoff honors upstream delays within the configured maximum wait.
+
+### Upgrade notes
+
+Use a shared retry budget per dependency and start a retry chain at request entry. Pass the deadline signal to downstream clients and select only safe fallback operations.
+
+### Verification
+
+The source candidate passed 428 tests and 12 Nest application checks across Express and Fastify on Node and Bun.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.10.0/docs/features/recovery.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.9.0...2.10.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.10.0)
+
 ## [2.9.0](https://github.com/ali-master/nest-shield/releases/tag/2.9.0) — Reliable delivery and persistence
 
 Keep a durable usage history and deliver events with replay, reconciliation and recovery controls.
