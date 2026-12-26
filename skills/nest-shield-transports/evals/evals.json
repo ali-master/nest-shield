@@ -1,0 +1,35 @@
+{
+  "skill_name": "nest-shield-transports",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "GraphQL aliases exceed our NestShield resolver budget but HTTP tests pass.",
+      "expected_output": "Inspect field guards and use a real query with aliases and fragments.",
+      "files": [],
+      "expectations": [
+        "Tests GraphQL field errors",
+        "Does not assume lists multiply complexity"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Socket.IO reconnects seem to bypass message controls.",
+      "expected_output": "Install authenticated namespace middleware once and distinguish slot release from message windows.",
+      "files": [],
+      "expectations": [
+        "Separates per-event and total counters",
+        "Covers connect_error and packet errors"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Stop an incoming gRPC stream at its configured quota.",
+      "expected_output": "Install the interceptor with the host RpcException and test an actual subscription.",
+      "files": [],
+      "expectations": [
+        "Distinguishes statuses 16 and 8",
+        "Preserves earlier stream effects"
+      ]
+    }
+  ]
+}
