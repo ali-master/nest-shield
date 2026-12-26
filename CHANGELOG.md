@@ -1,5 +1,34 @@
 # NestShield changelog
 
+## [2.11.0](https://github.com/ali-master/nest-shield/releases/tag/2.11.0) — API security
+
+Enforce request contracts and resource limits before expensive processing and extend identity and outbound controls.
+
+### Added
+
+- **Request Schema Enforcement** — Enforce application-defined input contracts.
+- **Content-Type Enforcement** — Check declared media types and payload compatibility.
+- **Multipart Upload Protection** — Limit files, fields, file bytes and total upload size.
+- **Decompression Protection** — Bound inflated bytes and compression ratios.
+- **Sensitive Data Redaction** — Remove secrets from logs, traces and reports.
+- **API Key Lifecycle Hooks** — Consult identity providers for expiry, revocation and rotation.
+- **Session Concurrency Control** — Limit active sessions per user.
+- **Outbound Request Policies** — Restrict outbound destinations, protocols and redirects.
+
+### Integration and compatibility
+
+The payload helpers require explicit integration with the parser. Origin checks still require network-level egress controls.
+
+### Upgrade notes
+
+Enforce wire limits before parsing, use ShieldSchemaPipe for validated Nest inputs and connect key checks to a trusted verifier. Outbound destinations must use approved HTTPS origins.
+
+### Verification
+
+The source candidate passed 436 tests and 12 Nest application checks across Express and Fastify on Node and Bun.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.11.0/docs/features/api-security.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.10.0...2.11.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.11.0)
+
 ## [2.10.0](https://github.com/ali-master/nest-shield/releases/tag/2.10.0) — Advanced resilience
 
 Adjust capacity under load, carry deadlines downstream and restore traffic gradually after failures.

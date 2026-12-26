@@ -547,9 +547,9 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks 90 features through 2.6.0 and 100 additional priorities for 2.7.0 through 3.0.0.
 
-### 2.10.0
+### 2.11.0
 
-[Advanced resilience](./docs/features/recovery.md) — Adjust capacity under load, carry deadlines downstream and restore traffic gradually after failures.
+[API security](./docs/features/api-security.md) — Enforce request contracts and resource limits before expensive processing and extend identity and outbound controls.
 
 ### 2.6.0
 

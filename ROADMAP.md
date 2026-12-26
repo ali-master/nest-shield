@@ -288,18 +288,20 @@ Critical priority.
 - [x] 123. **Circuit Breaker Recovery Ramp** — Restore traffic gradually after recovery.
 - [x] 124. **Dependency-Aware Load Shedding** — Shed requests selectively by required dependency health.
 
-## 2.11.0 · API security · Planned
+## 2.11.0 · API security · Released
+
+See the [integration guide](docs/features/api-security.md).
 
 High priority.
 
-- [ ] 125. **Request Schema Enforcement** — Enforce application-defined input contracts.
-- [ ] 126. **Content-Type Enforcement** — Check declared media types and payload compatibility.
-- [ ] 127. **Multipart Upload Protection** — Limit files, fields, file bytes and total upload size.
-- [ ] 128. **Decompression Protection** — Bound inflated bytes and compression ratios.
-- [ ] 129. **Sensitive Data Redaction** — Remove secrets from logs, traces and reports.
-- [ ] 130. **API Key Lifecycle Hooks** — Consult identity providers for expiry, revocation and rotation.
-- [ ] 131. **Session Concurrency Control** — Limit active sessions per user.
-- [ ] 132. **Outbound Request Policies** — Restrict outbound destinations, protocols and redirects.
+- [x] 125. **Request Schema Enforcement** — Enforce application-defined input contracts.
+- [x] 126. **Content-Type Enforcement** — Check declared media types and payload compatibility.
+- [x] 127. **Multipart Upload Protection** — Limit files, fields, file bytes and total upload size.
+- [x] 128. **Decompression Protection** — Bound inflated bytes and compression ratios.
+- [x] 129. **Sensitive Data Redaction** — Remove secrets from logs, traces and reports.
+- [x] 130. **API Key Lifecycle Hooks** — Consult identity providers for expiry, revocation and rotation.
+- [x] 131. **Session Concurrency Control** — Limit active sessions per user.
+- [x] 132. **Outbound Request Policies** — Restrict outbound destinations, protocols and redirects.
 
 ## 2.12.0 · Enterprise policy management · Planned
 
