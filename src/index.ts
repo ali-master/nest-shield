@@ -77,3 +77,4 @@ export * from "./engine/costs.js";
 export * from "./engine/fixtures.js";
 export * from "./engine/chaos.js";
 export * from "./engine/trace-replay.js";
+export * from "./engine/benchmark.js";
