@@ -51,3 +51,4 @@ export * from "./benchmark.js";
 export * from "./shared-quota.js";
 export * from "../distributed/state.js";
 export * from "./shared-idempotency.js";
+export * from "./leases.js";
