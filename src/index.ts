@@ -108,3 +108,4 @@ export * from "./engine/reconcile.js";
 export * from "./engine/snapshots.js";
 export * from "./engine/deadlines.js";
 export * from "./engine/adaptive-pool.js";
+export * from "./engine/gradient.js";
