@@ -19,3 +19,9 @@ Derive the fingerprint server-side from all operation inputs. Equal requests sha
 ## Request size protection
 
 Use `const bounds = new PayloadLimit(65_536, 12)` and `bounds.parse(await bounds.read(request))` on an unconsumed Node request stream. The reader counts actual bytes and exits on overflow. The parser accepts raw UTF-8 bytes or strings, checks size again, parses JSON and iteratively checks object and array levels starting at one. Use the decompressed byte stream and configure matching limits in the HTTP adapter before built-in body parsing. Map size violations to 413 and invalid syntax to 400.
+
+## Replay protection
+
+Construct `new ReplayGuard(secretBytes, toleranceMs, capacity)` per signing key and call `guard.verify({ scope, nonce, timestamp, body, signature })` before acting. Supply at least 32 random key bytes. Derive scope from the verified principal, HTTP method and exact target including query. Use a unique nonce and integer Unix time in milliseconds. This custom protocol uses the hex HMAC-SHA256 of UTF-8 `JSON.stringify([scope, nonce, timestamp])`, one LF and the exact body bytes. Bound the raw body first.
+
+The default clock tolerance is five minutes in both directions. Each verified scope and nonce is reserved through the last valid millisecond. Full capacity (10,000 by default) rejects new nonces. Synchronize clocks and coordinate ownership across replicas. Never log signatures or secrets.
