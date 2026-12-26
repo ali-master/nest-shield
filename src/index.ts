@@ -61,3 +61,4 @@ export * from "./engine/degradation.js";
 export * from "./engine/stale.js";
 export * from "./engine/hedging.js";
 export * from "./engine/fetch.js";
+export * from "./services/axios.js";
