@@ -185,3 +185,4 @@ export * from "./engine/compiled-policy.js";
 export * from "./engine/stage-graph.js";
 export * from "./decorators/protect.js";
 export * from "./engine/shared-bucket.js";
+export * from "./engine/shared-sliding.js";
