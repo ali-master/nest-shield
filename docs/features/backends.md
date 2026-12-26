@@ -37,3 +37,9 @@ Call negotiateState(state, requiredKeys) during bootstrap. The probe exercises a
 Fence writes for one partition while other partitions serve traffic. Pass explicit keys and a function recovering the absolute expiry from each stored value. migratePartition copies, verifies both sides and calls cutover under your fence. On conflict keep the old route. Source rows remain for rollback. Externally stored TTLs require an expiry inventory.
 
 [Executable example](../../test/engine/online-migration.spec.ts)
+
+## 257. Local Quota Allocation
+
+Create a long-lived LocalQuotaBlock(state, key, total, blockSize, windowMs) per replica and rule. Each consume spends one locally reserved unit. Concurrent refills are shared. Lost replicas strand unused units until expiry. Use consistent settings and select small blocks for fairness.
+
+[Executable example](../../test/engine/local-block.spec.ts)
