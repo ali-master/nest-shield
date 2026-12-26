@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseDocument } from "yaml";
 import { createHash } from "node:crypto";
 import type { QuotaLedger, QuotaRule, QuotaSubject } from "./quotas.js";
 import { BudgetExceeded, identity, positive } from "./window.js";
@@ -249,4 +250,35 @@ export async function refreshPolicy(
   if (book.version !== version) throw new Error("Stale revision");
   if (JSON.stringify(policy) === JSON.stringify(book.current.policy)) return book.current;
   return book.publish(policy, version);
+}
+
+export function parsePolicy(source: string, format: "json" | "yaml" | "dsl"): PolicyDocument {
+  if (typeof source !== "string" || Buffer.byteLength(source) > 262144)
+    throw new RangeError("Invalid policy size");
+  if (format === "json") return validatePolicy(JSON.parse(source));
+  if (format === "yaml") {
+    const doc = parseDocument(source, { uniqueKeys: true, schema: "core" });
+    if (doc.errors.length || doc.warnings.length) throw new TypeError("Invalid YAML policy");
+    return validatePolicy(doc.toJS({ maxAliasCount: 0 }));
+  }
+  if (format !== "dsl") throw new TypeError("Invalid policy format");
+  const rules = source.split(/\r?\n/).flatMap((raw, index) => {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) return [];
+    const match =
+      /^limit\s+([\w.-]+)\s+by\s+([a-zA-Z,]+)\s+to\s+([1-9]\d*)\s+per\s+(daily|weekly|monthly|[1-9]\d*ms)$/.exec(
+        line,
+      );
+    if (!match) throw new SyntaxError(`Invalid rule on line ${index + 1}`);
+    const [, id, by, amount, period] = match;
+    return [
+      {
+        id,
+        by: by.split(","),
+        limit: Number(amount),
+        period: period.endsWith("ms") ? Number(period.slice(0, -2)) : period,
+      },
+    ];
+  });
+  return validatePolicy({ rules });
 }
