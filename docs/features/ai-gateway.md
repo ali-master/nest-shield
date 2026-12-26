@@ -25,3 +25,7 @@ Wrap each tool with `protectedTool(name, schema, authorize, execute)`. Register 
 ## Agent Loop Detection
 
 Instantiate `new AgentLoopGuard(40, 3)` per run. Call `check(toolName, stableArgumentKey)` before each invocation using a non-sensitive canonical fingerprint. Repeating the same suffix three times, including alternating tools, stops the run. The absolute call cap bounds memory. Use AgentBudget alongside it for time and step limits.
+
+## AI Usage Reconciliation
+
+Record total metered tokens in UsageJournal for one request. `reconcileTokens(ledger, usageId, provider, requestId, reported)` previews the signed token delta. Pass true to apply a durable correction. Scope provider IDs by billing account. Duplicate receipts are idempotent and changed totals for a settled receipt conflict. Price adjustments and live budget windows are separate.
