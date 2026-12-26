@@ -73,3 +73,4 @@ export * from "./engine/heatmap.js";
 export * from "./engine/correlation.js";
 export * from "./engine/causes.js";
 export * from "./engine/forecast.js";
+export * from "./engine/costs.js";

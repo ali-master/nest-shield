@@ -43,3 +43,4 @@ export * from "./heatmap.js";
 export * from "./correlation.js";
 export * from "./causes.js";
 export * from "./forecast.js";
+export * from "./costs.js";
