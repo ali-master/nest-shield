@@ -13,3 +13,7 @@ Use `logDecision(logger, context.active(), allowed, policyId)` inside an active 
 ## Prometheus Exemplars
 
 Pass an exemplar-enabled Prometheus histogram and `span.spanContext()` to `observeExemplar(histogram, seconds, spanContext)`. Use an OpenMetrics registry with exemplar support. Sampled spans add trace_id and span_id as exemplar metadata. Unsampled observations carry only the measurement. Use the histogram's configured units.
+
+## High-Cardinality Protection
+
+Share `new LabelBudget(100)` per instrument with a fixed set of label names. Pass `budget.labels(values)` to the collector. After 100 distinct tuples, unseen values map to a single reserved __overflow__ tuple. Known tuples remain stable until restart. Use only predefined label names and non-sensitive values.
