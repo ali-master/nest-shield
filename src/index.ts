@@ -167,3 +167,4 @@ export * from "./engine/model-drift.js";
 export * from "./engine/feedback-tuning.js";
 export * from "./engine/operator.js";
 export * from "./engine/policy-crd.js";
+export * from "./engine/hpa.js";
