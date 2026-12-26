@@ -35,6 +35,7 @@ jobs:
           bun-version: "1.4.3"
       - run: npm ci --ignore-scripts
       - run: npm run build:all
+      - run: node scripts/check-skills.mjs
       - run: npm run typecheck:all
       - run: npm run lint:all
       - run: npm test
