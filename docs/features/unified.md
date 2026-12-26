@@ -43,3 +43,9 @@ Wrap the request in middleware with `decisionScope.run({id, checks: []}, next)`.
 Pass `new AsyncPolicies(async owner => fetchPolicy(owner.tenant))` as the runtime book. The provider receives a copy. Invalid documents and provider errors reject admission before charging. Apply a deadline to remote reads.
 
 [Executable example](../../test/engine/async-resolution.spec.ts)
+
+## 198. Policy Compilation
+
+Call `compileProtection(document)` once at startup. The resulting book reuses a validated frozen plan with no per-request policy selection. Ledger-level validation still applies. Compile a replacement before swapping runtime references.
+
+[Executable example](../../test/engine/compiled-policy.spec.ts)
