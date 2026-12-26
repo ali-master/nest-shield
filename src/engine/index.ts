@@ -63,3 +63,4 @@ export * from "./sliding-log.js";
 export * from "./sliding-counter.js";
 export * from "./leaky-bucket.js";
 export * from "./gcra.js";
+export * from "./composite-rate.js";

@@ -95,3 +95,4 @@ export * from "./engine/sliding-log.js";
 export * from "./engine/sliding-counter.js";
 export * from "./engine/leaky-bucket.js";
 export * from "./engine/gcra.js";
+export * from "./engine/composite-rate.js";
