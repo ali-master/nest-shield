@@ -1,5 +1,6 @@
 import "reflect-metadata";
 
+import { applyShieldSwagger } from "@usex/nest-shield";
 import { NestFactory } from "@nestjs/core";
 import { FastifyAdapter } from "@nestjs/platform-fastify";
 import { AppModule } from "./app.module.js";
@@ -60,7 +61,7 @@ All endpoints collect metrics that can be viewed at /api/metrics endpoints.
     .addServer("http://localhost:3000", "Development server")
     .build();
 
-  const document = SwaggerModule.createDocument(app, config);
+  const document = applyShieldSwagger(app, SwaggerModule.createDocument(app, config));
   SwaggerModule.setup("docs", app, document, {
     customSiteTitle: "NestShield Playground API",
     customfavIcon: "/favicon.ico",
