@@ -13,3 +13,9 @@ Wrap named stages with traceStages(stages, spans) for each request before protec
 Pass bounded, authorized service readers to findDecisions(readers, exactFilter, limit). Correlate by request id or filter by policy and outcome. Results are newest first. A failed reader fails the query so a partial view is never reported as complete.
 
 [Executable example](../../test/engine/decision-search.spec.ts)
+
+## 245. Policy Impact Analysis
+
+Run current and candidate rules on identical samples and pass paired allow flags, pseudonymous user IDs and estimated integer values to policyImpact. It reports distinct affected users and net changes in denials and revenue. Use a single currency and representative traffic.
+
+[Executable example](../../test/engine/impact.spec.ts)
