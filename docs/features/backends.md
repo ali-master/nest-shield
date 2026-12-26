@@ -7,3 +7,9 @@ Import the public APIs below from `@usex/nest-shield` unless a section specifies
 Pass an existing pg Pool to `await postgresState(pool, namespace)`. Initialization creates shield_state in the configured schema. One revisioned JSON snapshot per namespace and operation kind supports atomic quota, reservation and idempotency updates. Partition busy tenants into separate namespaces. Expiry is lazy and uses database time. Test against a disposable database with SHIELD_TEST_PG_URL.
 
 [Executable example](../../test/engine/postgres-state.spec.ts)
+
+## 252. DynamoDB State Backend
+
+Provision a table with string partition key id. Pass `{get: p => db.getItem(p), put: p => db.putItem(p)}` from the AWS SDK DynamoDB client to dynamoState with table and namespace. Strong reads and conditional replacements retry conflicts. Keep each namespace and kind below the item size limit. Use a synchronized clock. SHIELD_TEST_DDB_URL must point to a disposable DynamoDB Local endpoint.
+
+[Executable example](../../test/engine/dynamo-state.spec.ts)
