@@ -7,3 +7,9 @@ Import the public APIs below from `@usex/nest-shield` unless a section specifies
 Initialize `new LastGoodPolicy(maxAgeMs)` with await refresh(load) before serving requests. Serialize refresh calls. A failed refresh returns fresh=false and the error while the prior compiled book is valid. Cold start and stale reads fail closed. Restart requires another successful refresh.
 
 [Executable example](../../test/engine/last-good.spec.ts)
+
+## 212. Policy Watch & Push Updates
+
+Pass a dedicated PolicyChannel, a Pub/Sub subscription function returning an unsubscribe callback, a synchronous installer and an error handler to watchPolicy. Publish a notification after channel.publish succeeds. Notifications only trigger authoritative reads. Periodic reconciliation catches missed messages. Invoke the returned stop function at shutdown.
+
+[Executable example](../../test/engine/policy-watch.spec.ts)
