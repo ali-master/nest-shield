@@ -29,3 +29,7 @@ const targets = ["staging", "production"].map(environment => ({
 ```
 
 Open /shield/control. Choose a target, enter an unused positive revision number and save the JSON draft. A different reviewer loads and approves it. A publisher activates it against the displayed generation. Refresh after conflicts. Each service still polls its channel to install the approved document.
+
+## Multi-Environment Management
+
+Construct `new EnvironmentPipeline([dev, staging, production])` from ordered PolicyChannels for one service. From an authorized promotion worker call `promote("orders-dev", "orders-staging", sourceGeneration, targetVersion, actor)` using repository names. This snapshots the selected source and writes a new immutable draft only in the next environment. Record the returned provenance. A subsequent source change does not alter the draft. Require independent target review and explicit publication.
