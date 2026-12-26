@@ -254,6 +254,7 @@
     "docs/features/workers.md",
     "docs/features/operations.md",
     "docs/features/tooling.md",
+    "docs/features/api-security.md",
     "docs/features/recovery.md",
     "docs/features/delivery.md",
     "docs/features/algorithms.md",

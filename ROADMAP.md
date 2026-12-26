@@ -288,7 +288,9 @@ Critical priority.
 - [x] 123. **Circuit Breaker Recovery Ramp** — Restore traffic gradually after recovery.
 - [x] 124. **Dependency-Aware Load Shedding** — Shed requests selectively by required dependency health.
 
-## 2.11.0 · API security · Planned
+## 2.11.0 · API security · Unreleased
+
+See the [integration guide](docs/features/api-security.md).
 
 High priority.
 
