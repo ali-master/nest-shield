@@ -602,7 +602,7 @@ Medium priority.
 - [x] 279. **Resource-Scoped RBAC** — Scope grants to service, environment, organization and policy.
 - [x] 280. **Separation of Duties** — Enforce distinct author, reviewer and publisher identities.
 - [x] 281. **Time-Limited Access** — Expire temporary administrative grants.
-- [ ] 282. **Immutable Audit Storage** — Export audit events to write-once storage.
+- [x] 282. **Immutable Audit Storage** — Export audit events to write-once storage.
 - [ ] 283. **Data Retention Policies** — Define retention, deletion and anonymization rules.
 - [ ] 284. **Compliance Evidence Export** — Produce technical evidence for control reviews.
 

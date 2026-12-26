@@ -19,3 +19,9 @@ After ReviewedDeployment.approve, publish through publishReviewed(channel, versi
 Use temporaryAccess with scoped grants carrying absolute from and until timestamps in milliseconds. Check each privileged operation with a trusted clock. Start is inclusive, end exclusive. Reload grants after revocation and avoid caching positive decisions.
 
 [Executable example](../../test/engine/temporary-grants.spec.ts)
+
+## 282. Immutable Audit Storage
+
+Call archiveAudit with an S3-compatible Object Lock writer, bucket, redacted event and future retain-until date. The request uses conditional creation and compliance retention. Storage configuration enforces immutability. Test retention settings on disposable data before production. No cloud calls are made during unit tests.
+
+[Executable example](../../test/engine/immutable-audit.spec.ts)
