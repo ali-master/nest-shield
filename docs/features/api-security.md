@@ -21,3 +21,7 @@ Call `await decodeBody(raw, "gzip", 1048576, 20)` before parsing. The decoder st
 ## Sensitive Data Redaction
 
 Call `redactAttributes(attributes, ["email"])` before forwarding structured JSON to a logger, span or report. It copies nested fields and arrays, ignoring case, spaces, hyphens and underscores when matching keys. Cyclic references, repeated objects and excess depth are removed. Free text and arbitrary user-defined keys need a separate allowlist.
+
+## API Key Lifecycle Hooks
+
+Use `await authorizeKey(credential, provider.verify, notifyRotation)` with a verifier that authenticates the raw credential and returns trusted metadata or null. Millisecond timestamps are exclusive deadlines. A future replacedAt invokes the optional hook with the subject only. At cutover the old key is denied. Provider failures propagate. Never log the credential.
