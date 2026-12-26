@@ -37,3 +37,40 @@ Call protectionSidecar(gate).listen(8081, "127.0.0.1") from @usex/nest-shield-si
 Expose controlApi(backend) from @usex/nest-shield-control-plane through a Web Request server. GET, PUT and DELETE operate on /v1/{policies|services|environments}/{name}. Names use letters, digits, underscore or hyphen up to 128 characters. PUT accepts JSON objects up to 1 MiB. Authorize every route against trusted identities, validate domain schemas and persist events in the backend. Return undefined for missing reads. DELETE should be idempotent. Use TLS and external rate limits.
 
 [Executable example](../../test/engine/control-api.spec.ts)
+
+## Installing standalone builds
+
+Run `npm run pack:modules` at the repository root, followed by `node scripts/check-modules.mjs`. Set `SHIELD_TEST_BUN=1` for the additional runtime. Install only the required archives from `packages/dist`. A built archive does not imply publication to a registry.
+
+| Package suffix after @usex/nest-shield- | Example export | Runtime setup |
+| --- | --- | --- |
+| engine | UnifiedRuntime | Supply the book and ledger |
+| policies | validatePolicy | Pass a policy document |
+| plugin-sdk | PluginRegistry | Register trusted plugins |
+| express | expressProtection | Express middleware |
+| fastify | fastifyProtection | onRequest hook |
+| hono | honoProtection | Hono middleware |
+| elysia | elysiaProtection | onBeforeHandle hook |
+| edge | edgeProtection | Fetch request handler |
+| sidecar | protectionSidecar | Private Node HTTP server |
+| control-plane | controlApi | Authorized management backend |
+| storage-redis | RedisState | Supply a script client, or use functionState or valkeyState |
+| storage-postgres | postgresState | Pass a connected pg pool |
+| storage-dynamodb | dynamoState | Adapt AWS SDK getItem and putItem |
+| testing | startTestService | Supply GenericContainer from testcontainers |
+| cli | policyTypes | Run the shield-policy executable |
+
+The storage packages share the AtomicState contract. The application owns the clients and closes them at shutdown. See the [backend guide](backends.md) for initialization, expiry and conflict handling.
+
+### Policy CLI
+
+Run these commands after installing the CLI archive. Input files are JSON. The generated test suite imports the main package, which must be installed in the target application.
+
+```sh
+npx --no-install shield-policy types policy.json > policy.d.ts
+npx --no-install shield-policy tests policy.json > policy.test.mjs
+node --test policy.test.mjs
+npx --no-install shield-policy openapi openapi.json 100 60000 > routes.json
+```
+
+The OpenAPI command produces a map keyed by HTTP method and path. Review the suggested limits and select a policy document from that map before generating types or tests. Invalid input exits with an error.

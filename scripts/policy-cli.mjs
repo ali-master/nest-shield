@@ -15,4 +15,4 @@ const result =
     : action === "tests"
       ? policyTests(input)
       : policyTypes(input);
-process.stdout.write(`${result  }\n`);
+process.stdout.write(`${result}\n`);

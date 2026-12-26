@@ -26,6 +26,22 @@ for (const [id, symbol] of Object.entries({
       readFileSync(join(cwd, "node_modules", name, "package.json"), "utf8"),
     );
     assert.equal(manifest.version, version);
+    if (id === "cli") {
+      const cli = join(cwd, "node_modules", name, "cli.mjs");
+      const generate = (command, ...args) =>
+        execFileSync(process.execPath, [cli, command, "input.json", ...args], {
+          cwd,
+          encoding: "utf8",
+        });
+      writeFileSync(
+        join(cwd, "input.json"),
+        JSON.stringify({ paths: { "/api": { get: { operationId: "read" } } } }),
+      );
+      const policy = JSON.parse(generate("openapi", "10", "60000"))["GET /api"];
+      writeFileSync(join(cwd, "input.json"), JSON.stringify(policy));
+      assert.match(generate("types"), /RuleId = "read"/);
+      assert.match(generate("tests"), /assert.throws/);
+    }
     const source = `import {${symbol}} from "${name}";if(typeof ${
       symbol
     }!=="function") throw Error("Missing export");`;
