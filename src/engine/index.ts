@@ -53,3 +53,4 @@ export * from "../distributed/state.js";
 export * from "./shared-idempotency.js";
 export * from "./leases.js";
 export * from "./shared-pool.js";
+export * from "./shared-breaker.js";
