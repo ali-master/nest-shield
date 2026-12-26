@@ -34,3 +34,4 @@ export * from "./health.js";
 export * from "./degradation.js";
 export * from "./stale.js";
 export * from "./hedging.js";
+export * from "./fetch.js";
