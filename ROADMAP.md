@@ -357,7 +357,7 @@ High priority.
 - [x] 159. **Poison Message Handling** — Isolate repeatedly failing messages.
 - [x] 160. **Queue Backlog Protection** — Bound pending work before enqueue.
 - [x] 161. **Producer Rate Limiting** — Limit message publication to brokers.
-- [ ] 162. **Event Priority Scheduling** — Order events by priority and expiry.
+- [x] 162. **Event Priority Scheduling** — Order events by priority and expiry.
 
 ## 2.16.0 · AI gateway and agent security · Planned
 

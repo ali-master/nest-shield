@@ -25,3 +25,7 @@ Share `new BacklogLimit(500)` per queue. `enqueue(readDepth, publish)` reserves 
 ## Producer Rate Limiting
 
 Wrap broker calls in `publishLimited(bucket, topic, messages.length, send)`. Supply a limiter such as TokenBucket that throws or rejects on denial. A failed publish keeps its charge, so retries also consume capacity. Use a tenant-qualified topic key for tenant isolation.
+
+## Event Priority Scheduling
+
+Use `new PriorityEvents(100)` as a small in-memory dispatch buffer. Call `push(event, priority, ttlMs)` then `next()` when a worker is free. Larger integer priorities go first, preserving arrival order for ties. Expired entries leave before admission or dispatch. A full buffer rejects. Persist work separately if required.
