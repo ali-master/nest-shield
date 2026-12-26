@@ -310,7 +310,7 @@ High priority.
 - [x] 133. **Persistent Policy Repository** — Store revisions in a persistent backend.
 - [x] 134. **Policy Distribution** — Propagate active policy revisions across instances.
 - [x] 135. **Policy Diff** — Describe changes between two policy revisions.
-- [ ] 136. **Approval Workflow** — Require independent approval before activation.
+- [x] 136. **Approval Workflow** — Require independent approval before activation.
 - [ ] 137. **Policy RBAC** — Separate read, edit, approve and publish permissions.
 - [ ] 138. **Scheduled Policy Deployment** — Activate a specific revision at a scheduled time.
 - [ ] 139. **Automatic Policy Rollback** — Revert deployments when error thresholds are exceeded.

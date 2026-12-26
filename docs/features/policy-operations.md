@@ -13,3 +13,7 @@ Call `channel.publish(version, expectedGeneration)` on a trusted control node. G
 ## Policy Diff
 
 Use `diffPolicy(before, after)` on two documents. Both are validated first. Each result includes the ID, kind, and the previous and next rule when present. Results are ordered by ID and ignore rule reordering. A rename appears as removal and addition.
+
+## Approval Workflow
+
+Expose only `new ReviewedDeployment(channel)` to a constrained deployment workflow. Call `approve(version, reviewer)` with a canonical authenticated identity distinct from the author. A single immutable approval attaches to that revision. Then `publish(version, expectedGeneration)` checks approval. Keep direct access to Redis and PolicyChannel private.
