@@ -41,3 +41,8 @@ This measures admitted work, including downstream failures. Sum the record units
 ## Operation credits
 
 `spendCredits(ledger, subject, rules, { read: 1, export: 5 }, "export", 2)` reserves ten credits against every supplied pool and returns quota rows with remaining balances. Omit the quantity for one operation. Use trusted price tables and stable operation names. The meter records the operation and total charge. Unknown operations, non-positive values, overflow and insufficient credits reject the whole reservation. Credits replenish at each rule's reset boundary.
+
+
+## Calendar periods
+
+Set a quota rule's `period` to `"daily"`, `"weekly"` or `"monthly"` instead of milliseconds. Reset times use UTC midnight, Monday for weeks and the first day for months. A request at the exact boundary belongs to the new period. `resetAt` is an absolute Unix timestamp in milliseconds. There is no background reset job.

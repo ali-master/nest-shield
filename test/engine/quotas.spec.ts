@@ -1,3 +1,4 @@
+import { vi, expect, it } from "vite-plus/test";
 import {
   hierarchicalQuotas,
   QuotaLedger,
@@ -6,7 +7,6 @@ import {
   UsageMeter,
   spendCredits,
 } from "../../src/index.js";
-import { expect, it } from "vite-plus/test";
 import type { QuotaRule } from "../../src/index.js";
 import type { ExecutionContext } from "@nestjs/common";
 
@@ -96,4 +96,24 @@ it("deducts operation prices without overdrafts, overflow or free unknown action
   expect(() => pay("write", Number.MAX_SAFE_INTEGER)).toThrow("units");
   expect(pay("read", 2)[0].remaining).toBe(0);
   expect(meter.snapshot().map((r) => r.subject.operation)).toEqual(["write", "read"]);
+});
+
+it.each([
+  ["daily", "2028-02-28", "2028-02-29"],
+  ["weekly", "2026-12-27", "2026-12-28"],
+  ["monthly", "2026-12-31", "2027-01-01"],
+  ["monthly", "2028-02-28", "2028-03-01"],
+] as const)("resets %s after %s at the UTC boundary", (period, start, end) => {
+  const clock = vi.spyOn(Date, "now").mockReturnValue(Date.parse(start) + 7200000);
+  try {
+    const ledger = new QuotaLedger();
+    const consume = () => ledger.consume(subject, [{ ...rules[3], period }])[0];
+    expect(consume().resetAt).toBe(Date.parse(end));
+    clock.mockReturnValue(Date.parse(end) - 1);
+    expect(consume).toThrow("apiKey");
+    clock.mockReturnValue(Date.parse(end));
+    expect(consume().used).toBe(1);
+  } finally {
+    clock.mockRestore();
+  }
 });
