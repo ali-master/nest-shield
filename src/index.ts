@@ -248,3 +248,4 @@ export * from "./engine/human-approval.js";
 export * from "./engine/tool-output.js";
 export * from "./engine/agent-data.js";
 export * from "./engine/rag-budget.js";
+export * from "./engine/spend-forecast.js";
