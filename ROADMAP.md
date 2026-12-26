@@ -283,7 +283,7 @@ Critical priority.
 - [x] 120. **Retry-After Awareness** — Respect upstream retry delays.
 - [x] 121. **Retry Storm Prevention** — Detect and reduce cascading retries across callers.
 - [x] 122. **Fallback Chains** — Try ordered alternatives on eligible failures.
-- [ ] 123. **Circuit Breaker Recovery Ramp** — Restore traffic gradually after recovery.
+- [x] 123. **Circuit Breaker Recovery Ramp** — Restore traffic gradually after recovery.
 - [ ] 124. **Dependency-Aware Load Shedding** — Shed requests selectively by required dependency health.
 
 ## 2.11.0 · API security · Planned

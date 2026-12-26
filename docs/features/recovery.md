@@ -25,3 +25,7 @@ Create one `new RetryStormGuard(2, sharedBudget)` per dependency. Wrap each inco
 ## Fallback Chains
 
 Call `fallbackChain([primary, replica, cache], isTransient, signal)` for equivalent reads. A false predicate propagates the original error and total exhaustion throws AggregateError in attempt order. Cancellation also discards late results. Pass the same signal into the underlying clients to interrupt work.
+
+## Circuit Breaker Recovery Ramp
+
+Share `new RecoveryRamp(20, 30000)` per process and dependency. Call `recover()` once on a breaker transition from half-open to closed. Wrap traffic in `run(task)` to start at one concurrent call and linearly restore full capacity over 30 seconds. Excess calls reject immediately and existing work drains normally.
