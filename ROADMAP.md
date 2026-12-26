@@ -188,7 +188,7 @@ Measure reliability, inspect decisions, investigate correlated failures and esti
 
 Make policies reproducible under test, then automate diagnosis, installation, linting and migration.
 
-- [ ] 83. **Policy testing kit** — Provide deterministic clocks and traffic fixtures.
+- [x] 83. **Policy testing kit** — Provide deterministic clocks and traffic fixtures.
 - [ ] 84. **Chaos engineering** — Simulate controlled dependency failures in tests.
 - [ ] 85. **Traffic replay** — Evaluate sanitized request traces against proposed policies.
 - [ ] 86. **Benchmark suite** — Measure overhead by protection mechanism.
