@@ -37,3 +37,9 @@ Only down services on the dependency path, including the target, qualify. Rankin
 Call `forecastCapacity([{at: 0, used: 40}, {at: 1000, used: 42}], 100)` with two or more increasing millisecond timestamps. Choose consistent units such as occupied connections or bytes. The function fits a least-squares slope over the supplied window and projects from the latest observed usage.
 
 Read growthPerSecond, signed headroom, timeToFullMs and fullAt. Flat or falling usage below capacity yields null times. Already saturated systems return zero remaining time. Select a representative window and recheck after scaling events. This linear estimate does not model seasonality.
+
+## Cost analytics
+
+Use `estimateCosts([{allowed: 200, rejected: 50, cpuMs: 8, bytes: 4096, costPerRequest: 0.002}])` for one measurement interval. Supply a row per workload with admission counts and measured mean downstream CPU milliseconds, bytes and marginal cost per request. Keep currency consistent across rows.
+
+The result sums used and avoided requests, cpuMs, bytes and cost separately. Count only actual denials, exclude shadow decisions, retries already charged elsewhere and guard overhead. Estimates assume rejected traffic would consume the same resources as admitted traffic and cannot serve as billing records.
