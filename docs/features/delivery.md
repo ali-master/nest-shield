@@ -29,3 +29,7 @@ Use `new DeadLetters(db).list(50)` to inspect exhausted event IDs, attempts and 
 ## Event Deduplication
 
 Call `inbox.accept(verifiedSource, event.id, db => { /* synchronous SQL */ })` on an EventInbox created with your database. The unique source and ID marker commits with the callback's writes on that connection. A duplicate returns false and a failure rolls back both. Keep callbacks synchronous, without nested transactions or remote effects. Retain markers for the full replay horizon.
+
+## Usage Reconciliation
+
+Create `new UsageReconciliation(db)` alongside UsageJournal. Compare difference(eventId, settledUnits) with zero. After review call correct(statementReference, eventId, settledUnits). The return value is the signed adjustment. Repeating the same reference is a no-op and conflicting data fails. Preserve raw totals for audit. For adjusted reports add the sum of shield_adjustments.delta per event to the original units. Apply statements in chronological order.

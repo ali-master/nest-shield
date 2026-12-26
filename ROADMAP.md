@@ -268,7 +268,7 @@ Critical priority.
 - [x] 112. **Signed Outbound Webhooks** — Authenticate outgoing events and support key rotation.
 - [x] 113. **Dead Letter Queue** — Retain failed deliveries for review and replay.
 - [x] 114. **Event Deduplication** — Prevent duplicate usage processing.
-- [ ] 115. **Usage Reconciliation** — Compare recorded and settled amounts and apply corrections.
+- [x] 115. **Usage Reconciliation** — Compare recorded and settled amounts and apply corrections.
 - [ ] 116. **State Snapshot & Restore** — Export and restore validated service state.
 
 ## 2.10.0 · Advanced resilience · Planned
