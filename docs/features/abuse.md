@@ -47,3 +47,7 @@ Use `new IpReputation(600_000)` with a trusted source IP. `record(ip, "failure")
 ## Bot detection
 
 Use `new BotDetector(12, 1000)` and call `observe(clientId, routeTemplate, userAgent)` once per request. Signals are a missing or automation-like agent, reaching the frequency threshold in a fixed window and repeating a route consecutively to the threshold. Each adds 30 risk points. Two or more set `suspicious`. This heuristic also catches legitimate automation. Review signals before taking action. The detector stores only the route template, counters and expiry per identity.
+
+## Risk-based protection
+
+Use `new RiskPolicy(40, 80)`. Call `assess([{ risk: reputation.risk(ip), weight: 2 }, { risk: bot.risk, weight: 1 }])` with trusted server-side signals and fixed positive weights. The weighted mean selects allow, challenge from 40, or block from 80. Empty or invalid input throws. Use `enforce(signals)` to reject both elevated levels until a challenge flow is installed.
