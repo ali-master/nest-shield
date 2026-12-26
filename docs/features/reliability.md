@@ -43,3 +43,9 @@ Initialize RetryAllowance(localMax, incomingHeader) from trusted service traffic
 Use `partitionedRun(breaker, {operation, tenant, region}, work)` with trusted low-cardinality dimensions. Omitting tenant shares failure history across tenants in the selected region. Each partition has independent half-open probes.
 
 [Executable example](../../test/engine/breaker-partition.spec.ts)
+
+## 218. Adaptive Queue Timeout
+
+Call queueTimeout(maxMs, remainingMs, serviceMs, slots, ahead) before enqueueing. Supply a conservative service-time estimate and worker capacity. Zero means reject immediately. Otherwise arm a queue timer for the returned milliseconds and cancel it when work starts.
+
+[Executable example](../../test/engine/queue-timeout.spec.ts)

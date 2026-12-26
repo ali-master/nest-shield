@@ -493,7 +493,7 @@ Critical priority.
 - [x] 215. **Emergency Kill Switch** — Suspend a policy immediately with a recorded reason and expiry.
 - [x] 216. **Retry Budget Propagation** — Pass remaining retry allowances between services.
 - [x] 217. **Circuit Breaker Partitioning** — Isolate breakers by operation, tenant or region.
-- [ ] 218. **Adaptive Queue Timeout** — Adapt wait time to available capacity and remaining deadline.
+- [x] 218. **Adaptive Queue Timeout** — Adapt wait time to available capacity and remaining deadline.
 
 ## 3.4.0 · Advanced API Security · Planned
 
