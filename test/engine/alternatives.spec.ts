@@ -8,5 +8,7 @@ it("stop on fatal errors and cancellation", async () => {
   expect(await fallbackChain(steps, () => true)).toBe(42);
   await expect(fallbackChain(steps, () => false)).rejects.toThrow("fatal");
   await expect(fallbackChain([fail], () => true)).rejects.toBeInstanceOf(AggregateError);
-  await expect(fallbackChain(steps, () => true, AbortSignal.abort())).rejects.toThrow();
+  await expect(fallbackChain(steps, () => true, AbortSignal.abort())).rejects.toMatchObject({
+    name: "AbortError",
+  });
 });
