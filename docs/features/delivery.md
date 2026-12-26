@@ -25,3 +25,7 @@ Create `const signer = new WebhookKeys("current", {current, previous})` with ind
 ## Dead Letter Queue
 
 Use `new DeadLetters(db).list(50)` to inspect exhausted event IDs, attempts and next scheduled timestamps without exposing payloads. Up to 1,000 records are returned. After correcting the destination, call requeue(id) to reset attempts and dispatch the same event on the next worker tick. A false result means it was no longer dead. Authorize and audit replays in your operator UI.
+
+## Event Deduplication
+
+Call `inbox.accept(verifiedSource, event.id, db => { /* synchronous SQL */ })` on an EventInbox created with your database. The unique source and ID marker commits with the callback's writes on that connection. A duplicate returns false and a failure rolls back both. Keep callbacks synchronous, without nested transactions or remote effects. Retain markers for the full replay horizon.

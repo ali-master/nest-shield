@@ -267,7 +267,7 @@ Critical priority.
 - [x] 111. **Reliable Webhook Delivery** — Retry failed deliveries with bounded backoff.
 - [x] 112. **Signed Outbound Webhooks** — Authenticate outgoing events and support key rotation.
 - [x] 113. **Dead Letter Queue** — Retain failed deliveries for review and replay.
-- [ ] 114. **Event Deduplication** — Prevent duplicate usage processing.
+- [x] 114. **Event Deduplication** — Prevent duplicate usage processing.
 - [ ] 115. **Usage Reconciliation** — Compare recorded and settled amounts and apply corrections.
 - [ ] 116. **State Snapshot & Restore** — Export and restore validated service state.
 
