@@ -108,66 +108,85 @@ See the [integration guide](docs/features/studio.md) for setup and limitations.
 - [x] 89. **Policy visualizer** — Show evaluation order and outcomes in a real-time dashboard with a visual configuration editor.
 - [x] 90. **Standalone core** — Separate framework-independent protection logic from NestJS adapters.
 
-## Backlog · Release dates open
+## Priorities after 2.0.0
 
-### Traffic and resilience
+Release order and the order within each release give the implementation priority. IDs stay stable. Start with protections for irreversible operations and untrusted input. Build shared capacity controls before the integrations that consume them. Use the resulting signals and policy contracts for operational and developer tools.
 
-- [ ] 04. **Dynamic rate limiting** — Adapt point budgets to measured capacity.
-- [ ] 05. **Burst control** — Allow brief traffic spikes within a separate burst allowance.
-- [ ] 06. **Fair queuing** — Distribute processing slots fairly across clients.
+## 2.1.0 · Request integrity and abuse prevention · Released
+
+See the [integration guide](docs/features/abuse.md).
+
+Protect consequential operations and bound untrusted inputs before applying behavioral controls.
+
+- [x] 21. **Idempotency protection** — Coordinate duplicate operations and reuse eligible results.
+- [x] 28. **Request size protection** — Bound payload size and nesting depth.
+- [x] 22. **Replay protection** — Reject stale or reused signed requests.
+- [x] 29. **Webhook protection** — Validate signatures, timestamps and event uniqueness.
+- [x] 24. **Brute force protection** — Limit failed login attempts by account and source.
+- [x] 26. **Progressive penalties** — Increase temporary restrictions after repeated violations.
+- [x] 25. **IP reputation** — Assess prior behavior for a source address.
+- [x] 23. **Bot detection** — Identify suspicious automated traffic patterns.
+- [x] 30. **Risk-based protection** — Choose the protection level using request risk signals.
+- [x] 27. **Adaptive CAPTCHA** — Request a challenge when risk warrants it.
+
+## 2.2.0 · Traffic shaping and admission · Planned
+
+Reserve capacity fairly before tuning budgets, byte limits and routing policies.
+
 - [ ] 07. **Concurrency limiting** — Cap simultaneous requests per identity or service.
+- [ ] 06. **Fair queuing** — Distribute processing slots fairly across clients.
+- [ ] 20. **Backpressure management** — Match incoming work to consumer capacity.
+- [ ] 05. **Burst control** — Allow brief traffic spikes within a separate burst allowance.
+- [ ] 04. **Dynamic rate limiting** — Adapt point budgets to measured capacity.
 - [ ] 08. **Scheduled policies** — Activate rules by time of day or weekday.
 - [ ] 09. **Bandwidth limiting** — Meter upload and download volume.
 - [ ] 10. **Geo-based policies** — Select rules by country, region or ASN.
-- [ ] 15. **Request hedging** — Send bounded parallel attempts for slow, safe reads.
+
+## 2.3.0 · Dependency resilience and HTTP clients · Planned
+
+Use dependency health to shed optional work, serve stale reads and control outbound calls and long-lived responses.
+
+- [ ] 19. **Dependency health tracking** — Track service health and its downstream impact.
 - [ ] 17. **Graceful degradation** — Disable lower-priority features progressively under load.
 - [ ] 18. **Stale fallback** — Serve an eligible cached response while a dependency is unavailable.
-- [ ] 19. **Dependency health tracking** — Track service health and its downstream impact.
-- [ ] 20. **Backpressure management** — Match incoming work to consumer capacity.
+- [ ] 15. **Request hedging** — Send bounded parallel attempts for slow, safe reads.
+- [ ] 57. **Fetch** — Protect native outbound fetch requests.
+- [ ] 56. **Axios** — Protect outgoing NestJS HttpService requests.
+- [ ] 62. **Server-sent events** — Bound concurrent streams and connection lifetime.
+- [ ] 60. **NestJS Terminus** — Expose a NestShield health indicator.
 
-### Abuse prevention
+## 2.4.0 · Messaging and database capacity · Planned
 
-- [ ] 21. **Idempotency protection** — Coordinate duplicate operations and reuse eligible results.
-- [ ] 22. **Replay protection** — Reject stale or reused signed requests.
-- [ ] 23. **Bot detection** — Identify suspicious automated traffic patterns.
-- [ ] 24. **Brute force protection** — Limit failed login attempts by account and source.
-- [ ] 25. **IP reputation** — Assess prior behavior for a source address.
-- [ ] 26. **Progressive penalties** — Increase temporary restrictions after repeated violations.
-- [ ] 27. **Adaptive CAPTCHA** — Request a challenge when risk warrants it.
-- [ ] 28. **Request size protection** — Bound payload size and nesting depth.
-- [ ] 29. **Webhook protection** — Validate signatures, timestamps and event uniqueness.
-- [ ] 30. **Risk-based protection** — Choose the protection level using request risk signals.
-
-### Operations
-
-- [ ] 44. **SLO and error budgets** — Adjust protection as reliability budgets are depleted.
-- [ ] 45. **Traffic heatmap** — Compare load across routes over time.
-- [ ] 46. **Root cause analysis** — Correlate failures and identify likely contributing factors.
-- [ ] 47. **Live request inspector** — Inspect redacted protection decisions in real time.
-- [ ] 48. **Capacity forecasting** — Estimate when capacity will run out.
-- [ ] 49. **Cost analytics** — Estimate resource use and costs avoided by protection.
-- [ ] 50. **Alert correlation** — Group related alerts and suppress duplicates.
-
-### Framework integrations
+Protect message handlers, workers, queries and connections with the shared admission controls.
 
 - [ ] 54. **NestJS microservices** — Cover Kafka, RabbitMQ, NATS and TCP handlers.
 - [ ] 55. **BullMQ** — Limit worker concurrency and job consumption.
-- [ ] 56. **Axios** — Protect outgoing NestJS HttpService requests.
-- [ ] 57. **Fetch** — Protect native outbound fetch requests.
 - [ ] 58. **Prisma** — Limit query concurrency and duration.
 - [ ] 59. **TypeORM** — Protect connection pool capacity.
-- [ ] 60. **NestJS Terminus** — Expose a NestShield health indicator.
-- [ ] 62. **Server-sent events** — Bound concurrent streams and connection lifetime.
 
-### Developer tools
+## 2.5.0 · Operational insights · Planned
 
-- [ ] 79. **NestShield CLI** — Generate configuration and inspect projects.
-- [ ] 80. **NestJS schematics** — Support setup through nest add.
-- [ ] 81. **Shield Doctor** — Diagnose configuration and integration issues.
+Measure reliability, inspect decisions, investigate correlated failures and estimate future capacity and avoided costs.
+
+- [ ] 44. **SLO and error budgets** — Adjust protection as reliability budgets are depleted.
+- [ ] 45. **Traffic heatmap** — Compare load across routes over time.
+- [ ] 47. **Live request inspector** — Inspect redacted protection decisions in real time.
+- [ ] 50. **Alert correlation** — Group related alerts and suppress duplicates.
+- [ ] 46. **Root cause analysis** — Correlate failures and identify likely contributing factors.
+- [ ] 48. **Capacity forecasting** — Estimate when capacity will run out.
+- [ ] 49. **Cost analytics** — Estimate resource use and costs avoided by protection.
+
+## 2.6.0 · Testing, setup and migration · Planned
+
+Make policies reproducible under test, then automate diagnosis, installation, linting and migration.
+
 - [ ] 83. **Policy testing kit** — Provide deterministic clocks and traffic fixtures.
 - [ ] 84. **Chaos engineering** — Simulate controlled dependency failures in tests.
 - [ ] 85. **Traffic replay** — Evaluate sanitized request traces against proposed policies.
 - [ ] 86. **Benchmark suite** — Measure overhead by protection mechanism.
+- [ ] 81. **Shield Doctor** — Diagnose configuration and integration issues.
+- [ ] 79. **NestShield CLI** — Generate configuration and inspect projects.
+- [ ] 80. **NestJS schematics** — Support setup through nest add.
 - [ ] 87. **ESLint plugin** — Detect incorrect decorator usage.
 - [ ] 88. **Migration assistant** — Help migrate from @nestjs/throttler.
 

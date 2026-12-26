@@ -1,5 +1,28 @@
 # NestShield changelog
 
+## [2.1.0](https://github.com/ali-master/nest-shield/releases/tag/2.1.0) — Request integrity and abuse prevention
+
+Protect writes, signed events and authentication endpoints against duplicate work and excessive traffic. Combine risk signals before requesting a challenge.
+
+### Added
+
+- **Idempotency protection** — Coordinate duplicate operations and reuse eligible results.
+- **Request size protection** — Bound payload size and nesting depth.
+- **Replay protection** — Reject stale or reused signed requests.
+- **Webhook protection** — Validate signatures, timestamps and event uniqueness.
+- **Brute force protection** — Limit failed login attempts by account and source.
+- **Progressive penalties** — Increase temporary restrictions after repeated violations.
+- **IP reputation** — Assess prior behavior for a source address.
+- **Bot detection** — Identify suspicious automated traffic patterns.
+- **Risk-based protection** — Choose the protection level using request risk signals.
+- **Adaptive CAPTCHA** — Request a challenge when risk warrants it.
+
+### Upgrade notes
+
+Scope keys to authenticated principals and operations. Verify webhook signatures against the original bytes. Use trusted source addresses and configure the CAPTCHA verifier in the application. Process-local state is lost on restart.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.1.0/docs/features/abuse.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.0.0...2.1.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.1.0)
+
 ## [2.0.0](https://github.com/ali-master/nest-shield/releases/tag/2.0.0) — Modular architecture and management dashboard
 
 Use the protection engine outside Nest or mount Policy Studio to inspect live decisions and edit policy revisions.

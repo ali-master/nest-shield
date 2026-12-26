@@ -1,6 +1,6 @@
 {
   "name": "@usex/nest-shield",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Enterprise-grade overload protection and traffic management for NestJS applications with distributed rate limiting, circuit breakers, and comprehensive monitoring",
   "license": "MIT",
   "url": "https://github.com/ali-master/nest-shield#readme",
@@ -227,6 +227,7 @@
     "docs/features/policies.md",
     "docs/features/ai.md",
     "docs/features/studio.md",
+    "docs/features/abuse.md",
     "dashboards/*.json",
     "dashboards/policies.html",
     "ROADMAP.md"
