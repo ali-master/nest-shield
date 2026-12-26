@@ -257,6 +257,7 @@
     "docs/features/workers.md",
     "docs/features/operations.md",
     "docs/features/tooling.md",
+    "docs/features/developer-tools.md",
     "docs/features/kubernetes.md",
     "docs/features/learning.md",
     "docs/features/ai-gateway.md",

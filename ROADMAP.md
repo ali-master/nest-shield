@@ -400,7 +400,9 @@ Medium priority.
 - [x] 179. **KEDA Integration** — Supply scaling signals for backlog and saturation.
 - [x] 180. **Helm Chart** — Install and configure management components.
 
-## 2.19.0 · Developer experience · Planned
+## 2.19.0 · Developer experience · Unreleased
+
+See the [integration guide](docs/features/developer-tools.md).
 
 Medium priority.
 
