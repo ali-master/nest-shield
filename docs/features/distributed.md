@@ -44,3 +44,7 @@ Pass the signal to cancellable I/O. A failed renewal aborts the signal and fails
 Use `new DistributedCircuitBreaker(state, 5, 10000, 3000)` and await `breaker.run("catalog", read)`. Five consecutive failures open the circuit for ten seconds. One client gets a three-second probe window. A successful probe closes the circuit. A failed one restarts cooldown. Older completions cannot change a newer generation.
 
 Count only eligible dependency failures by handling business results inside read. Choose a bounded set of dependency names and enforce probe timeouts in the client. A stalled probe can overlap a later one after its window expires.
+
+## Distributed Replay Protection
+
+Await `new DistributedReplayGuard(state, secret, 300000).verify(envelope)` before processing the original bytes. Use the existing [signed request format](abuse.md#replay-protection), an authenticated operation scope and a secret of at least 32 bytes. Keep host and Redis clocks synchronized. Invalid signatures consume no nonce. Valid nonces remain reserved until the signed timestamp plus the allowed skew, including the boundary. All replicas must share a namespace. A storage error must stop processing.
