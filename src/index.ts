@@ -129,3 +129,4 @@ export * from "./engine/approvals.js";
 export * from "./engine/policy-rbac.js";
 export * from "./engine/deployment-schedule.js";
 export * from "./engine/policy-rollback.js";
+export * from "./engine/policy-drift.js";
