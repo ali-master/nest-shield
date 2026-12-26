@@ -43,3 +43,9 @@ Set separate heap and resident byte limits in memoryCapacity(max, heapLimit, rss
 Use cpuCapacity(max, process.cpuUsage(previous), elapsedMs, allocatedCores) with a monotonic wall-time interval. Supply fractional container CPU quotas when applicable. It converts the process microsecond delta to utilization and returns an admission ceiling.
 
 [Executable example](../../test/engine/cpu-pressure.spec.ts)
+
+## 242. Predictive Pre-Throttling
+
+Use predictiveLimit(max, samples, capacity, horizonMs) with increasing epoch millisecond samples. The ceiling scales with estimated time to saturation inside the forecast horizon. Flat or falling usage below capacity leaves the limit unchanged. Combine with measured pressure using Math.min.
+
+[Executable example](../../test/engine/predictive-limit.spec.ts)

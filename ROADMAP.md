@@ -532,7 +532,7 @@ High priority.
 - [x] 239. **Event Loop Lag Protection** — Reduce admission when event loop delays increase.
 - [x] 240. **Memory Pressure Protection** — Limit admission by heap, RSS and memory pressure.
 - [x] 241. **CPU Pressure Protection** — Adjust capacity by CPU utilization and container limits.
-- [ ] 242. **Predictive Pre-Throttling** — Reduce admission gradually before projected saturation.
+- [x] 242. **Predictive Pre-Throttling** — Reduce admission gradually before projected saturation.
 
 ## 3.7.0 · Observability & Diagnostics · Planned
 
