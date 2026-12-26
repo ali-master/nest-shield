@@ -9,3 +9,7 @@ Register provider adapters in a Map keyed by model ID. Construct `new AIGateway(
 ## AI Request Routing
 
 Call `selectModel(org, routes, maxCost, maxLatencyMs)` before gateway dispatch. Refresh capacity and latency from trusted metrics. Eligible models are ordered by lowest estimated cost, fastest response, then most available slots. A missing match denies the request. Selection is advisory so acquire capacity at dispatch.
+
+## Semantic Cache
+
+Use `new SemanticCache(200, 0.97)` for eligible, non-sensitive answers. Supply a server-computed scope such as JSON.stringify([tenant,user,permissionVersion,model,embeddingVersion,policyVersion]) on put and get after authorization. Supply compatible embeddings. Cosine similarity is approximate and can return an incorrect answer. Expiry is in milliseconds. Skip side effects and personalized decisions.
