@@ -1,6 +1,6 @@
 {
   "name": "@usex/nest-shield",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "Enterprise-grade overload protection and traffic management for NestJS applications with distributed rate limiting, circuit breakers, and comprehensive monitoring",
   "license": "MIT",
   "url": "https://github.com/ali-master/nest-shield#readme",
@@ -67,7 +67,8 @@
     "nodemailer": "^11.4.0",
     "@opentelemetry/api": "^1.9.0",
     "zod": "^4.6.7",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "@babel/parser": "^8.1.9"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
@@ -108,11 +109,20 @@
     "@nestjs/terminus": "^12.2.1",
     "bullmq": "^6.9.2",
     "sql.js": "^1.17.0",
-    "typeorm": "^1.1.4"
+    "typeorm": "^1.1.4",
+    "@angular-devkit/schematics": "^22.2.7",
+    "@babel/core": "^8.1.9",
+    "@babel/eslint-parser": "^8.1.8",
+    "eslint": "^10.17.0"
+  },
+  "bin": {
+    "nestshield": "dist/tooling/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "schematics": "./schematics/collection.json",
   "exports": {
+    "./package.json": "./package.json",
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
@@ -164,6 +174,10 @@
     "./monitoring": {
       "types": "./dist/modules/monitoring.module.d.ts",
       "default": "./dist/modules/monitoring.module.js"
+    },
+    "./eslint": {
+      "types": "./dist/tooling/eslint.d.ts",
+      "default": "./dist/tooling/eslint.js"
     },
     "./standalone": {
       "types": "./dist/engine/index.d.ts",
@@ -220,6 +234,7 @@
   ],
   "files": [
     "dist",
+    "schematics/*.json",
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
@@ -238,6 +253,7 @@
     "docs/features/dependencies.md",
     "docs/features/workers.md",
     "docs/features/operations.md",
+    "docs/features/tooling.md",
     "dashboards/*.json",
     "dashboards/policies.html",
     "ROADMAP.md"

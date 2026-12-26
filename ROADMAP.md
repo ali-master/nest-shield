@@ -110,6 +110,8 @@ See the [integration guide](docs/features/studio.md) for setup and limitations.
 
 ## Priorities after 2.0.0
 
+See the [verification results and commit pairs](docs/release-verification-2.x.md) for all 46 features.
+
 Release order and the order within each release give the implementation priority. IDs stay stable. Start with protections for irreversible operations and untrusted input. Build shared capacity controls before the integrations that consume them. Use the resulting signals and policy contracts for operational and developer tools.
 
 ## 2.1.0 · Request integrity and abuse prevention · Released
@@ -184,19 +186,21 @@ Measure reliability, inspect decisions, investigate correlated failures and esti
 - [x] 48. **Capacity forecasting** — Estimate when capacity will run out.
 - [x] 49. **Cost analytics** — Estimate resource use and costs avoided by protection.
 
-## 2.6.0 · Testing, setup and migration · Planned
+## 2.6.0 · Testing, setup and migration · Released
+
+See the [integration guide](docs/features/tooling.md).
 
 Make policies reproducible under test, then automate diagnosis, installation, linting and migration.
 
-- [ ] 83. **Policy testing kit** — Provide deterministic clocks and traffic fixtures.
-- [ ] 84. **Chaos engineering** — Simulate controlled dependency failures in tests.
-- [ ] 85. **Traffic replay** — Evaluate sanitized request traces against proposed policies.
-- [ ] 86. **Benchmark suite** — Measure overhead by protection mechanism.
-- [ ] 81. **Shield Doctor** — Diagnose configuration and integration issues.
-- [ ] 79. **NestShield CLI** — Generate configuration and inspect projects.
-- [ ] 80. **NestJS schematics** — Support setup through nest add.
-- [ ] 87. **ESLint plugin** — Detect incorrect decorator usage.
-- [ ] 88. **Migration assistant** — Help migrate from @nestjs/throttler.
+- [x] 83. **Policy testing kit** — Provide deterministic clocks and traffic fixtures.
+- [x] 84. **Chaos engineering** — Simulate controlled dependency failures in tests.
+- [x] 85. **Traffic replay** — Evaluate sanitized request traces against proposed policies.
+- [x] 86. **Benchmark suite** — Measure overhead by protection mechanism.
+- [x] 81. **Shield Doctor** — Diagnose configuration and integration issues.
+- [x] 79. **NestShield CLI** — Generate configuration and inspect projects.
+- [x] 80. **NestJS schematics** — Support setup through nest add.
+- [x] 87. **ESLint plugin** — Detect incorrect decorator usage.
+- [x] 88. **Migration assistant** — Help migrate from @nestjs/throttler.
 
 The previous roadmap also tracked advanced ML anomaly detection, Terraform modules and multi-cloud deployment. These remain separate workstreams outside the 90 feature IDs.
 

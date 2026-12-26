@@ -20,13 +20,14 @@ export class PolicyRuntime {
   constructor(
     readonly book: PolicyBook,
     private readonly ledger = new QuotaLedger(),
+    private readonly now: () => number = () => Date.now(),
   ) {}
 
   admit(subject: QuotaSubject, units = 1, controller?: PolicyDocument, method?: PolicyDocument) {
     const decision: PolicyDecision = {
       sequence: ++this.sequence,
       version: this.book.version,
-      at: Date.now(),
+      at: this.now(),
       source: "current",
       outcome: "error",
       checks: [],

@@ -547,6 +547,10 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
+### 2.6.0
+
+[Testing, setup and migration](./docs/features/tooling.md) — Make policies reproducible under test, then automate diagnosis, installation, linting and migration.
+
 ### 2.5.0
 
 [Operational insights](./docs/features/operations.md) — Measure reliability, inspect decisions, investigate correlated failures and estimate future capacity and avoided costs.

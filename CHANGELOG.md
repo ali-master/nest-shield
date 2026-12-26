@@ -1,5 +1,27 @@
 # NestShield changelog
 
+## [2.6.0](https://github.com/ali-master/nest-shield/releases/tag/2.6.0) — Testing, setup and migration
+
+Generate and diagnose policies, exercise changes against deterministic traffic, and plan migrations from NestJS Throttler.
+
+### Added
+
+- **Policy testing kit** — Provide deterministic clocks and traffic fixtures.
+- **Chaos engineering** — Simulate controlled dependency failures in tests.
+- **Traffic replay** — Evaluate sanitized request traces against proposed policies.
+- **Benchmark suite** — Measure overhead by protection mechanism.
+- **Shield Doctor** — Diagnose configuration and integration issues.
+- **NestShield CLI** — Generate configuration and inspect projects.
+- **NestJS schematics** — Support setup through nest add.
+- **ESLint plugin** — Detect incorrect decorator usage.
+- **Migration assistant** — Help migrate from @nestjs/throttler.
+
+### Upgrade notes
+
+Run `npx nestshield init`, `npx nestshield inspect` and `npx nestshield doctor` in the project directory. The Nest schematic starts with global protection disabled. Review migration suggestions manually, especially skip rules and TTL units. Replay accepts anonymous numeric identifiers only.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.6.0/docs/features/tooling.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.5.0...2.6.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.6.0)
+
 ## [2.5.0](https://github.com/ali-master/nest-shield/releases/tag/2.5.0) — Operational insights
 
 Adjust quotas as the error budget shrinks and inspect redacted decisions as they happen. Relate alerts to dependency failures and estimate future capacity.

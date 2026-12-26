@@ -1,0 +1,21 @@
+import { it, expect } from "vite-plus/test";
+import { policyFixture } from "../../src/index.js";
+it("advances revisions, overrides, admission and forks together", () => {
+  const rule = { id: "orders", by: ["user"] as const, period: 100, limit: 1 };
+  const policy = { rules: [rule] };
+  const f = policyFixture(policy, 10);
+  const subject = { user: "a" };
+  expect(f.book.current.at).toBe(10);
+  expect(f.request(subject)).toBe(true);
+  expect(f.request(subject)).toBe(false);
+  const fork = f.ledger.fork();
+  f.book.override({ rules: [{ ...rule, limit: 2 }] }, 50);
+  expect(f.request(subject)).toBe(true);
+  f.advance(50);
+  expect(f.book.resolve(subject).source).toBe("current");
+  f.advance(50);
+  expect(fork.consume(subject, [rule])).toHaveLength(1);
+  expect(f.request(subject)).toBe(true);
+  expect(f.runtime.snapshot().recent[0].at).toBe(110);
+  expect(() => f.advance(-1)).toThrow(RangeError);
+});
