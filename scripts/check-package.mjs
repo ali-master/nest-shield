@@ -93,7 +93,7 @@ import "reflect-metadata";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
-import { Controller, Get, Inject, Module, Req, Res } from "@nestjs/common";
+import { Controller, Get, Inject, Injectable, Module, Req, Res, ServiceUnavailableException } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 ${platform === "fastify" ? 'import { FastifyAdapter } from "@nestjs/platform-fastify";' : ""}
 ${
@@ -102,6 +102,7 @@ ${
     : 'import type { FastifyRequest as NativeRequest, FastifyReply as NativeResponse } from "fastify";'
 }
 import { AnomalyDetectionService as AdvancedAnomalyDetectionService } from "@usex/nest-shield/anomaly-detection";
+import { Bulkhead, Retry, RetryBudget, Timeout, Coalesce, getShieldSignal } from "@usex/nest-shield";
 import { ShieldModule, MonitoringModule, AnomalyDetectionModule, RateLimit, RateLimitService, DI_TOKENS } from "@usex/nest-shield";
 import { ${platform === "express" ? "ExpressAdapter" : "FastifyAdapter"} as ShieldAdapter } from "@usex/nest-shield/adapters";
 const require = createRequire(import.meta.url);
@@ -113,6 +114,21 @@ for (const path of Object.keys(pkg.exports)) {
   await import(name);
   assert.ok(require(name));
 }
+const budget = new RetryBudget({ maxRetries: 1, windowMs: 60_000 });
+@Injectable()
+class Catalog {
+  calls = 0;
+  @Timeout(2000)
+  @Coalesce((scope: string, key: string) => ({ scope, key }))
+  @Retry({ attempts: 2, delayMs: 0, budget })
+  @Bulkhead({ maxConcurrent: 1 })
+  async read(scope: string, key: string) {
+    assert.ok(getShieldSignal());
+    if (++this.calls === 1) throw new ServiceUnavailableException();
+    return [scope, key];
+  }
+}
+
 const observations: (boolean | null)[] = [];
 @Controller()
 class ProtectedController {
@@ -132,12 +148,18 @@ class ProtectedController {
     adapter.send(response, { ip: adapter.getIp(request), cookies: adapter.getCookies(request) }, 202);
   }
 }
-@Module({ imports: [ShieldModule.forRoot(), MonitoringModule.forRoot(), AnomalyDetectionModule], controllers: [ProtectedController] })
+@Module({ imports: [ShieldModule.forRoot(), MonitoringModule.forRoot(), AnomalyDetectionModule], controllers: [ProtectedController], providers: [Catalog] })
 class AppModule {}
 const app = await NestFactory.create(AppModule, ${platform === "fastify" ? "new FastifyAdapter(), " : ""}{ logger: false });
 try {
   await app.listen(0, "127.0.0.1");
   const base = await app.getUrl();
+  const catalog = app.get(Catalog);
+  const read = () => catalog.read("tenant-1", "item");
+  assert.deepEqual(await Promise.all([read(), read()]), [["tenant-1", "item"], ["tenant-1", "item"]]);
+  assert.equal(catalog.calls, 2);
+  assert.equal(budget.remaining, 0);
+  assert.equal(getShieldSignal(), undefined);
   const statuses = [];
   for (let i = 0; i < 3; i++) statuses.push((await fetch(base + "/limited")).status);
   assert.deepEqual(statuses, [200, 200, 429]);

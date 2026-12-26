@@ -547,7 +547,27 @@ The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and
 
 ### 1.2.0 (unreleased)
 
-[Protect asynchronous dependencies](./docs/features/resilience.md) with separate concurrency limits and bounded queues.
+[Protect asynchronous dependencies](./docs/features/resilience.md) with per-dependency bulkheads, bounded retries, shared retry budgets, cancellable deadlines and in-flight read coalescing.
+
+```typescript
+import { Bulkhead, Coalesce, Retry, RetryBudget, Timeout, getShieldSignal } from "@usex/nest-shield";
+
+const budget = new RetryBudget({ maxRetries: 10, windowMs: 10_000 });
+
+class Catalog {
+  constructor(private readonly load: (scope: string, id: string, signal?: AbortSignal) => Promise<string>) {}
+
+  @Timeout(2000)
+  @Coalesce((scope: string, id: string) => ({ scope, key: id }))
+  @Retry({ attempts: 3, budget })
+  @Bulkhead({ maxConcurrent: 8, maxQueue: 16 })
+  async read(scope: string, id: string) {
+    return this.load(scope, id, getShieldSignal());
+  }
+}
+```
+
+Authorize every caller before invoking `read`. Use a trusted access scope and include all inputs affecting the response in the key. These policies are local to the process.
 
 ### 1.1.0 (unreleased)
 

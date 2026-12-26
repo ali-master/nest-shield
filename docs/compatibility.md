@@ -83,7 +83,9 @@ Relevant upstream advisories: [Engine.IO protocol handling](https://github.com/a
 
 CI runs builds, typechecks, lint, unit/integration tests and isolated package consumers on Node.js 22, 24 and 26. It also checks Bun as an optional runtime and boots the unprivileged Node.js Docker image with both HTTP platforms. A local pass does not establish that remote CI or production deployment has run.
 
-Local checks for the NestJS 12 workspace covered all six consumer combinations on Node.js 26.13.0 and Bun 1.5.0. Each application loaded all 13 public entrypoints with ESM and CommonJS and verified weighted quotas (HTTP 200, 200, 429) and shadow mode. Both workspace builds and typechecks passed. Lint passed with warnings. The 253 tests passed with dedicated Redis and Memcached instances.
+Local checks for the NestJS 12 workspace covered all six consumer combinations on Node.js 26.13.0 and Bun 1.5.0. Each application loaded all 13 public entrypoints with ESM and CommonJS and verified weighted quotas (HTTP 200, 200, 429) and shadow mode. Both workspace builds and typechecks passed. Lint passed with warnings. The 281 tests passed with dedicated Redis and Memcached instances.
+
+The [1.2.0 resilience policies](features/resilience.md) were also tested together on a Nest provider in the six isolated consumer applications. Node.js 22.23.2 and Bun 1.5.0 ran the locally versioned 1.2.0 candidate. Node.js 26.13.0 and Bun 1.5.0 ran the workspace package. Each pair of identical authorized reads shared one initial attempt and one retry. The tests verified the retry budget, the scoped signal and the result for both callers.
 
 Playground checks on Node.js 22.23.2, 24.24.0 and 26.13.0 returned HTTP 200 on both platforms for health, Swagger UI, the OpenAPI document and Swagger CSS. The Node.js 22 and 24 checks used production-only installs.
 

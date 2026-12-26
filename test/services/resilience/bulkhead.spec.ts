@@ -5,6 +5,8 @@ import {
   BulkheadPolicy,
   ConfigurationException,
   OverloadException,
+  withTimeout,
+  ShieldTimeoutException,
 } from "../../../src/index.js";
 import { SetMetadata } from "@nestjs/common";
 
@@ -69,11 +71,23 @@ describe("bulkhead isolation", () => {
     await expect(b.other()).rejects.toMatchObject({ status: 503 });
     await expect(a.read()).rejects.toBeInstanceOf(OverloadException);
     expect(await b.read()).toBe("b");
-    expect(Reflect.getMetadata("client", a.read)).toBe(true);
+    const method = Object.getOwnPropertyDescriptor(Client.prototype, "read")!.value;
+    expect(Reflect.getMetadata("client", method)).toBe(true);
     expect(a.read.name).toBe("read");
     gate.resolve();
     await Promise.all(pending);
     expect(await a.other()).toBe("a");
+  });
+
+  it("keeps a slot until non-cooperative work actually settles after a deadline", async () => {
+    const pool = new BulkheadPolicy({ maxConcurrent: 1 });
+    const gate = createGate();
+    const pending = withTimeout(15, () => pool.execute(() => gate.promise));
+    await expect(pending).rejects.toBeInstanceOf(ShieldTimeoutException);
+    await expect(pool.execute(async () => 1)).rejects.toBeInstanceOf(OverloadException);
+    gate.resolve();
+    await gate.promise;
+    expect(await pool.execute(async () => 2)).toBe(2);
   });
 
   it("rejects unsafe capacity settings", () => {
