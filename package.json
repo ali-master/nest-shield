@@ -205,6 +205,7 @@
     "docs/http-adapters.md",
     "docs/features/rate-limiting.md",
     "docs/features/resilience.md",
+    "docs/features/observability.md",
     "ROADMAP.md"
   ],
   "overrides": {
