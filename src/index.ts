@@ -89,3 +89,4 @@ export * from "./engine/shared-replay.js";
 export * from "./engine/shared-retry.js";
 export * from "./engine/shared-ai.js";
 export * from "./topology.js";
+export * from "./engine/failure-policy.js";
