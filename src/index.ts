@@ -131,3 +131,4 @@ export * from "./engine/deployment-schedule.js";
 export * from "./engine/policy-rollback.js";
 export * from "./engine/policy-drift.js";
 export * from "./engine/otel-metrics.js";
+export * from "./engine/otel-logs.js";
