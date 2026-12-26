@@ -31,3 +31,9 @@ Use `progressiveRollout([5,25,100], apply, healthy)`. Apply sets the absolute tr
 Use suspend(policyId, reason, ttlMs) on an authorized administrative path. Before evaluating that rule, read status(policyId) and select the fallback policy when a record exists. Resume deletes the suspension early. Archive reasons externally for long-term auditing.
 
 [Executable example](../../test/engine/kill-switch.spec.ts)
+
+## 216. Retry Budget Propagation
+
+Initialize RetryAllowance(localMax, incomingHeader) from trusted service traffic. Call take before each retry. Forward delegate(count) as X-Shield-Retries to transfer a bounded share to a child. Sending header() to every parallel child would duplicate the budget.
+
+[Executable example](../../test/engine/retry-header.spec.ts)
