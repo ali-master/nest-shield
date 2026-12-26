@@ -37,3 +37,7 @@ Build `const select = schedulePolicy(base, [{ days: [1, 2, 3, 4, 5], start: "09:
 ## Bandwidth limiting
 
 For Node streams create `new BandwidthLimit(uploadWindow, downloadWindow)` with separate `{ limit, windowMs }` byte budgets. Insert a fresh `limits.meter(userId, "upload")` or `limits.meter(userId, "download")` into `pipeline(source, meter, destination)`. Parallel streams with the same identity share each direction. The transform stops before forwarding an unaffordable chunk. Earlier bytes remain charged. Choose before or after compression according to which bytes you intend to count. Handle pipeline failure even when response headers have been sent.
+
+## Geo-based policies
+
+Create `const select = geoPolicy(base, [{ match: { country: "DE", region: "BE", asn: 64512 }, policy: local }])`. Supply `select(trustedLookupResult).rules` to admission. The host resolves the IP through a trusted provider. Never use public client headers directly. The first rule matching every supplied condition wins. Country codes use two letters, region codes are case-insensitive, and ASNs are positive 32-bit integers. Missing evidence cannot satisfy a condition. An empty lookup selects the validated fallback.
