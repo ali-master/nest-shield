@@ -48,7 +48,7 @@ See the [integration guide](docs/features/observability.md) for setup and verifi
 
 - [x] 41. **OpenTelemetry integration** — Connect protection decisions to spans and OTLP export.
 - [x] 42. **Grafana dashboard templates** — Provide dashboards for quota usage, rejection rates and recovery.
-- [ ] 43. **Protection audit log** — Record redacted decisions and policy changes with retention controls.
+- [x] 43. **Protection audit log** — Record redacted decisions and policy changes with retention controls.
 - [ ] 61. **Swagger integration** — Document applicable quota headers and 429 and 503 responses.
 - [ ] 82. **Protection coverage report** — Identify unprotected routes and explicit bypasses.
 

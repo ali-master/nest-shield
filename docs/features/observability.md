@@ -68,3 +68,33 @@ export class MetricsController {
 The traffic dashboard shows gross points per second for admitted enforced quotas, before any response refunds. It compares simulated quota violations with enforced rejections. The guard ratio divides rejected checks by allowed plus rejected checks. Bypasses do not increment those counters. Use the job filter when jobs have overlapping route names.
 
 The recovery dashboard shows state transitions per rolling Grafana rate interval, successful calls, failures and open-circuit rejections by breaker key. A closed transition includes a manual close. Each counter starts on its first event. A missing series can mean no events have occurred. Use stable breaker keys and keep sensitive data out of metric labels.
+
+## Protection audit log
+
+Enable the log explicitly in the root module. Inject `ShieldAuditService` where authorized operators need a snapshot. The library registers no public audit endpoint.
+
+```ts
+import { Injectable } from "@nestjs/common";
+import { ShieldAuditService, ShieldModule } from "@usex/nest-shield";
+
+export const protection = ShieldModule.forRoot({
+  global: { enabled: true, audit: { maxEntries: 500, retentionMs: 900_000 } },
+});
+
+@Injectable()
+export class AuditReader {
+  constructor(private readonly audit: ShieldAuditService) {}
+
+  recentRejections() {
+    return this.audit.snapshot().filter(
+      (event) => event.kind === "decision" && event.outcome === "rejected",
+    );
+  }
+}
+```
+
+Omit `global.audit` to disable collection. An empty object enables the defaults of 1,000 records and one hour. Both limits must be positive safe integers. The oldest entry expires first when either limit is reached. Snapshots return copies in chronological order. Each record has a Unix timestamp in milliseconds.
+
+- A `decision` contains the handler, outcome, reason and optional rejection status described in the tracing section. Bypasses are included. Tracing is optional.
+- A `policy` contains the configuration category, action and an internal record ID. Unknown ID formats become `[redacted]`. No configuration payload is copied. The monitoring module's `ConfigurationService` produces these events on stored changes, including imports. Changes to stored records do not automatically replace the guard's startup configuration.
+- The history belongs to one Nest application instance, expires in memory and clears on shutdown. It provides operational visibility only. For durable or cross-replica audit requirements, use a protected external recording system. Restrict access to snapshots and review independent application logs separately.
