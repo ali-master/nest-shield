@@ -204,3 +204,4 @@ export * from "./engine/queue-timeout.js";
 export * from "./engine/trusted-proxy.js";
 export * from "./engine/subnet.js";
 export * from "./engine/normalize-request.js";
+export * from "./engine/unique-query.js";
