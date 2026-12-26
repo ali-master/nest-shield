@@ -28,7 +28,7 @@ The first fifteen priorities guide work across releases. Related changes share a
 
 - [x] 01. **Weighted rate limiting** — Charge a fixed or calculated point cost and refund the original cost on qualifying responses.
 - [x] 31. **Shadow mode** — Evaluate a separate rate-limit counter without enforcing its quota or sending its headers.
-- [ ] 35. **Decision explanation** — Report the rate-limit outcome, reason, point totals and timing to server-side observers.
+- [x] 35. **Decision explanation** — Report the rate-limit outcome, reason, point totals and timing to server-side observers.
 
 See the [rate limiting guide](docs/features/rate-limiting.md) for examples and migration details. These features apply to the rate limiter. Other protection mechanisms retain their existing behavior.
 

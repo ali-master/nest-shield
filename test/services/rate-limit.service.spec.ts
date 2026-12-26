@@ -13,7 +13,10 @@ import {
   createMockProtectionContext,
 } from "../../src/test-utils/mocks.js";
 import { TEST_RATE_LIMIT_OPTIONS } from "../../src/test-utils/fixtures.js";
-import type { IProtectionContext } from "../../src/interfaces/shield-config.interface.js";
+import type {
+  IProtectionContext,
+  IRateLimitDecision,
+} from "../../src/interfaces/shield-config.interface.js";
 
 describe("RateLimitService", () => {
   let service: RateLimitService;
@@ -77,14 +80,34 @@ describe("RateLimitService", () => {
   });
 
   describe("weighted and shadow decisions", () => {
-    it("shares the quota across costs", async () => {
+    it("shares the quota across costs and explains an enforced rejection privately", async () => {
       const context = createMockProtectionContext();
+      const onDecision = jest.fn<(decision: IRateLimitDecision) => void>();
       const cost = jest.fn<(ctx: IProtectionContext) => number>(() => 4);
-      const first = await service.consume(context, { cost });
-      expect(first.metadata?.remaining).toBe(6);
+      const config = { policy: "internal", onDecision, cost };
+      const first = await service.consume(context, config);
+      expect(first.metadata?.decision).toMatchObject({
+        allowed: true,
+        mode: "enforce",
+        reason: "WITHIN_LIMIT",
+        remaining: 6,
+        cost: 4,
+      });
       expect(cost).toHaveBeenCalledExactlyOnceWith(context);
       await service.consume(context, { cost: 6 });
-      await expect(service.consume(context, { cost })).rejects.toMatchObject({ status: 429 });
+      await expect(service.consume(context, config)).rejects.toMatchObject({ status: 429 });
+      expect(onDecision).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          allowed: false,
+          wouldBlock: true,
+          reason: "RATE_LIMIT_EXCEEDED",
+          consumed: 14,
+          limit: 10,
+          remaining: 0,
+          policy: "internal",
+        }),
+      );
+      expect(onDecision.mock.calls[1][0]).not.toHaveProperty("request");
     });
 
     it.each([0, -1, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])(
@@ -101,10 +124,19 @@ describe("RateLimitService", () => {
       const shadow = { mode: "shadow" as const, cost: 6, customHeaders: { secret: "hidden" } };
       await service.consume(context, { cost: 7 });
       const first = await service.consume(context, shadow);
-      expect(first.metadata?.remaining).toBe(4);
+      expect(first.metadata?.decision.wouldBlock).toBe(false);
       expect(first.metadata?.headers).toBeUndefined();
       const second = await service.consume(context, shadow);
       expect(second.allowed).toBe(true);
+      expect(second.metadata?.decision).toMatchObject({
+        reason: "RATE_LIMIT_EXCEEDED",
+        mode: "shadow",
+        allowed: true,
+        wouldBlock: true,
+        cost: 6,
+        consumed: 12,
+        remaining: 0,
+      });
       expect(await service.getRemaining(context, shadow)).toBe(0);
       await service.reset(context, shadow);
       expect(await service.getRemaining(context, shadow)).toBe(10);
@@ -127,12 +159,74 @@ describe("RateLimitService", () => {
       response.emit("finish");
       expect(await service.getRemaining(context)).toBe(10);
     });
+
     it("keeps manual IP blocks active in shadow mode", async () => {
       const context = createMockProtectionContext();
+      const onDecision = jest.fn<(decision: IRateLimitDecision) => void>();
       await service.block(context, 60);
-      await expect(service.consume(context, { mode: "shadow" })).rejects.toMatchObject({
+      await expect(service.consume(context, { mode: "shadow", onDecision })).rejects.toMatchObject({
         status: 429,
       });
+      expect(onDecision).toHaveBeenCalledWith(
+        expect.objectContaining({ reason: "IP_BLOCKED", allowed: false }),
+      );
+    });
+
+    it("distinguishes shadow evaluation failures from quota exhaustion", async () => {
+      const context = createMockProtectionContext();
+      const config = {
+        mode: "shadow" as const,
+        onDecision: jest.fn<(decision: IRateLimitDecision) => void>(),
+      };
+      await service.consume(context, {
+        ...config,
+        cost: () => {
+          throw new Error("invalid");
+        },
+      });
+      expect(config.onDecision).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          reason: "INVALID_COST",
+          wouldBlock: null,
+          allowed: true,
+        }),
+      );
+      jest
+        .spyOn((service as any).getLimiter({ ...TEST_RATE_LIMIT_OPTIONS, ...config }), "consume")
+        .mockRejectedValue(new Error("offline"));
+      expect((await service.consume(context, config)).allowed).toBe(true);
+      expect(config.onDecision).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          reason: "STORAGE_ERROR",
+          wouldBlock: null,
+          allowed: true,
+        }),
+      );
+    });
+
+    it("fails closed if a manual block cannot be checked in shadow mode", async () => {
+      const context = createMockProtectionContext();
+      const onDecision = jest.fn<(decision: IRateLimitDecision) => void>();
+      jest.spyOn((service as any).getBlockLimiter(), "get").mockRejectedValue(new Error("offline"));
+      await expect(service.consume(context, { mode: "shadow", onDecision })).rejects.toMatchObject({
+        status: 503,
+      });
+      expect(onDecision).toHaveBeenCalledWith(
+        expect.objectContaining({ reason: "STORAGE_ERROR", allowed: false, wouldBlock: null }),
+      );
+    });
+
+    it("isolates observer failures from both outcomes", async () => {
+      const context = createMockProtectionContext();
+      const onDecision = jest
+        .fn<() => Promise<void>>()
+        .mockImplementationOnce(() => {
+          throw new Error();
+        })
+        .mockRejectedValue(new Error());
+      expect((await service.consume(context, { cost: 10, onDecision })).allowed).toBe(true);
+      await expect(service.consume(context, { onDecision })).rejects.toMatchObject({ status: 429 });
+      expect(metricsCollector.getMetric("test.rate_limit_observer_error")).toBe(2);
     });
   });
 

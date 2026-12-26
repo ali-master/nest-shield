@@ -43,11 +43,11 @@ class AdapterController {
     customHeaders: { "X-Internal-Quota": "hidden" },
   })
   shadow(@RateLimitInfo() info: IRateLimitInfo) {
-    return { remaining: info.remaining };
+    return { observed: info.decision?.wouldBlock };
   }
 
   @Get("weighted")
-  @RateLimit({ points: 3, duration: 60, cost: 2 })
+  @RateLimit({ points: 3, duration: 60, cost: 2, policy: "internal-only" })
   weighted() {
     return { ok: true };
   }
@@ -129,27 +129,30 @@ for (const platform of ["express", "fastify"] as const) {
 
     it("evaluates dynamic costs in shadow without emitting quota headers", async () => {
       const base = await start();
-      for (const remaining of [1, 0]) {
+      for (const observed of [false, true]) {
         const response = await fetch(`${base}/api/adapter/shadow`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ items: [1, 2] }),
         });
         expect(response.status).toBe(201);
-        expect(await response.json()).toEqual({ remaining });
+        expect(await response.json()).toEqual({ observed });
         for (const name of ["x-ratelimit-limit", "x-internal-quota", "retry-after"]) {
           expect(response.headers.has(name)).toBe(false);
         }
       }
     });
 
-    it("charges points and rejects over-budget requests", async () => {
+    it("charges points and keeps rejection diagnostics server-side", async () => {
       const url = `${await start()}/api/adapter/weighted`;
       const first = await fetch(url);
       expect(first.headers.get("x-ratelimit-remaining")).toBe("1");
       const rejected = await fetch(url);
       expect(rejected.status).toBe(429);
       expect(Number(rejected.headers.get("retry-after"))).toBeGreaterThan(0);
+      const body = await rejected.text();
+      expect(body).not.toContain("internal-only");
+      expect(body).not.toContain("wouldBlock");
     });
 
     it("writes one JSON reply and exposes the same rejection contract", async () => {

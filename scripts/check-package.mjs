@@ -116,6 +116,7 @@ for (const path of Object.keys(pkg.exports)) {
   await import(name);
   assert.ok(require(name));
 }
+const observations: (boolean | null)[] = [];
 @Controller()
 class ProtectedController {
   constructor(@Inject(RateLimitService) readonly limiter: RateLimitService) {}
@@ -124,6 +125,7 @@ class ProtectedController {
   get() { return { ok: true }; }
   @Get("shadow")
   @RateLimit({ points: 1, duration: 60, cost: 2, mode: "shadow",
+    onDecision: (decision) => { observations.push(decision.wouldBlock); },
   })
   shadow() { return { ok: true }; }
   @Get("native")
@@ -143,6 +145,7 @@ try {
   for (let i = 0; i < 3; i++) statuses.push((await fetch(base + "/limited")).status);
   assert.deepEqual(statuses, [200, 200, 429]);
   assert.equal((await fetch(base + "/shadow")).status, 200);
+  assert.deepEqual(observations, [true]);
   assert.equal(app.get(ProtectedController).limiter, app.get(DI_TOKENS.RATE_LIMIT_SERVICE));
   const native = await fetch(base + "/native", { headers: { cookie: "session=abc%3D" } });
   assert.equal(native.status, 202);

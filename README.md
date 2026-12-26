@@ -545,6 +545,25 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
+### 1.1.0 (unreleased)
+
+[Weighted rate limiting, shadow mode and decision explanations](./docs/features/rate-limiting.md) let you measure a proposed quota before enforcing it.
+
+```typescript
+@RateLimit({
+  points: 100,
+  duration: 60,
+  cost: 5,
+  mode: "shadow",
+  policy: "report-export",
+  onDecision: ({ policy, wouldBlock }) => {
+    if (wouldBlock) console.info(policy, "would reject this request");
+  },
+})
+```
+
+Shadow mode uses a separate point balance. It replaces quota enforcement for this check. Manual IP blocks and other protections stay active. Existing applications default to one point per request in enforce mode.
+
 ## 🎯 Quick Links
 
 <div align="center">
