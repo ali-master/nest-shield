@@ -467,7 +467,7 @@ Critical priority.
 - [x] 199. **Protection Dependency Graph** — Order protections by dependency and detect cycles.
 - [x] 200. **Unified Protection Decorator** — Configure a typed stack of protections in one Nest decorator.
 
-## 3.2.0 · Distributed Consistency · Planned
+## 3.2.0 · Distributed Consistency · Unreleased
 
 Critical priority.
 
