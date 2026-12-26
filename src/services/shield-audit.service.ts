@@ -1,3 +1,4 @@
+import { Subject } from "rxjs";
 import { Inject, Injectable } from "@nestjs/common";
 import type { OnModuleDestroy } from "@nestjs/common";
 import { DI_TOKENS } from "../core/di-tokens.js";
@@ -20,6 +21,8 @@ export type ShieldAuditEntry = { timestamp: number } & (
 @Injectable()
 export class ShieldAuditService implements OnModuleDestroy {
   private readonly entries = new Map<number, ShieldAuditEntry>();
+  private readonly decisions = new Subject<Readonly<GuardDecision & { timestamp: number }>>();
+  readonly liveDecisions = this.decisions.asObservable();
   private sequence = 0;
   private readonly limit: number;
   private readonly retentionMs: number;
@@ -44,8 +47,10 @@ export class ShieldAuditService implements OnModuleDestroy {
   }
 
   recordDecision({ handler, outcome, reason, status }: GuardDecision): void {
-    if (this.enabled)
-      this.append({ kind: "decision", timestamp: Date.now(), handler, outcome, reason, status });
+    if (!this.enabled) return;
+    const event = Object.freeze({ timestamp: Date.now(), handler, outcome, reason, status });
+    this.append({ kind: "decision", ...event });
+    this.decisions.next(event);
   }
 
   recordPolicy({ type, configType, configId }: ConfigurationChangeEvent): void {
@@ -63,6 +68,7 @@ export class ShieldAuditService implements OnModuleDestroy {
   }
 
   onModuleDestroy(): void {
+    this.decisions.complete();
     clearTimeout(this.timer);
     this.entries.clear();
   }
