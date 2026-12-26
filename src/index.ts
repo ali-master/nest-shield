@@ -126,3 +126,4 @@ export * from "./engine/repository.js";
 export * from "./engine/distribution.js";
 export * from "./engine/policy-diff.js";
 export * from "./engine/approvals.js";
+export * from "./engine/policy-rbac.js";

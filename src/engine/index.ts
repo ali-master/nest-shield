@@ -93,3 +93,4 @@ export * from "./repository.js";
 export * from "./distribution.js";
 export * from "./policy-diff.js";
 export * from "./approvals.js";
+export * from "./policy-rbac.js";
