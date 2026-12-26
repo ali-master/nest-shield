@@ -37,3 +37,7 @@ Use `subscriptionQuotas({ free: freeRules, pro: proRules }, account.plan)` as th
 Create `const meter = new UsageMeter(1000)` and pass it to `new QuotaLedger(10_000, meter)`. Read `meter.snapshot({ tenant: "acme", user: "42" })` for chronological copies. Each successful reservation records one timestamp in Unix milliseconds, the units, quota rows and supplied organization, team, tenant, user and public API key IDs. Other request properties and IP addresses are excluded. Filter values match exactly. Restrict access to these records.
 
 This measures admitted work, including downstream failures. Sum the record units once per reservation. Quota rows are cumulative per rule. Old records fall off at capacity. Export to durable storage separately if you need billing history.
+
+## Operation credits
+
+`spendCredits(ledger, subject, rules, { read: 1, export: 5 }, "export", 2)` reserves ten credits against every supplied pool and returns quota rows with remaining balances. Omit the quantity for one operation. Use trusted price tables and stable operation names. The meter records the operation and total charge. Unknown operations, non-positive values, overflow and insufficient credits reject the whole reservation. Credits replenish at each rule's reset boundary.

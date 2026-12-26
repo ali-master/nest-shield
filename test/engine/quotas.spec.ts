@@ -4,6 +4,7 @@ import {
   QuotaGuard,
   subscriptionQuotas,
   UsageMeter,
+  spendCredits,
 } from "../../src/index.js";
 import { expect, it } from "vite-plus/test";
 import type { QuotaRule } from "../../src/index.js";
@@ -75,4 +76,24 @@ it("meters successful admissions once, with bounded attributable snapshots", () 
   expect(meter.snapshot().map((r) => r.units)).toEqual([2, 1]);
   expect(JSON.stringify(meter.snapshot())).not.toContain("never-retain");
   expect(meter.snapshot({ tenant: "other" })).toEqual([]);
+});
+it("deducts operation prices without overdrafts, overflow or free unknown actions", () => {
+  const meter = new UsageMeter();
+  const ledger = new QuotaLedger(10, meter);
+  const pay = (operation: string, count = 1) =>
+    spendCredits(
+      ledger,
+      subject,
+      [{ ...rules[0], limit: 10 }],
+      { write: 4, read: 1, invalid: -2 },
+      operation,
+      count,
+    );
+  expect(pay("write", 2)[0].remaining).toBe(2);
+  expect(() => pay("write")).toThrow("user");
+  expect(() => pay("constructor")).toThrow("unknown operation");
+  expect(() => pay("invalid")).toThrow("price");
+  expect(() => pay("write", Number.MAX_SAFE_INTEGER)).toThrow("units");
+  expect(pay("read", 2)[0].remaining).toBe(0);
+  expect(meter.snapshot().map((r) => r.subject.operation)).toEqual(["write", "read"]);
 });
