@@ -30,3 +30,43 @@ export class InventoryClient {
 - Pass the same `BulkheadPolicy` to several methods or call `await inventory.execute(() => loadItem(), signal)` to share one pool. Plain decorator options create independent pools.
 - A slot is held until the returned promise settles, including failures. Include response parsing inside the protected method if it must count toward capacity. Returning a Fetch response releases the slot when headers arrive.
 - The optional signal removes a waiting call on cancellation. Running work must cooperate with cancellation. There is no implicit queue deadline. Use a deadline for dependencies that can hang.
+
+## Retry policy
+
+Use retries only for safe reads or writes protected by an idempotency guarantee. The entire decorated method runs again with the same receiver and arguments. Put non-repeatable side effects outside it.
+
+```ts
+import { ServiceUnavailableException } from "@nestjs/common";
+import { Retry, retryOperation } from "@usex/nest-shield";
+
+class CatalogClient {
+  @Retry({ attempts: 4, delayMs: 100, maxDelayMs: 350, jitter: true })
+  async read(id: string) {
+    const response = await fetch("https://catalog.example/" + encodeURIComponent(id));
+    if (response.status === 503) throw new ServiceUnavailableException();
+    if (!response.ok) throw new Error("Catalog request failed");
+    return response.json();
+  }
+}
+
+export function readWithSignal(signal: AbortSignal) {
+  return retryOperation(
+    async (attempt) => fetch("https://catalog.example", { signal }),
+    { attempts: 2, shouldRetry: (error) => error instanceof TypeError },
+    signal,
+  );
+}
+```
+
+| Option | Default | Behavior |
+| --- | --- | --- |
+| `attempts` | 3 | Positive safe integer including the initial call. One disables retries. |
+| `backoff` | `"exponential"` | Double the delay after each retry or use `"fixed"`. |
+| `delayMs` | 100 | Initial delay in whole milliseconds, zero or greater. |
+| `maxDelayMs` | 30000 | Cap every delay, including the first, between 0 and 2147483647 ms. |
+| `jitter` | true | Choose a random whole delay from zero through the capped delay. |
+| `shouldRetry` | Transient errors | A synchronous predicate receiving the error and one-based failed attempt. Return true to retry. |
+
+The default predicate accepts Nest HTTP exceptions with status 408, 502, 503 or 504 and errors with code `ETIMEDOUT`, `ECONNRESET` or `EAI_AGAIN`. It excludes NestShield rejections. A custom predicate replaces this selection. Abort errors and an aborted caller signal stop retries. A resolved value is a success, including an HTTP error response returned by Fetch. Translate eligible responses to exceptions yourself.
+
+With jitter off, four attempts at 100 ms capped at 350 ms wait 100, 200 and 350 ms. Only one attempt runs at a time. Exhaustion propagates the final error unchanged. Passing a signal to `retryOperation` cancels a pending delay and prevents further attempts. Pass it to the underlying operation to stop active I/O.
