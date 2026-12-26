@@ -187,3 +187,4 @@ export * from "./decorators/protect.js";
 export * from "./engine/shared-bucket.js";
 export * from "./engine/shared-sliding.js";
 export * from "./engine/shared-gcra.js";
+export * from "./engine/shared-composite.js";
