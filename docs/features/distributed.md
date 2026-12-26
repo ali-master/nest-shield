@@ -48,3 +48,7 @@ Count only eligible dependency failures by handling business results inside read
 ## Distributed Replay Protection
 
 Await `new DistributedReplayGuard(state, secret, 300000).verify(envelope)` before processing the original bytes. Use the existing [signed request format](abuse.md#replay-protection), an authenticated operation scope and a secret of at least 32 bytes. Keep host and Redis clocks synchronized. Invalid signatures consume no nonce. Valid nonces remain reserved until the signed timestamp plus the allowed skew, including the boundary. All replicas must share a namespace. A storage error must stop processing.
+
+## Distributed Retry Budget
+
+Pass `budget: new DistributedRetryBudget(state, "catalog", {maxRetries: 20, windowMs: 10000})` to retryOperation or @Retry. Each extra attempt acquires a slot after backoff. Initial calls remain free. A denied retry propagates the original error. Storage failures stop further attempts. The rolling log stores one timestamp per retry in the active window. Keep this allowance small and use a separate key per dependency.
