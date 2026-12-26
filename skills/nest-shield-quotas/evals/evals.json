@@ -1,0 +1,35 @@
+{
+  "skill_name": "nest-shield-quotas",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Users named 42 on two tenants appear to drain each other's monthly NestShield quotas.",
+      "expected_output": "Scope the user rule by tenant and user and test monthly reset and isolation.",
+      "files": [],
+      "expectations": [
+        "Uses authenticated dimensions",
+        "Checks shared limits on rejection"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "A usage webhook timed out after the receiver wrote a charge. What do we replay?",
+      "expected_output": "Reconcile the stable event ID, inspect the outbox and deduplicate at the receiver.",
+      "files": [],
+      "expectations": [
+        "Acknowledges at-least-once delivery",
+        "Does not duplicate the original journal append"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Compare a three-unit invoice under tiered and volume pricing with a free allowance.",
+      "expected_output": "Check installed exports and subtract included units before recomputing the historical charge.",
+      "files": [],
+      "expectations": [
+        "Uses the correct pricing basis",
+        "Separates taxes and credits"
+      ]
+    }
+  ]
+}
