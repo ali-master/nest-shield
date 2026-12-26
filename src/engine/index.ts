@@ -123,3 +123,4 @@ export * from "./gateway.js";
 export * from "./model-routing.js";
 export * from "./semantic-cache.js";
 export * from "./prompt-privacy.js";
+export * from "./tool-permissions.js";

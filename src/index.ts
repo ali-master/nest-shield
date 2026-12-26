@@ -156,3 +156,4 @@ export * from "./engine/gateway.js";
 export * from "./engine/model-routing.js";
 export * from "./engine/semantic-cache.js";
 export * from "./engine/prompt-privacy.js";
+export * from "./engine/tool-permissions.js";
