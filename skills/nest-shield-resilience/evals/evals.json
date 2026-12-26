@@ -1,0 +1,35 @@
+{
+  "skill_name": "nest-shield-resilience",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our API allows 100 per minute but must reject tightly spaced bursts without a partial debit.",
+      "expected_output": "Combine distinct local algorithms for one owner and test rejection without an extra charge.",
+      "files": [],
+      "expectations": [
+        "Identifies local scope",
+        "Distinguishes pacing from queueing"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "NestShield times out a POST and the retry storm doubles downstream writes.",
+      "expected_output": "Trace retry ownership and cancellation and require safe repeatability before retries.",
+      "files": [],
+      "expectations": [
+        "Counts total attempts",
+        "Covers uncertain completion"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Make the 3.0.0 worker reserve slots for premium traffic with ReservedSlots.",
+      "expected_output": "Check the version boundary and offer existing isolated pools when necessary.",
+      "files": [],
+      "expectations": [
+        "No invented stable API",
+        "Measures peak overlap"
+      ]
+    }
+  ]
+}
