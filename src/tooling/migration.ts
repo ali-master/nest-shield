@@ -1,5 +1,5 @@
 import { parse } from "@babel/parser";
-interface Migration {
+export interface Migration {
   line: number;
   replacement?: string;
   note: string;
