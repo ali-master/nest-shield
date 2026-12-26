@@ -156,3 +156,4 @@ export * from "./shared-composite.js";
 export * from "./recover-holds.js";
 export * from "./http-replay.js";
 export * from "./duplicate-wait.js";
+export * from "./shared-coalescing.js";

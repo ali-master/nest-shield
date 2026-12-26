@@ -191,3 +191,4 @@ export * from "./engine/shared-composite.js";
 export * from "./engine/recover-holds.js";
 export * from "./engine/http-replay.js";
 export * from "./engine/duplicate-wait.js";
+export * from "./engine/shared-coalescing.js";
