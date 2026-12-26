@@ -545,6 +545,10 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
+### 1.2.0 (unreleased)
+
+[Protect asynchronous dependencies](./docs/features/resilience.md) with separate concurrency limits and bounded queues.
+
 ### 1.1.0 (unreleased)
 
 [Weighted rate limiting, shadow mode and decision explanations](./docs/features/rate-limiting.md) let you measure a proposed quota before enforcing it.
