@@ -72,3 +72,4 @@ export * from "./engine/slo.js";
 export * from "./engine/heatmap.js";
 export * from "./engine/correlation.js";
 export * from "./engine/causes.js";
+export * from "./engine/forecast.js";
