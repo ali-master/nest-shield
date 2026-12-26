@@ -26,3 +26,9 @@ Pass this ledger to QuotaGuard in Nest or await consume directly. Rules use the 
 Use `new DistributedIdempotency<Result>(state, 60000, 30000)` and await `execute(scope, key, fingerprint, work)`. Bind scope to an authenticated principal and operation. Generate the fingerprint server-side from the full command. Successful plain JSON results remain available for the first duration. Concurrent duplicates raise BudgetExceeded, and mismatched fingerprints fail.
 
 The second duration is the ownership timeout. Choose it longer than the operation deadline. An exception leaves the reservation until timeout because a side effect may already have occurred. A late worker cannot overwrite another owner's result. Expiry or a failover can permit another execution. Use a business-level unique constraint for irreversible writes and avoid caching secrets.
+
+## Distributed Lease Management
+
+Use `const locks = new DistributedLeases(state, 30000)` and `const lease = await locks.acquire("reports")`. Pass lease.fence to the protected resource. It must atomically reject older tokens. Renew before expiry and stop work on a false result or storage error. Always await lease.release() in finally. Repeated or stale releases return false.
+
+Ownership expires on the Redis clock. Each resource retains a persistent sequence record to avoid token reuse. Use bounded resource names and a durable non-evicting store. A rollback of Redis state can roll back fencing tokens. Use a consensus-backed store when that risk is unacceptable. The optional third parameter permits multiple holders with a fixed capacity per resource. Use exclusive leases for fencing writes.
