@@ -31,3 +31,9 @@ Call `chargeTogether([bucket, gcra], key, units)` with unique IDs on one backend
 Expired holds are reclaimed on the next reservation. A maintenance job can call `recoverHolds(state, knownKeys)` proactively and record the released unit count. Repeated sweeps do not refund committed usage. Set TTL above the maximum expected work duration.
 
 [Executable example](../../test/engine/recover-holds.spec.ts)
+
+## 206. Idempotency Heartbeat
+
+DistributedIdempotency.execute now passes an asynchronous heartbeat function to work. Await it between chunks, well before lockMs elapses. Renewal checks the owner token and fails after completion or lease loss. Stop work on loss and use an idempotent downstream operation.
+
+[Executable example](../../test/engine/lease-heartbeat.spec.ts)
