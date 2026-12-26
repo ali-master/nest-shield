@@ -25,3 +25,7 @@ Build `new PolicyAccess(channel, roleGrants)` with a server-owned Map. Resolve e
 ## Scheduled Policy Deployment
 
 An authorized scheduler calls `schedule(version, unixMs)` to replace the pending job per service. Poll `tick()` from a durable worker. Redis time controls when publication becomes eligible. Approval is mandatory. An intervening deployment invalidates the job and concurrent publishers can receive a stale-generation error.
+
+## Automatic Policy Rollback
+
+From a trusted health monitor call `rollbackUnhealthy(channel, generation, window, 0.05, 100)` for a new rollout. Use errors and requests for that generation only. At or above five percent errors after at least 100 requests, it reactivates the previous deployed version without seeking a second approval. Do not monitor the rollback as a fresh rollout.
