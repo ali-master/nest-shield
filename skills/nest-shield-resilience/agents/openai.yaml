@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestShield Traffic and Resilience"
+  short_description: "Bound concurrency, retries and dependency failures"
+  default_prompt: "Use $nest-shield-resilience to bound an upstream retry storm without holding idle capacity."
