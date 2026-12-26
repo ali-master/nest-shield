@@ -69,3 +69,4 @@ export * from "./engine/bullmq.js";
 export * from "./engine/prisma.js";
 export * from "./engine/typeorm.js";
 export * from "./engine/slo.js";
+export * from "./engine/heatmap.js";
