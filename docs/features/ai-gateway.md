@@ -5,3 +5,7 @@ Medium priority.
 ## Centralized AI Gateway
 
 Register provider adapters in a Map keyed by model ID. Construct `new AIGateway(providers, policies, filter)` and call `generate(account, model, prompt, estimate)` with server-owned estimates. Each adapter must enforce maxOutput and return text and usage. Reservations span providers using the same budget. An ambiguous provider failure retains its estimate until expiry. Use the existing streaming middleware for streams.
+
+## AI Request Routing
+
+Call `selectModel(org, routes, maxCost, maxLatencyMs)` before gateway dispatch. Refresh capacity and latency from trusted metrics. Eligible models are ordered by lowest estimated cost, fastest response, then most available slots. A missing match denies the request. Selection is advisory so acquire capacity at dispatch.
