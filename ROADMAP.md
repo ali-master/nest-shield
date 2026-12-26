@@ -62,7 +62,7 @@ See the [integration guide](docs/features/transports.md) for setup and limitatio
 
 ## 1.5.0 · Tenant quotas and metering
 
-- [ ] 02. **Multi-dimensional rate limiting** — Evaluate simultaneous IP, user, tenant and API key limits.
+- [x] 02. **Multi-dimensional rate limiting** — Evaluate simultaneous IP, user, tenant and API key limits.
 - [ ] 03. **Hierarchical quotas** — Apply organization, team and user budgets together.
 - [ ] 63. **Subscription-based quotas** — Assign limits by plan.
 - [ ] 64. **Usage metering** — Record attributable API usage.

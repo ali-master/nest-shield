@@ -1,0 +1,25 @@
+
+# Tenant quotas and metering
+
+## Multi-dimensional limits
+
+```ts
+import { QuotaLedger, QuotaGuard } from "@usex/nest-shield";
+const ledger = new QuotaLedger();
+export const guard = new QuotaGuard(ledger, ctx => {
+  const request = ctx.switchToHttp().getRequest();
+  return {
+    subject: { ip: request.ip, user: request.user.id, tenant: request.user.tenantId, apiKey: request.user.keyId },
+    rules: [
+      { id: "ip", by: ["ip"], limit: 100, period: 60_000 },
+      { id: "user", by: ["tenant", "user"], limit: 25, period: 60_000 },
+      { id: "tenant", by: ["tenant"], limit: 500, period: 60_000 },
+      { id: "key", by: ["apiKey"], limit: 50, period: 60_000 },
+    ],
+  };
+});
+```
+
+Attach with `@UseGuards(guard)` after authentication. Configure trusted proxies before using the client IP. Use verified IDs, including a key ID instead of a credential. Missing dimensions throw. The guard maps quota denial to HTTP 429. Use `ledger.consume(subject, rules, units)` directly in services to receive usage rows or catch `BudgetExceeded`. Units default to one. Limits, costs and fixed periods in milliseconds are positive safe integers.
+
+All rules are checked before any charge. A rule groups by its ordered dimensions. Distinct rules impose simultaneous constraints. Reuse the ledger and stable rule IDs across handlers sharing a budget. A changed period or dimension list starts another counter. Fixed windows start at the first successful reservation. State lives in one process. Route shared quotas to one owner and account for restarts. This ledger does not use HTTP storage adapters. Default capacity is 10,000 counters. At capacity, expired keys are reclaimed before refusing new ones.
