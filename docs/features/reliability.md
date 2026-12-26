@@ -19,3 +19,9 @@ Pass a dedicated PolicyChannel, a Pub/Sub subscription function returning an uns
 Call ack(generation, replica, ttlMs) only after installation. Poll missing(generation, expectedReplicas) on the controller. Renew acknowledgements for long deployments. Generations distinguish separate rollouts of the same version. Use trusted replica IDs.
 
 [Executable example](../../test/engine/rollout-acks.spec.ts)
+
+## 214. Progressive Policy Rollout
+
+Use `progressiveRollout([5,25,100], apply, healthy)`. Apply sets the absolute traffic share. Healthy should await a sampling window and verify acknowledgements. A failure restores the last healthy percentage, initially zero. Handle rollback failures in the deployment controller.
+
+[Executable example](../../test/engine/progressive.spec.ts)
