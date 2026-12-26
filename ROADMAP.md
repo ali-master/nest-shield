@@ -347,7 +347,9 @@ High priority.
 - [x] 154. **N+1 Query Detection** — Find repeated query patterns within a request.
 - [x] 155. **Transaction Budget** — Limit transaction duration, operations and resource use.
 
-## 2.15.0 · Event-driven architecture · Planned
+## 2.15.0 · Event-driven architecture · Unreleased
+
+See the [integration guide](docs/features/events.md).
 
 High priority.
 
