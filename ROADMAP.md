@@ -326,7 +326,7 @@ High priority.
 - [x] 142. **OpenTelemetry Logs** — Emit structured logs correlated with traces.
 - [x] 143. **Prometheus Exemplars** — Connect metric observations to sampled traces.
 - [x] 144. **High-Cardinality Protection** — Bound distinct metric label combinations.
-- [ ] 145. **Distributed Request Timeline** — Show request paths across services.
+- [x] 145. **Distributed Request Timeline** — Show request paths across services.
 - [ ] 146. **Incident Timeline** — Order failures, policy changes and recovery events.
 - [ ] 147. **Persistent Audit Log** — Persist and search decision and change history.
 - [ ] 148. **Metric Exporter Health** — Track exporter failures, delays and dropped data.

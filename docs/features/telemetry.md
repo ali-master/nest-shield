@@ -17,3 +17,7 @@ Pass an exemplar-enabled Prometheus histogram and `span.spanContext()` to `obser
 ## High-Cardinality Protection
 
 Share `new LabelBudget(100)` per instrument with a fixed set of label names. Pass `budget.labels(values)` to the collector. After 100 distinct tuples, unseen values map to a single reserved __overflow__ tuple. Known tuples remain stable until restart. Use only predefined label names and non-sensitive values.
+
+## Distributed Request Timeline
+
+Collect ServiceSpan records from each service in one clock domain. `requestPath(traceId, spans)` filters and orders observations and resolves callers by parent span ID. Missing parents produce an undefined caller. Duplicate span IDs and negative durations fail. Preserve raw timestamps when investigating clock skew.
