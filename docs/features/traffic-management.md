@@ -25,3 +25,9 @@ Use `new ReservedSlots(total, reserved).run(isPremium, work)`. Standard work can
 Call latencyPressure(samplesMs, p95Limit, p99Limit) over a recent window. Shed optional requests when shed is true. Nearest-rank percentiles use a sorted copy. Small windows amplify individual spikes.
 
 [Executable example](../../test/engine/latency-shed.spec.ts)
+
+## 239. Event Loop Lag Protection
+
+Pass an enabled Node monitorEventLoopDelay histogram to loopCapacity(max, histogram, limitMs). Reset between samples. The returned concurrency ceiling falls linearly after 75% of the limit and reaches zero at saturation. Compare active work against this ceiling before admission.
+
+[Executable example](../../test/engine/loop-pressure.spec.ts)

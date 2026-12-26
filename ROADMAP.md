@@ -529,7 +529,7 @@ High priority.
 - [x] 236. **Priority Inversion Protection** — Prevent critical requests from waiting behind low priority work.
 - [x] 237. **Reserved Capacity Pools** — Reserve headroom for critical operations and premium customers.
 - [x] 238. **Latency-Aware Load Shedding** — Shed by p95 and p99 latency.
-- [ ] 239. **Event Loop Lag Protection** — Reduce admission when event loop delays increase.
+- [x] 239. **Event Loop Lag Protection** — Reduce admission when event loop delays increase.
 - [ ] 240. **Memory Pressure Protection** — Limit admission by heap, RSS and memory pressure.
 - [ ] 241. **CPU Pressure Protection** — Adjust capacity by CPU utilization and container limits.
 - [ ] 242. **Predictive Pre-Throttling** — Reduce admission gradually before projected saturation.
