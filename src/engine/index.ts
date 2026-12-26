@@ -199,3 +199,4 @@ export * from "./overhead.js";
 export * from "./incident-replay.js";
 export * from "./incident-report.js";
 export * from "./postgres-state.js";
+export * from "./dynamo-state.js";
