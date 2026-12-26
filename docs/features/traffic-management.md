@@ -13,3 +13,9 @@ Enqueue jobs with push(tenant, job, estimatedCost) and call take when a worker i
 Use PriorityQueueWithAging(ageMs) for queued work. Priorities range from 0 to 100. Every ageMs spent waiting offsets one priority level. Already running work cannot be interrupted. Reserve slots separately when critical requests need immediate service.
 
 [Executable example](../../test/engine/priority-aging.spec.ts)
+
+## 237. Reserved Capacity Pools
+
+Use `new ReservedSlots(total, reserved).run(isPremium, work)`. Standard work cannot occupy reserved slots. Premium work can borrow ordinary slots. Overflow rejects immediately and completion releases the slot even when work fails.
+
+[Executable example](../../test/engine/reserved-pool.spec.ts)
