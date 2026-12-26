@@ -81,3 +81,4 @@ export * from "./engine/benchmark.js";
 export * from "./tooling/doctor.js";
 export * from "./engine/shared-quota.js";
 export * from "./distributed/state.js";
+export * from "./engine/shared-idempotency.js";
