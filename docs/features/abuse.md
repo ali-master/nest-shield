@@ -31,3 +31,7 @@ The default clock tolerance is five minutes in both directions. Each verified sc
 For senders using the signed envelope above, create `new WebhookProtection("invoices", replay, input => invoiceSchema.parse(input))`. The decoder must validate the signed JSON and return an object with a stable event `id`. Call `accept({ body, timestamp, nonce, signature })`. The receiver fixes the scope. A fresh delivery nonce cannot replay the same event. Optional arguments set retention (one day), capacity (10,000) and payload limits (1 MiB and 32 levels).
 
 Acceptance consumes the event ID before processing. Persist accepted work and coordinate retries in your application. For providers with a different signature format use their official verifier and event store.
+
+## Brute force protection
+
+Use `new LoginProtection(5, 20, 900_000)` per authentication service. Call `check(account, source)` before verification, `failed(account, source)` on invalid credentials and `succeeded(account)` on success. Use a normalized, tenant-scoped account ID and trusted source IP. The first failing attempt starts a fixed window per key. A success clears only the account. The optional fourth argument caps live keys. Return a uniform failure message. In-flight attempts can overlap, so use admission limits for concurrent work.
