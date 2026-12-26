@@ -590,7 +590,7 @@ Medium priority.
 
 - [x] 273. **Policy Type Generation** — Generate TypeScript types from policies.
 - [x] 274. **OpenAPI Policy Importer** — Infer initial policies from OpenAPI specifications.
-- [ ] 275. **Policy Unit Test Generator** — Generate boundary and combined rule tests.
+- [x] 275. **Policy Unit Test Generator** — Generate boundary and combined rule tests.
 - [ ] 276. **Protection Testcontainers** — Provision Redis, PostgreSQL and message brokers for tests.
 - [ ] 277. **Framework Migration Codemods** — Transform existing third-party protection configuration.
 - [ ] 278. **Performance Regression CI** — Detect latency, memory and throughput regressions in pull requests.

@@ -13,3 +13,9 @@ Write the string returned by policyTypes(document) to a generated .d.ts file. Im
 Pass a dereferenced OpenAPI paths object, default limit and periodMs to importProtection. Each method and path gets a starter policy keyed by operation and IP. A numeric x-rate-limit overrides the default. Review generated fallback IDs and identity assumptions before applying.
 
 [Executable example](../../test/engine/openapi-import.spec.ts)
+
+## 275. Policy Unit Test Generator
+
+Save policyTests(document) as a .test.mjs file in a consumer with Nest Shield installed. Execute with node --test. The generated cases fill each fresh rule to its ceiling and verify rejection of one extra unit. A combined case exercises the tightest rule with a fixed clock.
+
+[Executable example](../../test/engine/generate-tests.spec.ts)
