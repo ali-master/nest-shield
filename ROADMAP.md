@@ -119,7 +119,7 @@ Protect consequential operations and bound untrusted inputs before applying beha
 - [x] 21. **Idempotency protection** — Coordinate duplicate operations and reuse eligible results.
 - [x] 28. **Request size protection** — Bound payload size and nesting depth.
 - [x] 22. **Replay protection** — Reject stale or reused signed requests.
-- [ ] 29. **Webhook protection** — Validate signatures, timestamps and event uniqueness.
+- [x] 29. **Webhook protection** — Validate signatures, timestamps and event uniqueness.
 - [ ] 24. **Brute force protection** — Limit failed login attempts by account and source.
 - [ ] 26. **Progressive penalties** — Increase temporary restrictions after repeated violations.
 - [ ] 25. **IP reputation** — Assess prior behavior for a source address.

@@ -25,3 +25,9 @@ Use `const bounds = new PayloadLimit(65_536, 12)` and `bounds.parse(await bounds
 Construct `new ReplayGuard(secretBytes, toleranceMs, capacity)` per signing key and call `guard.verify({ scope, nonce, timestamp, body, signature })` before acting. Supply at least 32 random key bytes. Derive scope from the verified principal, HTTP method and exact target including query. Use a unique nonce and integer Unix time in milliseconds. This custom protocol uses the hex HMAC-SHA256 of UTF-8 `JSON.stringify([scope, nonce, timestamp])`, one LF and the exact body bytes. Bound the raw body first.
 
 The default clock tolerance is five minutes in both directions. Each verified scope and nonce is reserved through the last valid millisecond. Full capacity (10,000 by default) rejects new nonces. Synchronize clocks and coordinate ownership across replicas. Never log signatures or secrets.
+
+## Webhook protection
+
+For senders using the signed envelope above, create `new WebhookProtection("invoices", replay, input => invoiceSchema.parse(input))`. The decoder must validate the signed JSON and return an object with a stable event `id`. Call `accept({ body, timestamp, nonce, signature })`. The receiver fixes the scope. A fresh delivery nonce cannot replay the same event. Optional arguments set retention (one day), capacity (10,000) and payload limits (1 MiB and 32 levels).
+
+Acceptance consumes the event ID before processing. Persist accepted work and coordinate retries in your application. For providers with a different signature format use their official verifier and event store.
