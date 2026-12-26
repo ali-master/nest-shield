@@ -25,3 +25,9 @@ Call `new SharedGcra(state,id,spacingMs,burst).charge(owner, units)` to enforce 
 Call `chargeTogether([bucket, gcra], key, units)` with unique IDs on one backend instance. A rejection aborts every charge. Successful calls return remaining capacity in input order and share state with individual charge calls.
 
 [Executable example](../../test/engine/shared-composite.spec.ts)
+
+## 205. Reservation Expiration Recovery
+
+Expired holds are reclaimed on the next reservation. A maintenance job can call `recoverHolds(state, knownKeys)` proactively and record the released unit count. Repeated sweeps do not refund committed usage. Set TTL above the maximum expected work duration.
+
+[Executable example](../../test/engine/recover-holds.spec.ts)

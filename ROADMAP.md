@@ -475,7 +475,7 @@ Critical priority.
 - [x] 202. **Distributed Sliding Window** — Run exact and approximate sliding windows on Redis.
 - [x] 203. **Distributed GCRA** — Enforce request spacing across replicas.
 - [x] 204. **Distributed Composite Limiter** — Charge multiple distributed algorithms atomically.
-- [ ] 205. **Reservation Expiration Recovery** — Recover expired reservations after worker crashes.
+- [x] 205. **Reservation Expiration Recovery** — Recover expired reservations after worker crashes.
 - [ ] 206. **Idempotency Heartbeat** — Renew ownership of long running operations.
 - [ ] 207. **Idempotency Result Replay** — Replay retained HTTP status, headers and body.
 - [ ] 208. **Concurrent Duplicate Waiting** — Wait for results of matching in-flight requests.
