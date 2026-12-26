@@ -274,6 +274,7 @@
     "editors",
     "deploy",
     "dashboards/*.json",
+    "dashboards/control.html",
     "dashboards/policies.html",
     "ROADMAP.md"
   ],

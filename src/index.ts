@@ -171,3 +171,4 @@ export * from "./engine/hpa.js";
 export * from "./engine/keda.js";
 export * from "./engine/policy-action.js";
 export * from "./engine/plugin-sdk.js";
+export * from "./dashboard/control-plane.js";
