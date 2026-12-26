@@ -38,3 +38,4 @@ export * from "./fetch.js";
 export * from "./bullmq.js";
 export * from "./prisma.js";
 export * from "./typeorm.js";
+export * from "./slo.js";
