@@ -1,0 +1,35 @@
+{
+  "skill_name": "nest-shield-distributed",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Two NestShield pods can both process the final order. Can we fix this by sharing the same in-memory guard configuration?",
+      "expected_output": "Use a shared ledger namespace and a two-client race.",
+      "files": [],
+      "expectations": [
+        "Separates config from stored state",
+        "Tests tenant and user dimensions"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "A payment timed out after our worker committed a write. Can DistributedIdempotency safely rerun it?",
+      "expected_output": "Treat the write as uncertain and reconcile with a downstream idempotency key.",
+      "files": [],
+      "expectations": [
+        "Checks ownership and fingerprint",
+        "Avoids promising exactly once"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Our registry install is 3.0.0. Swap Redis for DynamoDB with no downtime.",
+      "expected_output": "Check exports, identify the later backend and describe a fenced partition migration if available.",
+      "files": [],
+      "expectations": [
+        "No invented 3.0.0 imports",
+        "Covers expiry, drift and rollback"
+      ]
+    }
+  ]
+}
