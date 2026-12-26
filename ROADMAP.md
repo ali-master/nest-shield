@@ -512,7 +512,7 @@ Critical priority.
 
 High priority.
 
-- [ ] 227. **Entitlement Engine** — Grant feature access by subscription plan.
+- [x] 227. **Entitlement Engine** — Grant feature access by subscription plan.
 - [ ] 228. **Tiered Usage Pricing** — Charge progressive price tiers.
 - [ ] 229. **Volume-Based Pricing** — Select a unit price from total usage.
 - [ ] 230. **Prepaid Credit Wallet** — Track top-ups, draws, reservations and expiring balances.
