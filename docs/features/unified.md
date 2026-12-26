@@ -37,3 +37,9 @@ Call `new AtomicAdmission(state).reserveAll([user, organization], units, ttlMs)`
 Wrap the request in middleware with `decisionScope.run({id, checks: []}, next)`. Guards, interceptors and services can append decisions with getStore()?.checks.push. The scope ends with the asynchronous chain. Do not retain request objects or pass credentials into checks.
 
 [Executable example](../../test/engine/decision-scope.spec.ts)
+
+## 197. Async Policy Resolution
+
+Pass `new AsyncPolicies(async owner => fetchPolicy(owner.tenant))` as the runtime book. The provider receives a copy. Invalid documents and provider errors reject admission before charging. Apply a deadline to remote reads.
+
+[Executable example](../../test/engine/async-resolution.spec.ts)
