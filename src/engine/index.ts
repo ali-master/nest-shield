@@ -101,3 +101,4 @@ export * from "./otel-metrics.js";
 export * from "./otel-logs.js";
 export * from "./exemplars.js";
 export * from "./cardinality.js";
+export * from "./request-path.js";

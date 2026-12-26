@@ -134,3 +134,4 @@ export * from "./engine/otel-metrics.js";
 export * from "./engine/otel-logs.js";
 export * from "./engine/exemplars.js";
 export * from "./engine/cardinality.js";
+export * from "./engine/request-path.js";
