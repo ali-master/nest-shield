@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestShield Anomaly Detection"
+  short_description: "Train detectors and test alert delivery or feedback"
+  default_prompt: "Use $nest-shield-anomaly-detection to evaluate whether a learned baseline should change admission."

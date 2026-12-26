@@ -1,6 +1,6 @@
 ---
 name: nest-shield-anomaly-detection
-description: Configure, train, test, or debug @usex/nest-shield anomaly detection in NestJS applications. Use for numeric metric outliers, Z-score/KNN/threshold/seasonal/statistical/Isolation Forest/composite detectors, detector registry and injection, anomaly history, data collection, alert rules and suppression, feedback, detector management APIs, or performance reports. Distinguish implemented detection from incomplete advanced-module integrations; do not assume an anomaly score blocks HTTP traffic.
+description: "Train or diagnose NestShield anomaly detectors, numeric baselines and alert rules. Use for Z-score, KNN, seasonal or composite models, detector injection, feedback, model drift, adaptive recommendations, suppression and notification delivery."
 ---
 
 # NestShield anomaly detection
@@ -74,6 +74,8 @@ export async function detectLatencySpike() {
 `configure()` accepts required `enabled`, `sensitivity`, `threshold`, `windowSize`, `minDataPoints`; optional controls include `learningPeriod`, seasonality, trend/correlation settings, business rules and `customParameters`. Their presence in the interface does not mean every detector uses them. Base `train()` rejects fewer than `minDataPoints`; individual algorithms can require more. `reset()` invalidates readiness; retrain and test before relying on results.
 
 ## 4. Interpret results and connect an explicit action
+
+For the 3.0.0 standalone route baseline, seasonal policies, drift or an explicit response to a score, use [From a signal to an admission decision](references/anomaly-detection.md).
 
 Advanced/direct `IAnomaly` contains `id`, `type`, `severity`, normalized `score` and `confidence`, `actualValue`, optional `expectedValue`, absolute `deviation`, `data`, `timestamp`, `description`, and required `context`. Optional resolution/false-positive flags are metadata, not proof of delivered remediation. Base severity uses `score * confidence` (critical ≥0.9, high ≥0.7, medium ≥0.4).
 
