@@ -30,3 +30,8 @@ Call `book.clearCanary()` to abort or `book.publish(candidate, expectedVersion)`
 ## Simulating a change
 
 Run `simulatePolicies(ledger, book.current.policy, candidate, [{ subject: { user: "42" }, units: 3 }])`. Include all dimensions needed by both policies. Each row has `current` and `candidate` decisions with usage or a rejection reason. `changed` indicates an admission flip. Each policy starts from a separate fork of the live counters. Earlier simulated admissions affect later requests in that replay. The simulation uses the current wall clock and does not emit usage or webhooks. Invalid policies or subjects throw. Choose the documents explicitly to compare canaries and overrides.
+
+
+## Detecting conflicts
+
+Call `policyConflicts(document)` before activation. Each issue reports `kind` (`id` or `scope`) and zero-based `first` and `second` rule indexes. Structurally invalid input throws. The policy book rejects repeated IDs and multiple rules for the same set of dimensions and period, including reordered dimensions. Keep one governing limit per scope and period. Different periods, or a team cap alongside a user cap, may coexist.

@@ -1,4 +1,10 @@
-import { simulatePolicies, QuotaLedger, UsageMeter, PolicyBook } from "../../src/index.js";
+import {
+  policyConflicts,
+  simulatePolicies,
+  QuotaLedger,
+  UsageMeter,
+  PolicyBook,
+} from "../../src/index.js";
 import { expect, it } from "vite-plus/test";
 import type { PolicyDocument } from "../../src/index.js";
 const policy = (limit: number): PolicyDocument => ({
@@ -52,4 +58,25 @@ it("compares a sequence from the same existing balance without metering it", () 
   expect(() => simulatePolicies(ledger, policy(1), policy(2), [{ subject: {} }])).toThrow(
     "identity",
   );
+});
+
+it("reports duplicate IDs and reversed scopes before activation", () => {
+  const book = new PolicyBook(policy(3));
+  const ambiguous: PolicyDocument = {
+    rules: [
+      { id: "requests", by: ["tenant", "user"], period: "daily", limit: 8 },
+      { id: "other", by: ["user", "tenant"], period: "daily", limit: 10 },
+      ...policy(3).rules,
+    ],
+  };
+  expect(policyConflicts(ambiguous)).toEqual([
+    { kind: "scope", first: 0, second: 1 },
+    { kind: "id", first: 0, second: 2 },
+  ]);
+  expect(() => book.publish(ambiguous)).toThrow("scope");
+  expect(() => book.stage(ambiguous, { percent: 5, by: "user", salt: "x" })).toThrow("scope");
+  expect(book.version).toBe(1);
+  expect(
+    policyConflicts({ rules: [ambiguous.rules[0], { ...ambiguous.rules[1], period: "monthly" }] }),
+  ).toEqual([]);
 });
