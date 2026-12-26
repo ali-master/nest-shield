@@ -19,3 +19,7 @@ Use `new SlidingWindowCounter(1000, 60000)` to retain two epoch-aligned buckets 
 ## Leaky Bucket
 
 Use `const out = new LeakyBucket(50, 100)` and `await out.run(send, signal)` to start at most one operation every 50 ms, with 100 pending entries. Each bucket owns one FIFO queue. The first call can start immediately. Cancellation before dispatch skips work. Started requests can overlap. Use a concurrency limit inside send to cap active calls.
+
+## GCRA Algorithm
+
+Call `new Gcra(100, 3).consume(key, units)` on a shared instance. The first argument is the spacing in milliseconds per unit. The second is the maximum initial burst, default 1. One theoretical arrival time per key tracks accepted traffic. A refusal includes the earliest retry delay unless the proposed charge can never fit.

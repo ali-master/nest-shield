@@ -251,7 +251,7 @@ Critical priority.
 - [x] 102. **Sliding Window Counter** — Approximate a rolling window with bounded counter storage.
 - [x] 103. **Token Bucket** — Allow bursts with configurable replenishment.
 - [x] 104. **Leaky Bucket** — Pace outgoing work at a fixed rate.
-- [ ] 105. **GCRA Algorithm** — Control request spacing with a theoretical arrival time.
+- [x] 105. **GCRA Algorithm** — Control request spacing with a theoretical arrival time.
 - [ ] 106. **Composite Rate Limiting** — Combine multiple algorithms for one endpoint.
 - [ ] 107. **Response-Based Charging** — Calculate cost from response status, size or duration.
 - [ ] 108. **Quota Borrowing** — Lend unused tenant allowances within configured limits.
