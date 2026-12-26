@@ -38,7 +38,7 @@ interface Counter extends QuotaUsage {
   eligible: number;
 }
 
-function quotaKey(rule: QuotaRule, subject: QuotaSubject) {
+export function quotaKey(rule: QuotaRule, subject: QuotaSubject) {
   identity(rule.id);
   if (!rule.by.length || new Set(rule.by).size !== rule.by.length)
     throw new TypeError("Invalid dimensions");
@@ -51,7 +51,7 @@ function quotaKey(rule: QuotaRule, subject: QuotaSubject) {
 
 /** A synchronous reservation commits every matching counter or none of them. */
 export class QuotaLedger {
-  private readonly counters = new Map<string, Counter>();
+  protected readonly counters = new Map<string, Counter>();
   constructor(
     private readonly maxKeys = 10000,
     private readonly meter?: UsageMeter,

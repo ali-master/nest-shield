@@ -48,3 +48,5 @@ export * from "./fixtures.js";
 export * from "./chaos.js";
 export * from "./trace-replay.js";
 export * from "./benchmark.js";
+export * from "./shared-quota.js";
+export * from "../distributed/state.js";

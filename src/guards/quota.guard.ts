@@ -44,7 +44,9 @@ function quotaError(error: unknown) {
 }
 export class QuotaGuard implements CanActivate {
   constructor(
-    private readonly ledger: QuotaLedger,
+    private readonly ledger:
+      | Pick<QuotaLedger, "consume">
+      | import("../engine/shared-quota.js").DistributedQuotaLedger,
     private readonly resolve: (ctx: ExecutionContext) => {
       subject: QuotaSubject;
       rules: readonly QuotaRule[];
@@ -58,7 +60,14 @@ export class QuotaGuard implements CanActivate {
       const method: PolicyDocument | undefined = Reflect.getMetadata(key, ctx.getHandler());
       const effective =
         controller || method ? composePolicy({ rules }, controller, method).rules : rules;
-      this.ledger.consume(subject, effective, units);
+      const result = this.ledger.consume(subject, effective, units);
+      if (result instanceof Promise)
+        return result.then(
+          () => true,
+          (error: unknown) => {
+            throw quotaError(error);
+          },
+        );
     } catch (error) {
       throw quotaError(error);
     }

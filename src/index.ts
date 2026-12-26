@@ -79,3 +79,5 @@ export * from "./engine/chaos.js";
 export * from "./engine/trace-replay.js";
 export * from "./engine/benchmark.js";
 export * from "./tooling/doctor.js";
+export * from "./engine/shared-quota.js";
+export * from "./distributed/state.js";
