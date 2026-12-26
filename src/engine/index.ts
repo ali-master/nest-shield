@@ -202,3 +202,4 @@ export * from "./postgres-state.js";
 export * from "./dynamo-state.js";
 export * from "./valkey-state.js";
 export * from "./redis-functions.js";
+export * from "./capabilities.js";
