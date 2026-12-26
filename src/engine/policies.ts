@@ -1,0 +1,94 @@
+import { z } from "zod";
+import type { QuotaRule } from "./quotas.js";
+import { positive } from "./window.js";
+
+const integer = z.int().positive();
+const name = z
+  .string()
+  .min(1)
+  .max(128)
+  .regex(/^[A-Za-z0-9._-]+$/);
+const dimension = z.enum(["organization", "team", "tenant", "user", "apiKey", "ip", "operation"]);
+const ruleSchema = z
+  .strictObject({
+    id: name,
+    by: z
+      .array(dimension)
+      .min(1)
+      .max(7)
+      .refine((by) => new Set(by).size === by.length),
+    limit: integer,
+    period: z.union([
+      integer.max(Number.MAX_SAFE_INTEGER - 8640000000000000),
+      z.enum(["daily", "weekly", "monthly"]),
+    ]),
+    rollover: integer.optional(),
+    overage: z
+      .union([
+        z.strictObject({ mode: z.literal("deny") }),
+        z.strictObject({ mode: z.literal("allow"), maxUnits: integer }),
+      ])
+      .optional(),
+  })
+  .refine(
+    (r) =>
+      Number.isSafeInteger(
+        r.limit + (r.rollover ?? 0) + (r.overage?.mode === "allow" ? r.overage.maxUnits : 0),
+      ),
+    "Unsafe total quota",
+  );
+
+export interface PolicyDocument {
+  rules: readonly QuotaRule[];
+}
+const schema = z.strictObject({ rules: z.array(ruleSchema).min(1).max(256) });
+
+export function validatePolicy(input: unknown): PolicyDocument {
+  const doc = schema.parse(input);
+  if (new Set(doc.rules.map((rule) => rule.id)).size !== doc.rules.length)
+    throw new TypeError("Duplicate rule ID");
+  return doc;
+}
+
+export interface PolicyRevision {
+  version: number;
+  at: number;
+  policy: PolicyDocument;
+  restoredFrom?: number;
+}
+
+export class PolicyBook {
+  private readonly revisions: PolicyRevision[] = [];
+  constructor(
+    initial: PolicyDocument,
+    private readonly capacity = 100,
+  ) {
+    positive(capacity, "capacity");
+    this.commit(initial, 0);
+  }
+  get version() {
+    return this.revisions.at(-1)?.version ?? 0;
+  }
+  get current() {
+    return structuredClone(this.revisions.at(-1)!);
+  }
+  history() {
+    return structuredClone(this.revisions);
+  }
+  publish(policy: PolicyDocument, expectedVersion = this.version) {
+    return this.commit(policy, expectedVersion);
+  }
+  restore(version: number, expectedVersion = this.version) {
+    const revision = this.revisions.find((row) => row.version === version);
+    if (!revision) throw new RangeError("Unknown revision");
+    return this.commit(revision.policy, expectedVersion, version);
+  }
+  private commit(input: unknown, expected: number, restoredFrom?: number) {
+    const policy = validatePolicy(input);
+    if (this.version !== expected) throw new Error("Stale revision");
+    const revision = { version: this.version + 1, at: Date.now(), policy, restoredFrom };
+    this.revisions.push(revision);
+    if (this.revisions.length > this.capacity) this.revisions.shift();
+    return this.current;
+  }
+}

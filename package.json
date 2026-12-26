@@ -64,7 +64,8 @@
     "class-validator": "^0.15.1",
     "class-transformer": "^0.5.1",
     "nodemailer": "^11.4.0",
-    "@opentelemetry/api": "^1.9.0"
+    "@opentelemetry/api": "^1.9.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
