@@ -202,3 +202,35 @@ export async function* limitTokenStream<T>(
     await iterator?.return?.();
   }
 }
+
+export async function providerFailover<T>(
+  providers: Readonly<Record<string, (signal?: AbortSignal) => Promise<T>>>,
+  approved: readonly string[],
+  retryIf: (error: unknown, provider: string) => boolean,
+  signal?: AbortSignal,
+): Promise<T> {
+  const route = [...approved];
+  if (!route.length || new Set(route).size !== route.length)
+    throw new TypeError("Invalid provider route");
+  const calls = route.map((id) => {
+    if (!Object.hasOwn(providers, identity(id)) || typeof providers[id] !== "function")
+      throw new TypeError("Unknown provider");
+    return providers[id];
+  });
+  for (const [index, call] of calls.entries()) {
+    signal?.throwIfAborted();
+    try {
+      return await call(signal);
+    } catch (error) {
+      signal?.throwIfAborted();
+      if (
+        index === calls.length - 1 ||
+        error instanceof BudgetExceeded ||
+        (error instanceof Error && error.name === "AbortError") ||
+        retryIf(error, route[index]) !== true
+      )
+        throw error;
+    }
+  }
+  throw new TypeError("Missing provider");
+}
