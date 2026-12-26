@@ -5,3 +5,7 @@ High priority.
 ## Kafka Consumer Lag Protection
 
 Use `kafkaIntake(consumer, topic, partition, end, next, freeSlots, maxBatch)` on a periodic control loop outside the paused partition. KafkaJS pause/resume applies per partition. Decimal offsets preserve integer precision. Process up to the returned batch size and commit only completed messages. Zero capacity or inconsistent offsets pause intake.
+
+## RabbitMQ Adaptive Prefetch
+
+Create one AdaptivePrefetch per channel. Await `update(channel, healthy, freeSlots)` serially before starting or renewing a consumer. The window rises by one or halves on degradation. Failed broker calls leave state unchanged. The floor is one because zero requests unlimited prefetch. Cancel consumption for a hard pause and enforce a local concurrency cap.
