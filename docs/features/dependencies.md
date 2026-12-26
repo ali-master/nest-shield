@@ -18,3 +18,7 @@ Record one boolean result per call or probe. The latest 20 results per dependenc
 ## Graceful degradation
 
 Define optional work with `new DegradationPolicy({ photos: 0.6, recommendations: 0.85 }, 0.05)`. Call `update(load)` with a measured fraction between 0 and 1. Features at or above their load threshold are disabled and re-enable below the threshold minus the margin. `run("photos", fetchPhotos, placeholder)` invokes only the selected branch. Keep authorization, required writes and other critical behavior outside this switch.
+
+## Stale fallback
+
+Instantiate `new StaleFallback<Result>(30_000, isUnavailable, 1000)` with a strict classifier for dependency outages. `read(scope, key, load, eligible)` always attempts a live read and returns `{ value, stale }`. A successful eligible value is cloned for up to 30 seconds. An ineligible result clears that entry. Fallback rechecks eligibility. Use cloneable defined values, authorize every request and scope by tenant, permissions and all input variants. Never classify denial or cancellation as an outage. A full live cache rejects additional keys.
