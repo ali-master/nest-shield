@@ -51,3 +51,23 @@ Use `new BotDetector(12, 1000)` and call `observe(clientId, routeTemplate, userA
 ## Risk-based protection
 
 Use `new RiskPolicy(40, 80)`. Call `assess([{ risk: reputation.risk(ip), weight: 2 }, { risk: bot.risk, weight: 1 }])` with trusted server-side signals and fixed positive weights. The weighted mean selects allow, challenge from 40, or block from 80. Empty or invalid input throws. Use `enforce(signals)` to reject both elevated levels until a challenge flow is installed.
+
+## Adaptive CAPTCHA
+
+Install the Nest guard on a controller or method after authentication. Use server-side risk calculation and your provider's verification SDK. Verify the expected action, origin, lifetime and token reuse according to that provider. Never accept a client-supplied risk score.
+
+```ts
+import { AdaptiveCaptchaGuard, RiskPolicy } from "@usex/nest-shield";
+export function challenge(score: () => number, verify: (token: string, signal: AbortSignal) => Promise<boolean>) {
+  return new AdaptiveCaptchaGuard({
+    policy: new RiskPolicy(),
+    read: ctx => ({
+      signals: [{ risk: score(), weight: 1 }],
+      token: ctx.switchToHttp().getRequest().headers["x-captcha"],
+    }),
+    verify: (token, _ctx, signal) => verify(token, signal),
+  });
+}
+```
+
+Pass the result to `@UseGuards`. Low risk bypasses verification. Elevated risk without valid proof returns HTTP 403 with `CAPTCHA_REQUIRED`. Provider errors or timeouts (default 3000 ms) return 503. A blocked request cannot use proof to bypass denial.

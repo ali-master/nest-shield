@@ -125,7 +125,7 @@ Protect consequential operations and bound untrusted inputs before applying beha
 - [x] 25. **IP reputation** — Assess prior behavior for a source address.
 - [x] 23. **Bot detection** — Identify suspicious automated traffic patterns.
 - [x] 30. **Risk-based protection** — Choose the protection level using request risk signals.
-- [ ] 27. **Adaptive CAPTCHA** — Request a challenge when risk warrants it.
+- [x] 27. **Adaptive CAPTCHA** — Request a challenge when risk warrants it.
 
 ## 2.2.0 · Traffic shaping and admission · Planned
 
