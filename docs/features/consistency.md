@@ -19,3 +19,9 @@ Use `new SharedSliding(state, id, limit, windowMs, mode).charge(key)`. Exact mod
 Call `new SharedGcra(state,id,spacingMs,burst).charge(owner, units)` to enforce spacing without a queue. Burst defaults to one. Reads and updates use the same shared theoretical arrival time.
 
 [Executable example](../../test/engine/shared-gcra.spec.ts)
+
+## 204. Distributed Composite Limiter
+
+Call `chargeTogether([bucket, gcra], key, units)` with unique IDs on one backend instance. A rejection aborts every charge. Successful calls return remaining capacity in input order and share state with individual charge calls.
+
+[Executable example](../../test/engine/shared-composite.spec.ts)
