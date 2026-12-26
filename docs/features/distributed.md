@@ -1,0 +1,22 @@
+# Distributed protection
+
+Critical priority.
+
+## Distributed Quota Ledger
+
+Use a shared Redis primary (6.2 or newer) and an application-owned ioredis client. Register the following instances as singletons. All replicas must use the same namespace and policy. Connect before serving traffic and close the client on shutdown.
+
+```ts
+import { Redis } from "ioredis";
+import { RedisState, DistributedQuotaLedger } from "@usex/nest-shield/standalone";
+
+const redis = new Redis(process.env.REDIS_URL!, { autoResendUnfulfilledCommands: false });
+const state = new RedisState(redis, "orders-prod");
+const ledger = new DistributedQuotaLedger(state);
+await ledger.consume({ tenant: "acme", user: "42" }, [
+  { id: "org", by: ["tenant"], limit: 500, period: 60000 },
+  { id: "user", by: ["tenant", "user"], limit: 50, period: "daily" },
+], 2);
+```
+
+Pass this ledger to QuotaGuard in Nest or await consume directly. Rules use the local ledger's calendar, rollover, overage and weighted accounting. A rejection charges nothing and throws BudgetExceeded. Server time and atomic compare-and-set keep all counters in a namespace on one Redis slot. Use separate namespaces for independent workloads. Configure no eviction, persistence and client timeouts. Redis failover can lose unreplicated writes. A lost acknowledgement leaves the outcome uncertain, so avoid blind retries. Redis errors and repeated contention raise StorageUnavailable. The default local APIs remain synchronous. Set SHIELD_TEST_REDIS_PORT to run the two-client integration tests.
