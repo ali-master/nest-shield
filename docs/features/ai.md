@@ -55,3 +55,20 @@ Pass a shared budget for cross-call limits. Supply exact incremental counts, not
 Call `providerFailover({ primary, standby }, ["primary", "standby"], isTransient, signal)` with trusted closures that accept an optional AbortSignal and return a promise. Validate the entire route before sending any data. Each approved ID is tried at most once. The classifier receives the error and failed provider ID. Return true only for retryable failures. Abort and budget errors stop the chain.
 
 Authorize each destination for the tenant and data class. Reserve each provider's own budget inside its closure. Only replay idempotent work before output or side effects. Returning a stream ends failover. Subsequent stream failures are not retried.
+
+## Vercel AI SDK
+
+Install `ai@7` and your chosen provider in the application. This integration is tested with the v4 model specification. Supply a model object to the SDK.
+
+```ts
+import { generateText, wrapLanguageModel } from "ai";
+import { shieldAiMiddleware, TokenBudget } from "@usex/nest-shield";
+const shared = new TokenBudget({ limit: 5000, windowMs: 60_000 });
+export function answer(model: Parameters<typeof wrapLanguageModel>[0]["model"], prompt: string) {
+  const middleware = shieldAiMiddleware(shared, {tenant: "acme", user: "alice"},
+    {input: 800, output: 250});
+  return generateText({ model: wrapLanguageModel({ model, middleware }), prompt });
+}
+```
+
+Create middleware per authenticated account and call. It clamps the provider's `maxOutputTokens`, reserves before each model attempt and reconciles reported input and output totals from generation or the final stream event. Consume the stream through completion. Missing totals retain their estimate. Failure or cancellation without a report keeps the full reservation. Count all prompt context in the input estimate. SDK retries and agent steps are separate attempts. Use a priced or composed budget instead of the token budget when required. NestShield has no runtime dependency on `ai`.
