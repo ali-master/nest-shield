@@ -24,7 +24,7 @@ The first fifteen priorities guide work across releases. Related changes share a
 | 14 | 16 | Request coalescing |
 | 15 | 71, 72 | AI token and cost limits |
 
-## 1.1.0 · Rate-limit decisions · Unreleased
+## 1.1.0 · Rate-limit decisions · Released
 
 - [x] 01. **Weighted rate limiting** — Charge a fixed or calculated point cost and refund the original cost on qualifying responses.
 - [x] 31. **Shadow mode** — Evaluate a separate rate-limit counter without enforcing its quota or sending its headers.

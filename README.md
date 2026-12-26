@@ -543,9 +543,11 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 ## 📈 Roadmap
 
+[Read the complete changelog](./CHANGELOG.md).
+
 The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
-### 1.1.0 (unreleased)
+### 1.1.0
 
 [Weighted rate limiting, shadow mode and decision explanations](./docs/features/rate-limiting.md) let you measure a proposed quota before enforcing it.
 
