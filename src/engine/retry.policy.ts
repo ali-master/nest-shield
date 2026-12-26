@@ -6,7 +6,7 @@ import { ConfigurationException } from "./errors.js";
 import type { RetryBudget } from "./retry-budget.js";
 
 export interface RetryOptions {
-  budget?: RetryBudget;
+  budget?: RetryBudget | { readonly remaining?: number; tryAcquire(): Promise<boolean> };
   /** Total calls, including the first one. */
   attempts?: number;
   delayMs?: number;
@@ -78,7 +78,7 @@ export async function retryOperation<T>(
       }
       signal?.throwIfAborted();
       // A concurrent retry may have spent the last available slot during backoff.
-      if (budget && !budget.tryAcquire()) throw error;
+      if (budget && !(await budget.tryAcquire())) throw error;
       if (backoff === "exponential") delay = Math.min(maxDelayMs, delay * 2);
     }
   }

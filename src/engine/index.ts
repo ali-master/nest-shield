@@ -55,3 +55,4 @@ export * from "./leases.js";
 export * from "./shared-pool.js";
 export * from "./shared-breaker.js";
 export * from "./shared-replay.js";
+export * from "./shared-retry.js";
