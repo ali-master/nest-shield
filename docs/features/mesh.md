@@ -7,3 +7,9 @@ Import the public APIs below from `@usex/nest-shield` unless a section specifies
 Register envoyRateService(decide) on a gRPC server using the [Envoy v3 RateLimitService definition](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/ratelimit/v3/rls.proto) with camel-case fields. Decide receives domain, all descriptors and hit count. Return true to allow. Errors go to the gRPC callback. Configure failure handling on the proxy.
 
 [Executable example](../../test/engine/envoy-rate.spec.ts)
+
+## 268. Envoy External Authorization
+
+Register envoyAuthorization(allow) as the implementation of the [v3 Authorization service](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/auth/v3/external_auth.proto). The callback receives the HTTP attributes. Missing HTTP data denies the request. Explicit denial returns permission denied and HTTP 403. Authenticate the proxy connection separately.
+
+[Executable example](../../test/engine/envoy-auth.spec.ts)
