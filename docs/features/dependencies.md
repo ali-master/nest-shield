@@ -39,3 +39,7 @@ export const inventory = () => get("https://inventory.example.org/items");
 ```
 
 Wrap one trusted dependency per key. The optional second argument replaces the native transport. Capacity is acquired before charging the optional request window. The caller signal and deadline apply through response headers. Fetch still resolves non-2xx responses. Consume or cancel response bodies separately and use a stream budget for large transfers. This wrapper does not implement retries.
+
+## Axios
+
+For Nest `HttpService` import `shieldHttp` from the package root. Use `http.get(url).pipe(shieldHttp({ key: "inventory", pool, budget, timeoutMs: 1500 }))`. Supply the shared limits from the fetch example. Each subscription acquires capacity and charges independently. The operator times out the first response and releases on completion, error or unsubscribe. Place retries outside this operator to charge each attempt. Stream response bodies require separate lifetime management. Install compatible `@nestjs/axios` and `axios` packages in the host.
