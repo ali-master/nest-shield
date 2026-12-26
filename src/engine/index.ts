@@ -29,3 +29,4 @@ export * from "./burst.js";
 export * from "./dynamic.js";
 export * from "./schedule.js";
 export * from "./bandwidth.js";
+export * from "./geo.js";
