@@ -9,3 +9,7 @@ Create `const observe = decisionMetrics(metrics.getMeter("shield"))` once after 
 ## OpenTelemetry Logs
 
 Use `logDecision(logger, context.active(), allowed, policyId)` inside an active span. The OpenTelemetry logger receives the original context, severity, policy and decision. Supply an SDK logger with an installed processor and use a stable policy ID. The helper does not forward the request body.
+
+## Prometheus Exemplars
+
+Pass an exemplar-enabled Prometheus histogram and `span.spanContext()` to `observeExemplar(histogram, seconds, spanContext)`. Use an OpenMetrics registry with exemplar support. Sampled spans add trace_id and span_id as exemplar metadata. Unsampled observations carry only the measurement. Use the histogram's configured units.
