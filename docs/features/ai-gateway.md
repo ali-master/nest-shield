@@ -17,3 +17,7 @@ Use `new SemanticCache(200, 0.97)` for eligible, non-sensitive answers. Supply a
 ## Prompt Privacy Filter
 
 Supply `promptPrivacy(knownSecrets)` as the gateway filter before dispatch, embedding or logging. It replaces literal secrets longest first and recognizes common email, bearer and long-number patterns. This heuristic can miss sensitive content or mask innocent values. Enforce data classification separately.
+
+## Tool Permission Policies
+
+Wrap each tool with `protectedTool(name, schema, authorize, execute)`. Register only wrapped tools. Pass the authenticated actor separately from model output. A strict schema transforms arguments before the application checks resource permissions. Only explicit true runs the tool. Repeat authorization at the resource boundary for mutable grants.
