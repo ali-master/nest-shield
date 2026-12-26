@@ -17,3 +17,21 @@ export const graphqlGuard = new GraphQLProtection({
 Apply `@UseGuards(graphqlGuard)` to the resolver class. To count Nest field resolvers, enable `fieldResolverEnhancers: ["guards"]` in your GraphQL configuration. Alternatively call `graphqlGuard.check(info, context)` at the start of a GraphQL.js resolver. Protect every entry point. Resolver checks occur before protected resolvers execute, after parsing and validation. Keep request size and parser limits in the host.
 
 Root fields have depth one. Each field costs one unless weighted by schema field name. Aliases, fragments and conditional selections count conservatively. Lists do not multiply static costs. A separate safety bound rejects fragment expansion beyond four times the complexity limit plus 100 nodes. Treat validated documents and fragment maps as immutable. Per-identity counters use the parent type and field name, so aliases share usage. Default property reads without guards do not consume resolver calls. A rejected check throws `BudgetExceeded`, which GraphQL reports as a field error. Use your normal GraphQL error formatter to control client details.
+
+## WebSocket gateways
+
+```ts
+import type { Server } from "socket.io";
+import { WebSocketProtection } from "@usex/nest-shield";
+
+export function afterInit(server: Server) {
+  const limits = new WebSocketProtection({
+    connections: 3,
+    messages: { limit: 100, windowMs: 60_000 },
+    events: { write: { limit: 5, windowMs: 60_000 } },
+  }, socket => socket.data.user.id);
+  server.use(limits.middleware);
+}
+```
+
+Install this in your Nest Socket.IO gateway's `afterInit` after authentication, as the final namespace middleware. Use one instance across namespaces to share counters. Connections are concurrent slots per identity. Disconnecting releases a slot and reconnecting keeps the message budget. Each incoming packet consumes the overall message quota before the event quota, including attempts denied by the event quota. Unlisted events use only the overall quota. Rejected connections trigger `connect_error`. Packet middleware errors go to the server socket's `error` listener and skip event handlers. Socket.IO catch-all listeners run before packet middleware, so keep application actions in named handlers. This adapter does not cover raw WebSocket frames or outbound broadcasts.
