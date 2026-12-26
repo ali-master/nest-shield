@@ -293,7 +293,7 @@ Critical priority.
 High priority.
 
 - [x] 125. **Request Schema Enforcement** — Enforce application-defined input contracts.
-- [ ] 126. **Content-Type Enforcement** — Check declared media types and payload compatibility.
+- [x] 126. **Content-Type Enforcement** — Check declared media types and payload compatibility.
 - [ ] 127. **Multipart Upload Protection** — Limit files, fields, file bytes and total upload size.
 - [ ] 128. **Decompression Protection** — Bound inflated bytes and compression ratios.
 - [ ] 129. **Sensitive Data Redaction** — Remove secrets from logs, traces and reports.
