@@ -606,7 +606,7 @@ Medium priority.
 - [x] 283. **Data Retention Policies** — Define retention, deletion and anonymization rules.
 - [x] 284. **Compliance Evidence Export** — Produce technical evidence for control reviews.
 
-## 4.0.0 · Universal Protection Platform · Planned
+## 4.0.0 · Universal Protection Platform · Unreleased
 
 Strategic priority.
 
