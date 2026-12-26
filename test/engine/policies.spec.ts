@@ -1,3 +1,4 @@
+import { vi, expect, it } from "vite-plus/test";
 import {
   refreshPolicy,
   composePolicy,
@@ -13,7 +14,6 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { once } from "node:events";
 import { ExecutionContextHost } from "@nestjs/core/helpers/execution-context-host.js";
-import { expect, it } from "vite-plus/test";
 import type { PolicyDocument } from "../../src/index.js";
 const policy = (limit: number): PolicyDocument => ({
   rules: [{ id: "requests", by: ["user"], period: 60000, limit }],
@@ -141,5 +141,33 @@ it("retains the last good revision on invalid, oversized, stale or failed HTTP u
     await expect(refreshPolicy(book, "http://example.org")).rejects.toThrow("HTTPS");
   } finally {
     server.close();
+  }
+});
+
+it("expires overrides at the exact boundary, resumes canaries and clears on publish", () => {
+  const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
+  try {
+    const book = new PolicyBook(policy(10));
+    book.stage(policy(2), { percent: 100, by: "user", salt: "x" });
+    const subject = { user: "a" };
+    expect(book.override(policy(1), 100)).toBe(1100);
+    expect(() => book.override(policy(4), 0)).toThrow("ttl");
+    clock.mockReturnValue(1099);
+    expect(book.resolve(subject)).toMatchObject({
+      source: "override",
+      expiresAt: 1100,
+      policy: policy(1),
+    });
+    clock.mockReturnValue(1100);
+    expect(book.resolve(subject).source).toBe("canary");
+    expect(book.history()).toHaveLength(1);
+    book.override(policy(3), 100);
+    book.clearOverride();
+    expect(book.resolve(subject).source).toBe("canary");
+    book.override(policy(3), 100);
+    book.publish(policy(4));
+    expect(book.resolve(subject).source).toBe("current");
+  } finally {
+    clock.mockRestore();
   }
 });

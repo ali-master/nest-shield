@@ -47,3 +47,8 @@ Supply module defaults through the singleton `QuotaGuard` resolver. Apply `@Quot
 Call `await refreshPolicy(book, trustedUrl, { Authorization: token }, signal)` on your own schedule. Only the book and endpoint are required. Use a fixed operator-controlled HTTPS endpoint. Loopback HTTP at 127.0.0.1 is allowed for development. Redirects are rejected. The loader accepts UTF-8 JSON up to 256 KiB and times out after five seconds.
 
 Failures reject the promise. Keep serving the last good version, log a sanitized error and retry on your schedule. Updates that race a publication are rejected. Identical validated documents preserve the current revision. A different valid document publishes a revision and cancels a staged canary. The endpoint must enforce the desired publication order.
+
+
+## Temporary overrides
+
+`const expiresAt = book.override(emergencyPolicy, 300_000)` sets one application-wide override for five minutes. A valid replacement supersedes it. `book.clearOverride()` cancels it early. Use `book.resolve(subject)` for admission. It selects a live override first, then a canary, then the current revision. Expiry is evaluated at lookup time. Overrides do not mutate history. Publishing or restoring clears the override and canary. `book.current` always shows the permanent revision.
