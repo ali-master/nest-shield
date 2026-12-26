@@ -25,3 +25,7 @@ Collect ServiceSpan records from each service in one clock domain. `requestPath(
 ## Incident Timeline
 
 Call `incidentHistory(["api", "db"], startMs, endMs, events)` on a merged deployment and health feed. The inclusive window is sorted stably by epoch milliseconds with elapsedMs relative to the window start. Supply redacted summaries in detail. A nearby policy change alone cannot establish cause.
+
+## Persistent Audit Log
+
+Provide a file-backed SQLite connection to `new AuditTrail(db)`. Append an actor, action and JSON metadata after each decision or change. `search(actor, sinceMs, limit)` returns newest first, up to 1000 entries. Built-in field redaction applies. Restrict database access, define retention and avoid free-form secrets. This table is mutable by database administrators.

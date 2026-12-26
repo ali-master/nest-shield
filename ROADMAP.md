@@ -328,7 +328,7 @@ High priority.
 - [x] 144. **High-Cardinality Protection** — Bound distinct metric label combinations.
 - [x] 145. **Distributed Request Timeline** — Show request paths across services.
 - [x] 146. **Incident Timeline** — Order failures, policy changes and recovery events.
-- [ ] 147. **Persistent Audit Log** — Persist and search decision and change history.
+- [x] 147. **Persistent Audit Log** — Persist and search decision and change history.
 - [ ] 148. **Metric Exporter Health** — Track exporter failures, delays and dropped data.
 
 ## 2.14.0 · Database protection · Planned
