@@ -81,6 +81,6 @@ npm run test:e2e
 npm run test:package
 ```
 
-For NestJS 10, use `@fastify/static@7`; for NestJS 11–12, use a release compatible with Fastify 5.
+Use `@fastify/static@7` for NestJS 10. For NestJS 11 and 12, choose a Fastify 5 plugin version accepted by both the HTTP adapter and Swagger. The NestJS 12 playground uses `@fastify/static@10.1.12`.
 
 The playground defaults to Express and rejects an invalid `HTTP_ADAPTER` value. The package test creates six isolated consumers across NestJS 10, 11 and 12, checks their TypeScript source, imports every public entrypoint, starts Nest and monitoring, and verifies quota enforcement and native response handling. It also asserts that the unused HTTP platform cannot be resolved.

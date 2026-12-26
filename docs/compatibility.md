@@ -1,6 +1,6 @@
 # Runtime and NestJS compatibility
 
-NestShield supports NestJS 10, 11 and 12 on Node.js 22.18+, 24.11+ and 26. Bun 1.4.3+ is an optional runtime, not an installation or build requirement. The root and playground share `package-lock.json` and use NestJS 11. Version 12 is not required. Dependency versions were checked against the registry on October 21, 2026.
+NestShield supports NestJS 10, 11 and 12 on Node.js 22.18+, 24.11+ and 26. Bun 1.4.3+ is an optional runtime, not an installation or build requirement. The root and playground share `package-lock.json` and use NestJS 12. Applications can keep NestJS 10 or 11 with the matching peers below.
 
 ## Nest companion packages
 
@@ -8,14 +8,14 @@ Install companion peers matching the Nest major already used by the application.
 
 | Package | NestJS 10 | NestJS 11 | NestJS 12 |
 | --- | --- | --- | --- |
-| common, core, websockets, platform-socket.io | 10.4.22 | 11.2.7 | 12.2.0 |
-| platform-express **or** platform-fastify | 10.4.22 | 11.2.7 | 12.2.0 |
-| @nestjs/event-emitter | 3.1.0 | 12.0.1 | 12.0.1 |
-| @nestjs/schedule | 6.1.3 | 12.0.2 | 12.0.2 |
-| @nestjs/swagger | 8.1.1 | 11.4.7 | 12.0.2 |
-| TypeScript in the isolated consumer | 7.0.2 | 7.0.2 | 6.0.3 |
+| common, core, websockets, platform-socket.io | 10.4.22 | 11.2.15 | 12.7.6 |
+| platform-express **or** platform-fastify | 10.4.22 | 11.2.15 | 12.7.6 |
+| @nestjs/event-emitter | 3.1.0 | 12.0.4 | 12.0.4 |
+| @nestjs/schedule | 6.1.3 | 12.0.5 | 12.0.5 |
+| @nestjs/swagger | 8.1.1 | 11.4.8 | 12.2.0 |
+| TypeScript in the isolated consumer | 7.1.2 | 7.1.2 | 7.1.2 |
 
-The NestJS 11 workspace also supports event-emitter 3.1.0 and schedule 6.1.3. Swagger 12 declares a TypeScript 5/6 peer range, so its consumer uses TypeScript 6 instead of bypassing npm peer validation. Do not use `--force` or `--legacy-peer-deps` to mix incompatible framework majors.
+The playground pins `@fastify/static` to 10.1.12. The NestJS 12.7.6 Fastify adapter requires `^10.1.10` and Swagger 12.2.0 accepts majors 8 through 10. Upgrade to major 11 once both packages accept it. Keep npm peer validation enabled.
 
 For example, in an existing NestJS 10 application:
 
@@ -32,7 +32,7 @@ Memory counters are local to one process. Redis and Memcached counters are share
 
 ## Commands
 
-Run from the repository root:
+For development and releases, use Node.js 22.22.2+, 24.15.0+ or 26 with npm 12.2.3. The development tools have stricter Node.js requirements than the installed library. Run these commands from the repository root.
 
 ```bash
 npm ci
@@ -73,11 +73,9 @@ Use `module: "NodeNext"`, `moduleResolution: "NodeNext"`, `experimentalDecorator
 
 ## Dependency security
 
-Run `npm audit --omit=dev` for the selected application dependency graph. Supporting NestJS 10 does not remove upstream security advisories in that major, Express 4/Fastify 4 and older companion packages. The playground uses NestJS 11 instead of making these older dependencies its default deployment. Keep the host application's framework security policy independent of this compatibility matrix.
+Run `npm audit --omit=dev` for the selected application dependency graph. Supporting NestJS 10 does not remove upstream security advisories in that major, Express 4/Fastify 4 and older companion packages. The playground uses NestJS 12. Keep the host application's framework security policy independent of this compatibility matrix.
 
-`basic-ftp` is overridden to 6.2.3 because release-it's transitive get-uri range selects a vulnerable major. Vite/Vitest overrides follow the [Vite+ installation guide](https://www.viteplus.dev/guide/local-cli) to share one runner and avoid peer-resolution failures with npm.
-
-The workspace also overrides NestJS 11's pinned Fastify to 5.12.7 and Swagger 11's js-yaml to 5.5.0. These fix known advisories without requiring NestJS 12. npm overrides are application-owned and are not inherited by consumers of a published library; audit and patch the host application independently.
+The lockfile resolves `basic-ftp` 6.2.8 and Fastify 5.12.10 directly through compatible upstream requirements. The workspace pins Swagger’s `js-yaml` to 5.6.1 and aligns Vite and Vitest with Vite+ 1.12.0. Consumers manage their own npm overrides.
 
 Relevant upstream advisories: [Engine.IO protocol handling](https://github.com/advisories/GHSA-2gc4-cqfq-p2gv), [find-my-way HTTP/2 routing](https://github.com/advisories/GHSA-c96f-x56v-gq3h), [basic-ftp listing parser](https://github.com/advisories/GHSA-c475-qrg2-pj4r).
 
@@ -85,9 +83,9 @@ Relevant upstream advisories: [Engine.IO protocol handling](https://github.com/a
 
 CI runs builds, typechecks, lint, unit/integration tests and isolated package consumers on Node.js 22, 24 and 26. It also checks Bun as an optional runtime and boots the unprivileged Node.js Docker image with both HTTP platforms. A local pass does not establish that remote CI or production deployment has run.
 
-Local verification on October 21, 2026 covered all six Nest/platform combinations on Node.js 22.23.2, 24.22.0 and 26.3.0, plus Bun 1.4.3. All 13 public entrypoints loaded through ESM and CommonJS, and each isolated application returned HTTP 200, 200, 429 for its two-request quota without installing the other HTTP platform. Both workspace builds and typechecks passed. The 224-test suite passed with dedicated Redis and Memcached instances. `npm audit --omit=dev` reported zero vulnerabilities for the default workspace graph.
+Local checks for the NestJS 12 workspace covered all six consumer combinations on Node.js 26.13.0 and Bun 1.5.0. Each application loaded all 13 public entrypoints with ESM and CommonJS and verified weighted quotas (HTTP 200, 200, 429) and shadow mode. Both workspace builds and typechecks passed. Lint passed with warnings. The 253 tests passed with dedicated Redis and Memcached instances.
 
-The Node.js 24 container built with `npm ci`, ran as UID 1000 without a Bun executable, returned HTTP 200 for health, API, OpenAPI and Swagger UI on both platforms, and stopped with exit code zero. Lint passed with warnings and no errors. CI has been configured but has not been run remotely from this checkout.
+Playground checks on Node.js 22.23.2, 24.24.0 and 26.13.0 returned HTTP 200 on both platforms for health, Swagger UI, the OpenAPI document and Swagger CSS. The Node.js 22 and 24 checks used production-only installs.
 
 Regression suites exercise actual HTTP requests on Express and Fastify, proxy trust enabled/disabled, request data and cookies (including malformed encoding), response headers, concurrent quota consumption, handler identity, open-circuit fallback, refunds, SSE, admission release, abandoned queues, async DI, monitoring registration, safe expressions and metrics formatting. Distributed tests use real Redis and Memcached instances and independent limiter services. CloudWatch transport tests use a mocked AWS SDK boundary and verify retry retention.
 
