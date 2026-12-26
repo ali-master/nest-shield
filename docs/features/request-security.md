@@ -13,3 +13,9 @@ Pass the socket peer, raw X-Forwarded-For and explicit proxy CIDRs to clientAddr
 Use `limiter.consume(subnetKey(clientAddress(...)))` for aggregate controls. Prefix lengths default to IPv4 /24 and IPv6 /64. Configure both explicitly when many unrelated clients share a network. Mapped addresses follow IPv4 rules.
 
 [Executable example](../../test/engine/subnet.spec.ts)
+
+## 221. Request Normalization
+
+Use canonicalRequest(relativePath, headers, lowercaseVary) to key routes that follow URL parsing rules. Include method and authenticated identity separately. Query names are sorted and repeated values preserve order. Vary only on headers you can safely persist. Avoid this transformation for raw signed URLs.
+
+[Executable example](../../test/engine/normalize-request.spec.ts)

@@ -501,7 +501,7 @@ Critical priority.
 
 - [x] 219. **Trusted Proxy Resolution** — Resolve client addresses through explicitly trusted proxy chains.
 - [x] 220. **IP Subnet Rate Limiting** — Limit traffic by IPv4 and IPv6 subnet.
-- [ ] 221. **Request Normalization** — Canonicalize paths, headers and queries before key generation.
+- [x] 221. **Request Normalization** — Canonicalize paths, headers and queries before key generation.
 - [ ] 222. **HTTP Parameter Pollution Protection** — Handle duplicate parameters and ambiguous inputs.
 - [ ] 223. **JSON Complexity Protection** — Bound nesting, keys, arrays and total complexity.
 - [ ] 224. **GraphQL Persisted Query Enforcement** — Allow registered queries and control unknown operations.
