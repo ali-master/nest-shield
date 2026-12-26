@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestShield Observability"
+  short_description: "Trace decisions, exporter health and SLO impact"
+  default_prompt: "Use $nest-shield-observability to trace a rejection from the guard to the telemetry receiver."
