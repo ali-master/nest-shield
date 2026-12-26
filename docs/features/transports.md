@@ -35,3 +35,21 @@ export function afterInit(server: Server) {
 ```
 
 Install this in your Nest Socket.IO gateway's `afterInit` after authentication, as the final namespace middleware. Use one instance across namespaces to share counters. Connections are concurrent slots per identity. Disconnecting releases a slot and reconnecting keeps the message budget. Each incoming packet consumes the overall message quota before the event quota, including attempts denied by the event quota. Unlisted events use only the overall quota. Rejected connections trigger `connect_error`. Packet middleware errors go to the server socket's `error` listener and skip event handlers. Socket.IO catch-all listeners run before packet middleware, so keep application actions in named handlers. This adapter does not cover raw WebSocket frames or outbound broadcasts.
+
+## gRPC
+
+```ts
+import { RpcException } from "@nestjs/microservices";
+import { GrpcProtection } from "@usex/nest-shield";
+
+export const grpc = new GrpcProtection({
+  calls: { limit: 30, windowMs: 60_000 },
+  incoming: { limit: 300, windowMs: 60_000 },
+  outgoing: { limit: 500, windowMs: 60_000 },
+  identify: ctx => ctx.getArgByIndex(2).authenticatedUser.id,
+}, RpcException);
+```
+
+Install the Nest gRPC transport and its usual peers in the host. Pass its own `RpcException` class. Attach `@UseInterceptors(grpc)` to gRPC controllers after populating the verified principal on the call. Use a singleton per policy. Calls share budgets per identity, controller and method. Missing identity yields UNAUTHENTICATED (16). Exhaustion yields RESOURCE_EXHAUSTED (8).
+
+Each RPC consumes one call. Optional incoming and outgoing limits count individual messages, including unary ones. For `@GrpcStreamMethod`, consume the incoming observable once and propagate errors. A stream error terminates delivery. Earlier elements remain charged and already executed side effects are not rolled back. Raw `@GrpcStreamCall` handlers and other RPC transports are outside this interceptor's contract.
