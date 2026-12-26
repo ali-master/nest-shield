@@ -1,6 +1,8 @@
 {
   "express": {"entries":["express"],"dependencies":[],"symbol":"expressProtection"},
   "fastify": {"entries":["fastify"],"dependencies":[],"symbol":"fastifyProtection"},
+  "hono": {"entries":["hono"],"dependencies":[],"symbol":"honoProtection"},
+  "elysia": {"entries":["elysia"],"dependencies":[],"symbol":"elysiaProtection"},
   "plugin-sdk": {
     "entries": ["plugin-sdk"],
     "dependencies": []

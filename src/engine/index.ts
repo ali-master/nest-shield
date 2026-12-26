@@ -234,3 +234,5 @@ export * from "./evidence.js";
 export * from "./adapter.js";
 export * from "./express.js";
 export * from "./fastify.js";
+export * from "./hono.js";
+export * from "./elysia.js";

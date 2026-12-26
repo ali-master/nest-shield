@@ -270,3 +270,5 @@ export * from "./engine/evidence.js";
 export * from "./engine/adapter.js";
 export * from "./engine/express.js";
 export * from "./engine/fastify.js";
+export * from "./engine/hono.js";
+export * from "./engine/elysia.js";
