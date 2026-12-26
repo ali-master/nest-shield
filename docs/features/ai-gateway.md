@@ -13,3 +13,7 @@ Call `selectModel(org, routes, maxCost, maxLatencyMs)` before gateway dispatch. 
 ## Semantic Cache
 
 Use `new SemanticCache(200, 0.97)` for eligible, non-sensitive answers. Supply a server-computed scope such as JSON.stringify([tenant,user,permissionVersion,model,embeddingVersion,policyVersion]) on put and get after authorization. Supply compatible embeddings. Cosine similarity is approximate and can return an incorrect answer. Expiry is in milliseconds. Skip side effects and personalized decisions.
+
+## Prompt Privacy Filter
+
+Supply `promptPrivacy(knownSecrets)` as the gateway filter before dispatch, embedding or logging. It replaces literal secrets longest first and recognizes common email, bearer and long-number patterns. This heuristic can miss sensitive content or mask innocent values. Enforce data classification separately.

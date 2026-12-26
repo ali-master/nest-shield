@@ -368,7 +368,7 @@ Medium priority.
 - [x] 163. **Centralized AI Gateway** — Apply consistent policies to several model providers.
 - [x] 164. **AI Request Routing** — Choose models by cost, capacity, latency and organization policy.
 - [x] 165. **Semantic Cache** — Reuse eligible results inside authorization boundaries.
-- [ ] 166. **Prompt Privacy Filter** — Redact sensitive inputs before model calls.
+- [x] 166. **Prompt Privacy Filter** — Redact sensitive inputs before model calls.
 - [ ] 167. **Tool Permission Policies** — Authorize agent operations and tool arguments.
 - [ ] 168. **Agent Loop Detection** — Detect repeated tool sequences and bound loops.
 - [ ] 169. **AI Usage Reconciliation** — Compare metered and provider-reported usage.
