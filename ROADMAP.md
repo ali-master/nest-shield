@@ -64,7 +64,7 @@ See the [integration guide](docs/features/transports.md) for setup and limitatio
 
 - [x] 02. **Multi-dimensional rate limiting** — Evaluate simultaneous IP, user, tenant and API key limits.
 - [x] 03. **Hierarchical quotas** — Apply organization, team and user budgets together.
-- [ ] 63. **Subscription-based quotas** — Assign limits by plan.
+- [x] 63. **Subscription-based quotas** — Assign limits by plan.
 - [ ] 64. **Usage metering** — Record attributable API usage.
 - [ ] 65. **Credit-based consumption** — Deduct credits by operation cost.
 - [ ] 66. **Calendar quotas** — Support daily, weekly and monthly reset boundaries.

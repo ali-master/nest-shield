@@ -1,4 +1,9 @@
-import { hierarchicalQuotas, QuotaLedger, QuotaGuard } from "../../src/index.js";
+import {
+  hierarchicalQuotas,
+  QuotaLedger,
+  QuotaGuard,
+  subscriptionQuotas,
+} from "../../src/index.js";
 import { expect, it } from "vite-plus/test";
 import type { QuotaRule } from "../../src/index.js";
 import type { ExecutionContext } from "@nestjs/common";
@@ -44,4 +49,13 @@ it("shares parent budgets without collisions between equal local names", () => {
   expect(ledger.consume({ ...member, organization: "two" }, tree).map((r) => r.used)).toEqual([
     1, 1, 1,
   ]);
+});
+it("denies unknown subscriptions and carries counter usage between plans", () => {
+  const ledger = new QuotaLedger();
+  const plans = { free: [rules[3]], pro: [{ ...rules[3], limit: 4 }] };
+  ledger.consume(subject, subscriptionQuotas(plans, "free"));
+  expect(ledger.consume(subject, subscriptionQuotas(plans, "pro"))[0].used).toBe(2);
+  expect(() => ledger.consume(subject, subscriptionQuotas(plans, "free"))).toThrow("apiKey");
+  expect(() => subscriptionQuotas(plans, "constructor")).toThrow("unknown subscription");
+  expect(() => subscriptionQuotas({ trial: [] }, "trial")).toThrow("unknown subscription");
 });

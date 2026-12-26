@@ -27,3 +27,7 @@ All rules are checked before any charge. A rule groups by its ordered dimensions
 ## Hierarchical quotas
 
 `hierarchicalQuotas("reports", 60_000, { organization: 500, team: 100, user: 10 })` returns three rules for the same ledger. Supply `{ organization, team, user }` in the subject. User IDs are local to teams and team IDs are local to organizations. Add a separate user rule if usage must follow someone across teams. The helper uses rule IDs such as `reports.team`.
+
+## Subscription plans
+
+Use `subscriptionQuotas({ free: freeRules, pro: proRules }, account.plan)` as the guard's rules. Read the current plan from your verified account record on every request. Unknown and empty plans fail closed. Keep rule IDs, dimensions and periods identical when upgrading or downgrading to retain consumed units. A downgrade below current usage blocks further charges until reset.
