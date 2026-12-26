@@ -25,3 +25,9 @@ Call ack(generation, replica, ttlMs) only after installation. Poll missing(gener
 Use `progressiveRollout([5,25,100], apply, healthy)`. Apply sets the absolute traffic share. Healthy should await a sampling window and verify acknowledgements. A failure restores the last healthy percentage, initially zero. Handle rollback failures in the deployment controller.
 
 [Executable example](../../test/engine/progressive.spec.ts)
+
+## 215. Emergency Kill Switch
+
+Use suspend(policyId, reason, ttlMs) on an authorized administrative path. Before evaluating that rule, read status(policyId) and select the fallback policy when a record exists. Resume deletes the suspension early. Archive reasons externally for long-term auditing.
+
+[Executable example](../../test/engine/kill-switch.spec.ts)
