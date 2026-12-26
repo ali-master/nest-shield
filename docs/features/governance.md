@@ -13,3 +13,9 @@ Call canManage(grants, trustedRoles, action, resource) at the management boundar
 After ReviewedDeployment.approve, publish through publishReviewed(channel, version, generation, publisher). The author, recorded reviewer and authenticated publisher must be distinct. Restrict direct channel.publish access so users cannot skip review. Generation checks still apply.
 
 [Executable example](../../test/engine/separate-duties.spec.ts)
+
+## 281. Time-Limited Access
+
+Use temporaryAccess with scoped grants carrying absolute from and until timestamps in milliseconds. Check each privileged operation with a trusted clock. Start is inclusive, end exclusive. Reload grants after revocation and avoid caching positive decisions.
+
+[Executable example](../../test/engine/temporary-grants.spec.ts)
