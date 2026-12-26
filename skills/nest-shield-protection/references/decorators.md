@@ -29,7 +29,7 @@ Convenience helpers:
 
 The default quota key uses method + matched route template + authenticated userId or IP. Altering an `:id` path parameter or sending X-User-ID does not reset the budget. Ensure authentication has run before the global Shield guard.
 
-A custom keyGenerator replaces that identity string; storage namespace and policy signature still apply. Rate-limit instances are separated by points/duration/blockDuration, and throttles by limit/ttl. Two routes share a custom-key budget only when they also use the same policy signature and backend namespace. Rate-limit and throttle budgets remain separate. Do not suggest arbitrary per-request numeric policies: limiter instances are cached by signature, so unbounded policies can grow memory.
+A custom keyGenerator replaces that identity string; storage namespace and policy signature still apply. Rate-limit instances are separated by mode/points/duration/blockDuration, and throttles by limit/ttl. Two routes share a custom-key budget only when they also use the same policy signature and backend namespace. Rate-limit and throttle budgets remain separate. Do not suggest arbitrary per-request numeric policies: limiter instances are cached by signature, so unbounded policies can grow memory.
 
 ```typescript
 import { Controller, Get } from '@nestjs/common';
@@ -58,7 +58,7 @@ These read fields attached to the request and return null if absent; they do not
 | Decorator | Request field / expected data |
 | --- | --- |
 | ShieldContext | shieldContext: IProtectionContext |
-| RateLimitInfo | rateLimitInfo: limit/remaining/reset/optional headers |
+| RateLimitInfo | rateLimitInfo: limit/remaining/reset/optional headers and decision metadata |
 | ThrottleInfo | throttleInfo: limit/remaining/reset/optional headers |
 | CircuitBreakerInfo | circuitBreakerInfo: state/stats/error |
 | OverloadInfo | overloadInfo: queueLength/currentRequests/optional capacity, health and wait |

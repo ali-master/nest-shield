@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestShield HTTP Protection"
+  short_description: "Configure Nest guards, weighted limits and overload"
+  default_prompt: "Use $nest-shield-protection to verify weighted limits and shadow mode on a NestJS endpoint."

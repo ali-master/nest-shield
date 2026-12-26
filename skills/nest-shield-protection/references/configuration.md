@@ -36,13 +36,13 @@ The guard also performs hard-coded suspicious-pattern checks and rejects declare
 
 ## rateLimit and throttle
 
-Rate-limit fields: required `enabled`, `points`, `duration`; optional `blockDuration`, `keyGenerator`, `skipSuccessfulRequests`, `skipFailedRequests`, `customResponseMessage` (string or context callback), `customHeaders`.
+Rate-limit fields: required `enabled`, `points`, `duration`; optional `cost`, `mode`, `policy`, `onDecision`, `blockDuration`, `keyGenerator`, `skipSuccessfulRequests`, `skipFailedRequests`, `customResponseMessage` (string or context callback), `customHeaders`.
 
 Throttle fields: required `enabled`, `limit`, `ttl`; optional `keyGenerator`, `ignoreUserAgents: RegExp[]`, `customResponseMessage`, `customHeaders`.
 
 Both consume atomic fixed-window quotas. Rate-limit refunds happen on response `finish` while still in the same window: success means status <400, failure >=400. In-flight requests consume allowance temporarily. Throttle has no skip-success/failure options. User-agent exemption trusts a spoofable client string; never use it for privileged access.
 
-Default keys and custom-key policy isolation are explained in [decorators](decorators.md). Backend failures return 503; exhausted budgets return 429. Counter `reset` metadata is epoch milliseconds, while retry delays and quota durations are seconds.
+Default keys and custom-key policy isolation are explained in [decorators](decorators.md). In enforce mode a storage failure returns 503 and exhaustion returns 429. See [weighted decisions](protection.md) for shadow outcomes. Counter `reset` metadata is epoch milliseconds, while retry delays and quota durations are seconds.
 
 ## circuitBreaker
 

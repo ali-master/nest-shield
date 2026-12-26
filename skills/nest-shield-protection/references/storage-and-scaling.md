@@ -2,6 +2,8 @@
 
 ## What is actually shared
 
+This table describes the built-in HTTP module. The separate 3.0.0 engine offers explicit DistributedConcurrency and DistributedCircuitBreaker instances over RedisState. Switching the module's storage does not create either instance.
+
 | State | memory | Redis / Memcached |
 | --- | --- | --- |
 | Rate-limit and throttle counters | Per process | Atomic shared counters when namespace/policy/key match |
@@ -12,7 +14,7 @@
 | Priority slots | Per process | Still per process |
 | Detector models/history | Depends on detector/service in memory | Not made distributed by selecting Shield storage |
 
-N replicas with memory can admit roughly N times a quota. Shared quotas do not provide a cluster-wide semaphore, shared breaker, or exactly-once job execution. Redis/Memcached outages fail closed with HTTP 503 for quota consumption; do not silently substitute memory in production and claim the same global budget.
+N replicas with memory can admit roughly N times a quota. Shared quotas do not provide a cluster-wide semaphore, shared breaker, or exactly-once job execution. Redis/Memcached outages fail closed with HTTP 503 for enforced quota consumption; do not silently substitute memory in production and claim the same global budget.
 
 ## Built-in backends
 

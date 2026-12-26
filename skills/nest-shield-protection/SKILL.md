@@ -1,15 +1,15 @@
 ---
 name: nest-shield-protection
-description: Integrate, configure, debug, or operate @usex/nest-shield in NestJS applications. Use for ShieldModule, Express/Fastify compatibility, Node.js/Bun installation, rate limits and throttling, circuit breakers, overload queues and priorities, Redis/Memcached quotas, DI, graceful shutdown, metrics/exporters, monitoring HTTP/WebSocket APIs, and production verification. Also use when diagnosing unexpected 429/503 responses, bypasses, quota identity, or cluster behavior in NestShield.
+description: "Configure @usex/nest-shield in NestJS HTTP apps. Use for ShieldModule setup on Express or Fastify, rate limits, weighted or shadow decisions, throttling, overload, circuit decorators, bypasses, guard ordering, Redis or Memcached storage and unexpected 429 or 503 responses."
 ---
 
 # NestShield protection and operations
 
-Use the installed package's exported contracts and implementation as the authority. These instructions describe the repository's 1.0.0 implementation, supporting NestJS 10/11/12 and Node.js; they are not promises about future majors. Do not copy older conceptual examples without checking their fields and behavior.
+Start with the resolved package and adapter in the target application. The stable examples use @usex/nest-shield 3.0.0. A workspace can contain additional APIs under the same manifest version. Check public exports before suggesting a development feature.
 
 ## Workflow
 
-1. **Establish the integration.** Read the application's Nest major, runtime, HTTP platform, module registration, authentication ordering, proxy topology and deployment replica count. Inspect only relevant files. In this repository use the codebase graph first for code discovery; use package/config files directly for version and script information.
+1. **Establish the integration.** Read the application's Nest major, runtime, HTTP platform, module registration, authentication ordering, proxy topology and deployment replica count. Inspect only relevant files.
 2. **Choose the reference before editing.** Read the matching entries below. Resolve public imports and options before generating code; a declared option is not proof that a runtime consumes it.
 3. **Register once.** `ShieldModule.forRoot()` or `forRootAsync()` registers a global HTTP guard and interceptors, and imports metrics. Do not add another `APP_GUARD`, manually instantiate its services, or import a second metrics root merely to expose the same measurements. The master switch defaults on, but the four protection mechanisms and metrics default off.
 4. **Set a baseline, then route overrides.** Choose a measurable quota, burst window, concurrency budget or dependency failure policy. Decorators enable their mechanism unless explicitly disabled. Test overrides rather than assuming another independent global quota is also consumed.
@@ -21,6 +21,7 @@ Use the installed package's exported contracts and implementation as the authori
 | Task | Read |
 | --- | --- |
 | Installation, Nest peers, Node.js, Express/Fastify, TypeScript and package exports | [Runtime and adapters](references/runtime-and-adapters.md) |
+| Weighted charges, shadow decisions, manual blocks, observers and development-only Protect | [Weighted decisions](references/protection.md) |
 | Defaults, units, all top-level configuration sections, async configuration and unsupported options | [Configuration](references/configuration.md) |
 | Route/class decorators, metadata, parameter decorators, keys, service APIs and DI | [Decorators and services](references/decorators.md) |
 | Memory/Redis/Memcached/custom storage, cluster boundaries, shutdown and deployment verification | [Storage and scaling](references/storage-and-scaling.md) |
@@ -63,7 +64,7 @@ Regression scenarios for future revisions are in [evals/evals.json](evals/evals.
 ## Completion criteria
 
 - The app builds and boots without duplicate providers or mismatched framework peers.
-- The configured quota produces the intended successes, then HTTP 429 and `Retry-After`; backend failure produces HTTP 503, not unlimited admission.
+- In enforce mode the configured quota produces the intended successes, then HTTP 429 and `Retry-After`. Test storage failure and manual blocks separately from shadow decisions.
 - Overrides, bypasses, identity and proxy behavior match the application's intended policy.
 - Concurrency/circuit changes include rejection, completion/error release, and recovery checks; do not equate a successful boot with production load validation.
 - Metrics/monitoring work is checked at the actual collector/exporter/receiver boundary and protected by host authentication.
