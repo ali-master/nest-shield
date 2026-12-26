@@ -117,3 +117,4 @@ export * from "./prefetch.js";
 export * from "./jetstream.js";
 export * from "./poison.js";
 export * from "./backlog.js";
+export * from "./producer.js";

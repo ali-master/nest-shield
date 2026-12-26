@@ -150,3 +150,4 @@ export * from "./engine/prefetch.js";
 export * from "./engine/jetstream.js";
 export * from "./engine/poison.js";
 export * from "./engine/backlog.js";
+export * from "./engine/producer.js";
