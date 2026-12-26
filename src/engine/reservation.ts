@@ -1,3 +1,4 @@
+import { releaseExpired } from "./recover-holds.js";
 import type { RedisState } from "../distributed/state.js";
 import { BudgetExceeded, identity, positive } from "./window.js";
 export type AtomicState = Pick<RedisState, "update">;
@@ -30,6 +31,7 @@ export class Reservations {
           until: now + positive(windowMs, "window"),
           holds: [],
         };
+        releaseExpired(row, now);
         if (expiry > row.until || row.used + units > positive(limit, "limit"))
           throw new BudgetExceeded("reservation", row.until - now);
         row.used += units;

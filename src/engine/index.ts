@@ -153,3 +153,4 @@ export * from "./shared-bucket.js";
 export * from "./shared-sliding.js";
 export * from "./shared-gcra.js";
 export * from "./shared-composite.js";
+export * from "./recover-holds.js";
