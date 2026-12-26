@@ -153,3 +153,4 @@ export * from "./engine/backlog.js";
 export * from "./engine/producer.js";
 export * from "./engine/priority-events.js";
 export * from "./engine/gateway.js";
+export * from "./engine/model-routing.js";
