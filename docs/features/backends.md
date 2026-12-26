@@ -13,3 +13,9 @@ Pass an existing pg Pool to `await postgresState(pool, namespace)`. Initializati
 Provision a table with string partition key id. Pass `{get: p => db.getItem(p), put: p => db.putItem(p)}` from the AWS SDK DynamoDB client to dynamoState with table and namespace. Strong reads and conditional replacements retry conflicts. Keep each namespace and kind below the item size limit. Use a synchronized clock. SHIELD_TEST_DDB_URL must point to a disposable DynamoDB Local endpoint.
 
 [Executable example](../../test/engine/dynamo-state.spec.ts)
+
+## 253. Valkey Native Support
+
+Call `await valkeyState(client, namespace)` with a connected ioredis-compatible client. Startup verifies server identity and runs a disposable script transaction to check permissions. The returned state uses the existing Redis wire format. Test with SHIELD_TEST_VALKEY_PORT on localhost.
+
+[Executable example](../../test/engine/valkey-state.spec.ts)
