@@ -37,3 +37,9 @@ Use suspend(policyId, reason, ttlMs) on an authorized administrative path. Befor
 Initialize RetryAllowance(localMax, incomingHeader) from trusted service traffic. Call take before each retry. Forward delegate(count) as X-Shield-Retries to transfer a bounded share to a child. Sending header() to every parallel child would duplicate the budget.
 
 [Executable example](../../test/engine/retry-header.spec.ts)
+
+## 217. Circuit Breaker Partitioning
+
+Use `partitionedRun(breaker, {operation, tenant, region}, work)` with trusted low-cardinality dimensions. Omitting tenant shares failure history across tenants in the selected region. Each partition has independent half-open probes.
+
+[Executable example](../../test/engine/breaker-partition.spec.ts)
