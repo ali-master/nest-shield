@@ -19,3 +19,9 @@ Delays use real Node timers and honor both caller and enclosing Shield cancellat
 Use `replayTraffic(current, candidate, [{at: 1000, subject: {user: 1}, units: 2}])` with two PolicyDocuments. Replace every identity with a stable, synthetic nonnegative integer before exporting. Use one mapping per dimension across the trace. Raw strings, extra fields, negative timestamps, decreasing time, invalid units and traces over 100,000 rows are rejected.
 
 Both policies start with empty isolated ledgers. Equal timestamps preserve input order. Each output contains only at, current and candidate admission booleans and changed. Existing usage and external overrides are excluded. Use millisecond epoch timestamps when calendar boundaries matter.
+
+## Benchmark suite
+
+Run `console.table(benchmarkProtection(10000))` from the standalone package on an idle Node host. Each case warms up for 100 calls and measures 1–1,000,000 iterations (default 10,000) with the high-resolution monotonic clock. Cases cover one fixed-window key, acquire/release, a single quota rule and parsing a small JSON payload.
+
+nsPerOp is the measured mean. overheadNs subtracts a property-read baseline and may be negative due to measurement noise. Repeat under the same runtime and compare medians. These synchronous microbenchmarks block the event loop, exclude network I/O and do not predict production throughput.
