@@ -69,3 +69,21 @@ export const quotas = new QuotaLedger(10_000, new UsageMeter(1000, notifications
 Thresholds are absolute units keyed by rule ID. A successful charge across multiple levels sends one JSON POST per newly reached level. The body contains `at`, `threshold`, the `quota` row, and supplied organization, team, tenant and user IDs under `subject`. Delivery is unordered, asynchronous and best effort. A failure never reverses admission. No redirects or retries. Use only a trusted server-configured HTTPS endpoint (loopback HTTP at 127.0.0.1 is allowed for local tests). Protect the destination on your network. This sender does not sign events.
 
 Timeout and in-flight capacity default to 3000 ms and 100 requests, configurable via the third and fourth arguments. Monitor `notifications.failures` for network errors, unsuccessful responses and dropped events. Await `notifications.flush()` during graceful shutdown after stopping new traffic.
+
+## Tenant isolation
+
+```ts
+import { TenantCapacity } from "@usex/nest-shield";
+const capacity = new TenantCapacity({
+  acme: { maxConcurrent: 3, maxKeys: 2000, maxQueue: 5 },
+  demo: { maxConcurrent: 1, maxKeys: 100 },
+});
+export function dispatch<T>(tenant: string, user: string, run: () => Promise<T>) {
+  return capacity.execute(tenant, async ledger => {
+    ledger.consume({ tenant, user }, [{ id: "reads", by: ["user"], limit: 50, period: 60_000 }]);
+    return run();
+  });
+}
+```
+
+Each configured tenant owns a [bulkhead](./resilience.md) and a separate quota ledger. Unlisted tenants fail closed. Derive the tenant from authenticated context. Size the sum of reservations to fit the underlying service. There is no borrowing between tenants. The optional second constructor argument is a shared usage meter. Pass an AbortSignal as the third argument of `execute` to cancel queued work. Running work holds its slot until settlement. This reserves application slots and counters, not database, CPU or network capacity.
