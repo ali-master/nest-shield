@@ -216,3 +216,4 @@ export * from "./engine/credit-wallet.js";
 export * from "./engine/spending-caps.js";
 export * from "./engine/stripe-meter.js";
 export * from "./engine/statements.js";
+export * from "./engine/dispute.js";
