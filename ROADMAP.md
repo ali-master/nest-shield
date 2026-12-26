@@ -417,7 +417,7 @@ Medium priority.
 Strategic priority.
 
 - [x] 186. **Modular Package Architecture** — Separate installable npm packages while retaining the main package.
-- [ ] 187. **Official Plugin SDK** — Define contracts for adapters, detectors, policies and integrations.
+- [x] 187. **Official Plugin SDK** — Define contracts for adapters, detectors, policies and integrations.
 - [ ] 188. **Centralized Control Plane** — Manage multiple services and environments in a central dashboard.
 - [ ] 189. **Multi-Environment Management** — Promote policies across development, staging and production.
 - [ ] 190. **Multi-Region Protection** — Coordinate quotas and capacity across regions.
