@@ -480,7 +480,7 @@ Critical priority.
 - [x] 207. **Idempotency Result Replay** — Replay retained HTTP status, headers and body.
 - [x] 208. **Concurrent Duplicate Waiting** — Wait for results of matching in-flight requests.
 - [x] 209. **Distributed Request Coalescing** — Combine equivalent requests across servers.
-- [ ] 210. **Clock Skew Compensation** — Handle server clock differences in time-based controls.
+- [x] 210. **Clock Skew Compensation** — Handle server clock differences in time-based controls.
 
 ## 3.3.0 · Production Reliability · Planned
 

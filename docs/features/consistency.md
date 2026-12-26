@@ -55,3 +55,9 @@ Call `waitForDuplicate(cache, scope, key, fingerprint, work, timeoutMs, signal)`
 Use `coalesceAcross(state, subject, canonicalReadKey, load)` for equivalent side-effect-free JSON reads. Include tenant, authorization and representation in the key. Winners retain results for 100 ms by default. Keep work within waitMs to avoid a second owner.
 
 [Executable example](../../test/engine/shared-coalescing.spec.ts)
+
+## 210. Clock Skew Compensation
+
+Sample `await serverClock(state)` and pass its now function to local time-based controls. The estimate uses the midpoint of a backend round trip and monotonic elapsed milliseconds. Discard samples with high uncertainty and resample periodically. Shared charges already use backend time directly.
+
+[Executable example](../../test/engine/server-clock.spec.ts)
