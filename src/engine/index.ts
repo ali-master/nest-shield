@@ -192,3 +192,4 @@ export * from "./cpu-pressure.js";
 export * from "./predictive-limit.js";
 export * from "./waterfall.js";
 export * from "./decision-search.js";
+export * from "./impact.js";

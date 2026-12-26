@@ -227,3 +227,4 @@ export * from "./engine/cpu-pressure.js";
 export * from "./engine/predictive-limit.js";
 export * from "./engine/waterfall.js";
 export * from "./engine/decision-search.js";
+export * from "./engine/impact.js";
