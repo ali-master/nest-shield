@@ -243,3 +243,4 @@ export * from "./engine/local-block.js";
 export * from "./engine/regional-escrow.js";
 export * from "./engine/stream-cost.js";
 export * from "./engine/agent-budget.js";
+export * from "./engine/agent-slots.js";

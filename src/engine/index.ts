@@ -208,3 +208,4 @@ export * from "./local-block.js";
 export * from "./regional-escrow.js";
 export * from "./stream-cost.js";
 export * from "./agent-budget.js";
+export * from "./agent-slots.js";
