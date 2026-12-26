@@ -7,8 +7,8 @@ import { FastifyAdapter as NestFastifyAdapter } from "@nestjs/platform-fastify";
 import { Test } from "@nestjs/testing";
 import { AdapterFactory, ExpressAdapter, FastifyAdapter } from "../../src/adapters/index.js";
 import { ShieldModule } from "../../src/modules/shield.module.js";
-import { RateLimit } from "../../src/decorators/index.js";
-import type { IAdapterConfig } from "../../src/interfaces/index.js";
+import { RateLimit, RateLimitInfo } from "../../src/decorators/index.js";
+import type { IAdapterConfig, IRateLimitInfo } from "../../src/interfaces/index.js";
 
 /** Exercises the adapter contract through native requests and replies, including proxy trust. */
 @Controller("adapter")
@@ -32,6 +32,18 @@ class AdapterController {
       host: adapter.getHost(request),
       protocol: adapter.getProtocol(request),
     };
+  }
+
+  @Post("shadow")
+  @RateLimit({
+    points: 3,
+    duration: 60,
+    mode: "shadow",
+    cost: ({ request }) => request.body.items.length,
+    customHeaders: { "X-Internal-Quota": "hidden" },
+  })
+  shadow(@RateLimitInfo() info: IRateLimitInfo) {
+    return { remaining: info.remaining };
   }
 
   @Get("weighted")
@@ -114,6 +126,22 @@ for (const platform of ["express", "fastify"] as const) {
         expect(data.url).toBe((trustProxy ? "https://public.example:8443" : base) + path);
       });
     }
+
+    it("evaluates dynamic costs in shadow without emitting quota headers", async () => {
+      const base = await start();
+      for (const remaining of [1, 0]) {
+        const response = await fetch(`${base}/api/adapter/shadow`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items: [1, 2] }),
+        });
+        expect(response.status).toBe(201);
+        expect(await response.json()).toEqual({ remaining });
+        for (const name of ["x-ratelimit-limit", "x-internal-quota", "retry-after"]) {
+          expect(response.headers.has(name)).toBe(false);
+        }
+      }
+    });
 
     it("charges points and rejects over-budget requests", async () => {
       const url = `${await start()}/api/adapter/weighted`;

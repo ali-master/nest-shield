@@ -122,6 +122,10 @@ class ProtectedController {
   @Get("limited")
   @RateLimit({ points: 4, duration: 60, cost: () => 2 })
   get() { return { ok: true }; }
+  @Get("shadow")
+  @RateLimit({ points: 1, duration: 60, cost: 2, mode: "shadow",
+  })
+  shadow() { return { ok: true }; }
   @Get("native")
   native(@Req() request: NativeRequest, @Res() response: NativeResponse): void {
     const adapter = new ShieldAdapter();
@@ -138,6 +142,7 @@ try {
   const statuses = [];
   for (let i = 0; i < 3; i++) statuses.push((await fetch(base + "/limited")).status);
   assert.deepEqual(statuses, [200, 200, 429]);
+  assert.equal((await fetch(base + "/shadow")).status, 200);
   assert.equal(app.get(ProtectedController).limiter, app.get(DI_TOKENS.RATE_LIMIT_SERVICE));
   const native = await fetch(base + "/native", { headers: { cookie: "session=abc%3D" } });
   assert.equal(native.status, 202);

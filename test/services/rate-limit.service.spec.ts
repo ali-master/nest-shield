@@ -76,7 +76,7 @@ describe("RateLimitService", () => {
     metricsCollector.clear();
   });
 
-  describe("weighted charges", () => {
+  describe("weighted and shadow decisions", () => {
     it("shares the quota across costs", async () => {
       const context = createMockProtectionContext();
       const cost = jest.fn<(ctx: IProtectionContext) => number>(() => 4);
@@ -96,6 +96,24 @@ describe("RateLimitService", () => {
       },
     );
 
+    it("keeps shadow counters, resets, headers and metrics independent", async () => {
+      const context = createMockProtectionContext();
+      const shadow = { mode: "shadow" as const, cost: 6, customHeaders: { secret: "hidden" } };
+      await service.consume(context, { cost: 7 });
+      const first = await service.consume(context, shadow);
+      expect(first.metadata?.remaining).toBe(4);
+      expect(first.metadata?.headers).toBeUndefined();
+      const second = await service.consume(context, shadow);
+      expect(second.allowed).toBe(true);
+      expect(await service.getRemaining(context, shadow)).toBe(0);
+      await service.reset(context, shadow);
+      expect(await service.getRemaining(context, shadow)).toBe(10);
+      expect(await service.getRemaining(context)).toBe(3);
+      const labels = { path: context.path, method: context.method };
+      expect(metricsCollector.getMetric("test.rate_limit_shadow_would_block", labels)).toBe(1);
+      expect(metricsCollector.getMetric("test.rate_limit_exceeded", labels)).toBeUndefined();
+    });
+
     it.each([200, 400])("refunds the original cost once on status %s", async (statusCode) => {
       const response = Object.assign(new EventEmitter(), { statusCode });
       const context = createMockProtectionContext({ response });
@@ -108,6 +126,13 @@ describe("RateLimitService", () => {
       response.emit("finish");
       response.emit("finish");
       expect(await service.getRemaining(context)).toBe(10);
+    });
+    it("keeps manual IP blocks active in shadow mode", async () => {
+      const context = createMockProtectionContext();
+      await service.block(context, 60);
+      await expect(service.consume(context, { mode: "shadow" })).rejects.toMatchObject({
+        status: 429,
+      });
     });
   });
 

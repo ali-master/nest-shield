@@ -61,6 +61,11 @@ for (const backend of ["redis", "memcached"] as const) {
           new ThrottleService(config, storage, metrics),
           new ThrottleService(config, storage, metrics),
         ];
+        const shadow = { mode: "shadow" as const, cost: 3 };
+        await rates[0].consume(context, shadow);
+        expect(await rates[1].getRemaining(context, shadow)).toBe(2);
+        expect((await rates[1].consume(context, shadow)).allowed).toBe(true);
+        expect(await rates[0].getRemaining(context)).toBe(5);
         const rateResults = await Promise.allSettled(
           Array.from({ length: 30 }, (_, i) => rates[i % 2].consume(context)),
         );
