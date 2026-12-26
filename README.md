@@ -547,6 +547,10 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
+### 2.5.0
+
+[Operational insights](./docs/features/operations.md) — Measure reliability, inspect decisions, investigate correlated failures and estimate future capacity and avoided costs.
+
 ### 2.4.0
 
 [Messaging and database capacity](./docs/features/workers.md) — Protect message handlers, workers, queries and connections with the shared admission controls.

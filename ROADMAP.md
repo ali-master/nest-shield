@@ -170,17 +170,19 @@ Protect message handlers, workers, queries and connections with the shared admis
 - [x] 58. **Prisma** — Limit query concurrency and duration.
 - [x] 59. **TypeORM** — Protect connection pool capacity.
 
-## 2.5.0 · Operational insights · Planned
+## 2.5.0 · Operational insights · Released
+
+See the [integration guide](docs/features/operations.md).
 
 Measure reliability, inspect decisions, investigate correlated failures and estimate future capacity and avoided costs.
 
-- [ ] 44. **SLO and error budgets** — Adjust protection as reliability budgets are depleted.
-- [ ] 45. **Traffic heatmap** — Compare load across routes over time.
-- [ ] 47. **Live request inspector** — Inspect redacted protection decisions in real time.
-- [ ] 50. **Alert correlation** — Group related alerts and suppress duplicates.
-- [ ] 46. **Root cause analysis** — Correlate failures and identify likely contributing factors.
-- [ ] 48. **Capacity forecasting** — Estimate when capacity will run out.
-- [ ] 49. **Cost analytics** — Estimate resource use and costs avoided by protection.
+- [x] 44. **SLO and error budgets** — Adjust protection as reliability budgets are depleted.
+- [x] 45. **Traffic heatmap** — Compare load across routes over time.
+- [x] 47. **Live request inspector** — Inspect redacted protection decisions in real time.
+- [x] 50. **Alert correlation** — Group related alerts and suppress duplicates.
+- [x] 46. **Root cause analysis** — Correlate failures and identify likely contributing factors.
+- [x] 48. **Capacity forecasting** — Estimate when capacity will run out.
+- [x] 49. **Cost analytics** — Estimate resource use and costs avoided by protection.
 
 ## 2.6.0 · Testing, setup and migration · Planned
 

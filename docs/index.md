@@ -25,6 +25,7 @@ Welcome to the NestShield documentation! This comprehensive guide will help you 
 - [**Traffic shaping and admission**](./features/traffic.md) - Reserve capacity fairly before tuning budgets, byte limits and routing policies.
 - [**Dependency resilience and HTTP clients**](./features/dependencies.md) - Use dependency health to shed optional work, serve stale reads and control outbound calls and long-lived responses.
 - [**Messaging and database capacity**](./features/workers.md) - Protect message handlers, workers, queries and connections with the shared admission controls.
+- [**Operational insights**](./features/operations.md) - Measure reliability, inspect decisions, investigate correlated failures and estimate future capacity and avoided costs.
 - [**Release checks and feature commits**](./release-verification.md) - Review local candidates from 1.4.0 through 2.0.0 and the Policy Studio preview.
 - [**NestJS transports**](./features/transports.md) - Protect GraphQL operations and resolvers, Socket.IO connections and events, and unary and streaming gRPC calls.
 - [**Tenant quotas and metering**](./features/quotas.md) - Combine identity, organization and subscription quotas with metering, credits, calendar resets, rollover, bounded overage, webhooks and tenant reservations.

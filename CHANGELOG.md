@@ -1,5 +1,25 @@
 # NestShield changelog
 
+## [2.5.0](https://github.com/ali-master/nest-shield/releases/tag/2.5.0) — Operational insights
+
+Adjust quotas as the error budget shrinks and inspect redacted decisions as they happen. Relate alerts to dependency failures and estimate future capacity.
+
+### Added
+
+- **SLO and error budgets** — Adjust protection as reliability budgets are depleted.
+- **Traffic heatmap** — Compare load across routes over time.
+- **Live request inspector** — Inspect redacted protection decisions in real time.
+- **Alert correlation** — Group related alerts and suppress duplicates.
+- **Root cause analysis** — Correlate failures and identify likely contributing factors.
+- **Capacity forecasting** — Estimate when capacity will run out.
+- **Cost analytics** — Estimate resource use and costs avoided by protection.
+
+### Upgrade notes
+
+Use stable route names and protect operational views. Supply consistent measurement windows and cost units. Validate candidate causes against traces, and treat forecasts and avoided costs as estimates.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.5.0/docs/features/operations.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.4.0...2.5.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.5.0)
+
 ## [2.4.0](https://github.com/ali-master/nest-shield/releases/tag/2.4.0) — Messaging and database capacity
 
 Apply capacity limits to message handlers, background job consumption, database queries and checked-out connections.
