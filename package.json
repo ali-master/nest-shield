@@ -272,6 +272,7 @@
     "docs/features/consistency.md",
     "docs/features/reliability.md",
     "docs/features/request-security.md",
+    "docs/features/billing.md",
     "docs/features/api-security.md",
     "docs/features/recovery.md",
     "docs/features/delivery.md",

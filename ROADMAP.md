@@ -508,7 +508,7 @@ Critical priority.
 - [x] 225. **WebSocket Message Schema Protection** — Check schemas, size and rate per event.
 - [x] 226. **Outbound DNS & Address Validation** — Validate resolved destinations and redirects.
 
-## 3.5.0 · Enterprise Quota & Billing · Planned
+## 3.5.0 · Enterprise Quota & Billing · Unreleased
 
 High priority.
 
