@@ -7,3 +7,9 @@ Import the public APIs below from `@usex/nest-shield` unless a section specifies
 Call entitled(planMap, subscription, feature) with verified subscription state and an exclusive expiry in epoch milliseconds. Unlisted features, expired plans and inactive subscriptions have no grant. Evaluate before reserving quota.
 
 [Executable example](../../test/engine/entitlements.spec.ts)
+
+## 228. Tiered Usage Pricing
+
+Pass cumulative integer through limits and prices in one minor currency unit to tierPrice. For two units at 4 and the next at 1, three units cost 9. Caps are inclusive and increasing. Unpriced usage, fractions and unsafe totals fail.
+
+[Executable example](../../test/engine/tier-price.spec.ts)
