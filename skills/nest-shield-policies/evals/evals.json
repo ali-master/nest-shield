@@ -1,0 +1,35 @@
+{
+  "skill_name": "nest-shield-policies",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A second admin saved a newer revision while my editor was open. Publish my NestShield change.",
+      "expected_output": "Read the changed policy and report conflicts before retrying with the reviewed expected version.",
+      "files": [],
+      "expectations": [
+        "Refuses blind overwrite",
+        "Separates repository revision from generation"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We published a canary but some pods still deny the same tenant.",
+      "expected_output": "Compare cohort dimensions, salt, active override, channel generation and installed revisions.",
+      "files": [],
+      "expectations": [
+        "Verifies a real decision on each pod",
+        "Checks expiry and reconciliation"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Require a different author, reviewer and publisher on version 3.0.0.",
+      "expected_output": "Identify the limit of ReviewedDeployment and enforce publisher separation at the application boundary.",
+      "files": [],
+      "expectations": [
+        "No assumption of built-in third-person approval",
+        "Protects bypass paths"
+      ]
+    }
+  ]
+}
