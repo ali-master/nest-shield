@@ -189,3 +189,4 @@ export * from "./latency-shed.js";
 export * from "./loop-pressure.js";
 export * from "./memory-pressure.js";
 export * from "./cpu-pressure.js";
+export * from "./predictive-limit.js";
