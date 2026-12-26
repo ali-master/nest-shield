@@ -84,3 +84,4 @@ export * from "./ramp.js";
 export * from "./shedding.js";
 export * from "./media.js";
 export * from "./multipart.js";
+export * from "./inflate.js";
