@@ -9,7 +9,7 @@ it.skipIf(!port)("reserves both limits and refunds at most once", async () => {
   await expect(b.reserve("org", { tokens: 1, cost: 31 })).rejects.toBeInstanceOf(BudgetExceeded);
   const actual = { tokens: 3, cost: 20 };
   const result = await Promise.all([hold.settle(actual), b.settle("org", hold.id, actual)]);
-  expect(result.sort()).toEqual([false, true]);
+  expect(result.sort((a, b) => Number(a) - Number(b))).toEqual([false, true]);
   await b.reserve("org", { tokens: 7, cost: 80 });
   await expect(a.reserve("org", { tokens: 1, cost: 0 })).rejects.toBeInstanceOf(BudgetExceeded);
 });
