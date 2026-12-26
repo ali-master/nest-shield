@@ -534,7 +534,7 @@ High priority.
 - [x] 241. **CPU Pressure Protection** — Adjust capacity by CPU utilization and container limits.
 - [x] 242. **Predictive Pre-Throttling** — Reduce admission gradually before projected saturation.
 
-## 3.7.0 · Observability & Diagnostics · Planned
+## 3.7.0 · Observability & Diagnostics · Unreleased
 
 High priority.
 
