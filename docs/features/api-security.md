@@ -9,3 +9,7 @@ Use `@Body(new ShieldSchemaPipe(z.strictObject({id: z.string()})))` with Nest co
 ## Content-Type Enforcement
 
 Run `enforceMediaType(header, rawBody, {"application/json": jsonPayload})` before deserialization. Supply one lower-case contract per allowed MIME type. Parameters do not select a parser. JSON accepts only valid UTF-8 JSON. Add a content validator for each binary format. Reject duplicate headers at ingress and map unsupported payloads to 415.
+
+## Multipart Upload Protection
+
+Construct `new MultipartBudget({files:2,fields:8,fileBytes:4096,totalBytes:8192})` per request. At each file start, retain the returned `budget.file()` callback and call it on every chunk before writing. Call `field(Buffer.byteLength(value))` once per field. Abort the parser and remove partial files on rejection. Totals cover part payloads. Limit framing and headers at the HTTP layer.
