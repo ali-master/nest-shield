@@ -90,3 +90,4 @@ export * from "./key-lifecycle.js";
 export * from "./sessions.js";
 export * from "./egress.js";
 export * from "./repository.js";
+export * from "./distribution.js";
