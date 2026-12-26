@@ -1,6 +1,8 @@
 import { BudgetExceeded, identity, positive } from "./window.js";
 
 export interface QuotaSubject {
+  organization?: string;
+  team?: string;
   ip?: string;
   user?: string;
   tenant?: string;
@@ -67,4 +69,17 @@ export class QuotaLedger {
     for (const [key, row] of pending) this.counters.set(key, row);
     return Array.from(pending.values(), (row) => ({ ...row }));
   }
+}
+export function hierarchicalQuotas(
+  id: string,
+  period: QuotaRule["period"],
+  limits: { organization: number; team: number; user: number },
+): QuotaRule[] {
+  const levels = ["organization", "team", "user"] as const;
+  return levels.map((level, index) => ({
+    id: `${identity(id)}.${level}`,
+    period,
+    limit: positive(limits[level], level),
+    by: levels.slice(0, index + 1),
+  }));
 }
