@@ -17,3 +17,7 @@ Use `new GradientLimit(100, 0.1)` with interval averages. observe(latencyMs, inF
 ## Retry-After Awareness
 
 Set `retryAfter: error => readHeader(error, "retry-after")` on retryOperation for eligible retries. Supply your own response header accessor. Decimal seconds and canonical HTTP dates set a minimum delay after jitter. Invalid or past values add no delay. If the required delay exceeds maxDelayMs the original error propagates. This option does not change the error classifier.
+
+## Retry Storm Prevention
+
+Create one `new RetryStormGuard(2, sharedBudget)` per dependency. Wrap each incoming operation in `guard.run(handler)` and pass the same guard as the retry budget to nested operations. The async context reserves an attempt before awaiting the shared budget, even on denial. Outside a request it denies retries. Use a distributed budget for cross-process limits.
