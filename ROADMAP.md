@@ -504,7 +504,7 @@ Critical priority.
 - [x] 221. **Request Normalization** — Canonicalize paths, headers and queries before key generation.
 - [x] 222. **HTTP Parameter Pollution Protection** — Handle duplicate parameters and ambiguous inputs.
 - [x] 223. **JSON Complexity Protection** — Bound nesting, keys, arrays and total complexity.
-- [ ] 224. **GraphQL Persisted Query Enforcement** — Allow registered queries and control unknown operations.
+- [x] 224. **GraphQL Persisted Query Enforcement** — Allow registered queries and control unknown operations.
 - [ ] 225. **WebSocket Message Schema Protection** — Check schemas, size and rate per event.
 - [ ] 226. **Outbound DNS & Address Validation** — Validate resolved destinations and redirects.
 

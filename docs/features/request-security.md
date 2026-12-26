@@ -31,3 +31,9 @@ Pass the raw query string to uniqueQuery before a framework collapses duplicate 
 Call jsonComplexity(parsedBody, limits) immediately after JSON parsing. The root counts as depth one. Object keys and nodes are global, array length is per array. Also set a transport byte limit before parsing. The traversal uses an explicit stack.
 
 [Executable example](../../test/engine/json-limits.spec.ts)
+
+## 224. GraphQL Persisted Query Enforcement
+
+Pre-register exact GraphQL documents keyed by their lowercase SHA-256 digest. Execute only the string returned by persistedQuery(registry, hash, optionalDocument). Unknown hashes and mismatched documents fail. Check variables, operation names and authorization separately.
+
+[Executable example](../../test/engine/persisted-query.spec.ts)
