@@ -577,7 +577,7 @@ Medium priority.
 
 Medium priority.
 
-- [ ] 267. **Envoy External Rate Limit Service** — Serve rate limit decisions through the Envoy interface.
+- [x] 267. **Envoy External Rate Limit Service** — Serve rate limit decisions through the Envoy interface.
 - [ ] 268. **Envoy External Authorization** — Expose protection decisions through external authorization.
 - [ ] 269. **Istio Integration** — Apply policies to service mesh traffic.
 - [ ] 270. **Kubernetes Gateway API Integration** — Bind policies to Gateway and HTTPRoute resources.
