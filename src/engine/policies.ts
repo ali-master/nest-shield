@@ -1,6 +1,7 @@
 import { z } from "zod";
-import type { QuotaRule } from "./quotas.js";
-import { positive } from "./window.js";
+import { createHash } from "node:crypto";
+import type { QuotaRule, QuotaSubject } from "./quotas.js";
+import { identity, positive } from "./window.js";
 
 const integer = z.int().positive();
 const name = z
@@ -58,6 +59,39 @@ export interface PolicyRevision {
 }
 
 export class PolicyBook {
+  private canary?: {
+    policy: PolicyDocument;
+    percent: number;
+    by: keyof QuotaSubject;
+    salt: string;
+  };
+  stage(
+    candidate: PolicyDocument,
+    options: { percent: number; by: keyof QuotaSubject; salt: string },
+  ) {
+    const { percent, by, salt } = options;
+    if (!Number.isInteger(percent) || percent < 0 || percent > 100)
+      throw new RangeError("Invalid percent");
+    this.canary = {
+      policy: validatePolicy(candidate),
+      by: dimension.parse(by),
+      salt: identity(salt),
+      percent,
+    };
+  }
+  clearCanary() {
+    this.canary = undefined;
+  }
+  resolve(subject: QuotaSubject) {
+    const roll = this.canary;
+    if (roll) {
+      const key = JSON.stringify([roll.salt, roll.by, identity(subject[roll.by] ?? "")]);
+      const bucket = createHash("sha256").update(key).digest().readUInt32BE(0) / 2 ** 32;
+      if (bucket * 100 < roll.percent)
+        return { source: "canary", policy: structuredClone(roll.policy) } as const;
+    }
+    return { source: "current", policy: this.current.policy } as const;
+  }
   private readonly revisions: PolicyRevision[] = [];
   constructor(
     initial: PolicyDocument,
@@ -88,6 +122,7 @@ export class PolicyBook {
     if (this.version !== expected) throw new Error("Stale revision");
     const revision = { version: this.version + 1, at: Date.now(), policy, restoredFrom };
     this.revisions.push(revision);
+    this.clearCanary();
     if (this.revisions.length > this.capacity) this.revisions.shift();
     return this.current;
   }
