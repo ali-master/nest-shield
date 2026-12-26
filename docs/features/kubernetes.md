@@ -17,3 +17,7 @@ Serve `scalingMetrics(active, capacity, backlog)` as Prometheus text from applic
 ## KEDA Integration
 
 With KEDA installed, apply `shieldScaledObject("orders", "shop", "https://prom.example", 50, 20)`. Set job and namespace scrape labels to the deployment name and namespace. Report local backlog once per partition to avoid double counting. Sum backlog targets 50 per replica and average saturation targets 0.8. Use one autoscaler per workload.
+
+## Helm Chart
+
+Build and push the operator image to your private registry or load it into a local cluster. Run `helm upgrade --install shield deploy/chart -n shop --create-namespace --set image=registry.example/shield:1`. The chart creates a namespaced account, role, binding and deployment. Use a dedicated namespace since the role can write ConfigMaps there. Check rollout and inspect shield-orders after applying the sample. Helm uninstall keeps the CRD.

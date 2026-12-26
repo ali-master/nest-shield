@@ -396,7 +396,7 @@ Medium priority.
 - [x] 177. **Custom Resource Definitions** — Declare policies as Kubernetes resources.
 - [x] 178. **HPA Metrics Integration** — Expose metrics for horizontal pod autoscaling.
 - [x] 179. **KEDA Integration** — Supply scaling signals for backlog and saturation.
-- [ ] 180. **Helm Chart** — Install and configure management components.
+- [x] 180. **Helm Chart** — Install and configure management components.
 
 ## 2.19.0 · Developer experience · Planned
 
