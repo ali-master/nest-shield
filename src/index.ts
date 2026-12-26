@@ -54,3 +54,4 @@ export * from "./engine/backpressure.js";
 export * from "./engine/burst.js";
 export * from "./engine/dynamic.js";
 export * from "./engine/schedule.js";
+export * from "./engine/bandwidth.js";
