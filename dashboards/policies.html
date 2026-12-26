@@ -417,6 +417,9 @@
           flex-wrap: wrap;
         }
       }
+      #sandbox {border-top:1px solid #dfe6ef;margin-top:18px;padding-top:16px}
+      #samples {width:100%;padding:12px;border-radius:8px;resize:vertical;border:1px solid #b9c9dc;color:#152538;background:#f7f9fc;margin:10px 0;font:13px/1.6 monospace}
+      #comparison {display:block;margin-top:10px;line-height:1.55}
     </style>
   </head>
   <body>
@@ -483,6 +486,16 @@
             </div>
             <p role="status" id="notice"></p>
           </form>
+          <div id="sandbox">
+            <h2>Test draft</h2>
+            <label for="samples">Sample requests with fresh counters</label>
+            <textarea id="samples" rows="5" spellcheck="false">[
+  {"subject":{"tenant":"demo","user":"reader"},"units":2},
+  {"subject":{"tenant":"demo","user":"reader"},"units":2}
+]</textarea>
+            <button type="button" id="compare">Compare policies</button>
+            <output id="comparison" aria-live="polite"></output>
+          </div>
         </section>
       </div>
     </main>
@@ -722,6 +735,27 @@
       $("reset").onclick = () => {
         load(latest.current);
         notify("");
+      };
+      $("compare").onclick = async () => {
+        const output = $("comparison");
+        const button = $("compare");
+        button.disabled = true;
+        output.textContent = "Comparing…";
+        try {
+          const traffic = JSON.parse($("samples").value);
+          const res = await fetch(base + "/preview", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Shield-Edit": "1" },
+            body: JSON.stringify({ expectedVersion: version, policy: {rules: draft}, traffic }),
+          });
+          const result = await res.json();
+          if (!res.ok) throw Error(result.message || "Unable to compare");
+          output.textContent = "Preview of " + result.total + " requests · Current allowed " + result.currentAllowed + " · Draft allowed " + result.candidateAllowed + " · New denials " + result.newDenials;
+        } catch (error) {
+          output.textContent = error instanceof SyntaxError ? "Enter valid JSON sample requests." : error.message;
+        } finally {
+          button.disabled = false;
+        }
       };
       $("editor").onsubmit = async (e) => {
         e.preventDefault();
