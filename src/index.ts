@@ -47,3 +47,4 @@ export * from "./engine/penalties.js";
 export * from "./engine/reputation.js";
 export * from "./engine/bots.js";
 export * from "./engine/risk.js";
+export * from "./guards/captcha.js";
