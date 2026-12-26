@@ -545,6 +545,10 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
+### 1.6.0 (unreleased)
+
+[Policy management](./docs/features/policies.md) — Version and restore quota rules, stage canaries, simulate changes, detect conflicts and compose overrides from local or remote documents.
+
 ### 1.5.0 (unreleased)
 
 [Tenant quotas and metering](./docs/features/quotas.md) — Combine identity, organization and subscription quotas with metering, credits, calendar resets, rollover, bounded overage, webhooks and tenant reservations.

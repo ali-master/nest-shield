@@ -215,6 +215,7 @@
     "docs/features/observability.md",
     "docs/features/transports.md",
     "docs/features/quotas.md",
+    "docs/features/policies.md",
     "dashboards/*.json",
     "ROADMAP.md"
   ],

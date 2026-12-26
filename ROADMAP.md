@@ -75,7 +75,9 @@ See the [integration guide](docs/features/quotas.md) for setup and limitations.
 - [x] 69. **Usage webhooks** — Notify applications at configured usage thresholds.
 - [x] 70. **Tenant isolation** — Prevent one tenant from consuming another tenant's reserved capacity.
 
-## 1.6.0 · Policy management
+## 1.6.0 · Policy management · Unreleased
+
+See the [integration guide](docs/features/policies.md) for setup and limitations.
 
 - [x] 32. **Policy versioning** — Review revisions and restore previous policies.
 - [x] 33. **Canary policies** — Evaluate changes on a stable percentage of identities.
