@@ -238,3 +238,4 @@ export * from "./engine/dynamo-state.js";
 export * from "./engine/valkey-state.js";
 export * from "./engine/redis-functions.js";
 export * from "./engine/capabilities.js";
+export * from "./engine/online-migration.js";
