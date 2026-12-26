@@ -58,3 +58,4 @@ export * from "./shared-replay.js";
 export * from "./shared-retry.js";
 export * from "./shared-ai.js";
 export * from "./failure-policy.js";
+export * from "./bucket.js";
