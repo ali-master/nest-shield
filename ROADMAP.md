@@ -400,15 +400,17 @@ Medium priority.
 - [x] 179. **KEDA Integration** — Supply scaling signals for backlog and saturation.
 - [x] 180. **Helm Chart** — Install and configure management components.
 
-## 2.19.0 · Developer experience · Planned
+## 2.19.0 · Developer experience · Released
+
+See the [integration guide](docs/features/developer-tools.md).
 
 Medium priority.
 
-- [ ] 181. **VS Code Extension** — Provide policy validation, completions and route guidance.
-- [ ] 182. **WebStorm Integration** — Support policies and decorators in JetBrains IDEs.
-- [ ] 183. **Policy Language Server** — Share policy editing features through LSP.
-- [ ] 184. **GitHub Action** — Check policy changes and simulate traffic in pull requests.
-- [ ] 185. **Interactive Policy Playground** — Create, compare and test policies in a browser.
+- [x] 181. **VS Code Extension** — Provide policy validation, completions and route guidance.
+- [x] 182. **WebStorm Integration** — Support policies and decorators in JetBrains IDEs.
+- [x] 183. **Policy Language Server** — Share policy editing features through LSP.
+- [x] 184. **GitHub Action** — Check policy changes and simulate traffic in pull requests.
+- [x] 185. **Interactive Policy Playground** — Create, compare and test policies in a browser.
 
 ## 3.0.0 · Modular architecture and control plane · Planned
 

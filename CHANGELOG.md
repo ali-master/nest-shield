@@ -1,5 +1,31 @@
 # NestShield changelog
 
+## [2.19.0](https://github.com/ali-master/nest-shield/releases/tag/2.19.0) — Developer experience
+
+Edit, compare and simulate policies from editors, pull requests and Policy Studio.
+
+### Added
+
+- **VS Code Extension** — Provide policy validation, completions and route guidance.
+- **WebStorm Integration** — Support policies and decorators in JetBrains IDEs.
+- **Policy Language Server** — Share policy editing features through LSP.
+- **GitHub Action** — Check policy changes and simulate traffic in pull requests.
+- **Interactive Policy Playground** — Create, compare and test policies in a browser.
+
+### Integration and compatibility
+
+The VS Code retry snippet uses the attempts option. Preview runs use fresh counters and leave live usage unchanged.
+
+### Upgrade notes
+
+Use the bundled editor resources or start nestshield-lsp --stdio for JSON and YAML. In pull requests use a trusted baseline and the locked workspace installation. The preview requires edit permission.
+
+### Verification
+
+The source candidate passed 489 tests and 12 Nest application checks across Express and Fastify on Node and Bun.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.19.0/docs/features/developer-tools.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.18.0...2.19.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.19.0)
+
 ## [2.18.0](https://github.com/ali-master/nest-shield/releases/tag/2.18.0) — Cloud native and Kubernetes
 
 Reconcile namespaced protection policies into ConfigMaps and supply pressure signals for autoscalers.

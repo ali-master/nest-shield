@@ -18,6 +18,7 @@ import { readFileSync } from "node:fs";
 import { distinctUntilChanged, map, timer } from "rxjs";
 import { z } from "zod";
 import type { PolicyRuntime } from "../engine/runtime.js";
+import { compareTraffic } from "../engine/policy-action.js";
 import { validatePolicy } from "../engine/policies.js";
 
 export interface PolicyDashboardOptions {
@@ -80,6 +81,20 @@ class PolicyDashboardController {
     );
   }
 
+  @Post("preview")
+  preview(@Body() body: unknown) {
+    const parsed = update.extend({ traffic: z.unknown() }).safeParse(body);
+    if (!parsed.success)
+      throw new BadRequestException("Expected revision, policy and sample traffic");
+    const book = this.options.runtime.book;
+    if (parsed.data.expectedVersion !== book.version)
+      throw new ConflictException("Reload the latest revision");
+    try {
+      return compareTraffic(book.current.policy, parsed.data.policy, parsed.data.traffic);
+    } catch {
+      throw new BadRequestException("Check policy, traffic size and subject fields");
+    }
+  }
   @Post("publish")
   publish(@Body() body: unknown) {
     const { book } = this.options.runtime;

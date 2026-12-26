@@ -1,0 +1,20 @@
+<project version="4">
+  <component name="JsonSchemaMappingsProjectConfiguration">
+    <state>
+      <map>
+        <entry key="NestShield">
+          <value>
+            <SchemaInfo>
+              <option name="name" value="NestShield"/>
+              <option name="relativePathToSchema" value="editors/vscode/schema.json"/>
+              <option name="patterns"><list><Item>
+                <option name="path" value="nestshield.json"/>
+                <option name="pattern" value="true"/>
+              </Item></list></option>
+            </SchemaInfo>
+          </value>
+        </entry>
+      </map>
+    </state>
+  </component>
+</project>

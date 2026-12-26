@@ -136,3 +136,4 @@ export * from "./operator.js";
 export * from "./policy-crd.js";
 export * from "./hpa.js";
 export * from "./keda.js";
+export * from "./policy-action.js";

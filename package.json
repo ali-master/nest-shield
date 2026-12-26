@@ -1,6 +1,6 @@
 {
   "name": "@usex/nest-shield",
-  "version": "2.18.0",
+  "version": "2.19.0",
   "description": "Enterprise-grade overload protection and traffic management for NestJS applications with distributed rate limiting, circuit breakers, and comprehensive monitoring",
   "license": "MIT",
   "url": "https://github.com/ali-master/nest-shield#readme",
@@ -68,7 +68,8 @@
     "@opentelemetry/api": "^1.9.0",
     "zod": "^4.6.7",
     "yaml": "^2.9.1",
-    "@babel/parser": "^8.1.9"
+    "@babel/parser": "^8.1.9",
+    "vscode-languageserver": "^9.0.1"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
@@ -113,10 +114,12 @@
     "@angular-devkit/schematics": "^22.2.7",
     "@babel/core": "^8.1.9",
     "@babel/eslint-parser": "^8.1.8",
-    "eslint": "^10.17.0"
+    "eslint": "^10.17.0",
+    "ajv": "^8.20.0"
   },
   "bin": {
-    "nestshield": "dist/tooling/cli.js"
+    "nestshield": "dist/tooling/cli.js",
+    "nestshield-lsp": "dist/tooling/policy-server.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -254,6 +257,7 @@
     "docs/features/workers.md",
     "docs/features/operations.md",
     "docs/features/tooling.md",
+    "docs/features/developer-tools.md",
     "docs/features/kubernetes.md",
     "docs/features/learning.md",
     "docs/features/ai-gateway.md",
@@ -266,6 +270,7 @@
     "docs/features/delivery.md",
     "docs/features/algorithms.md",
     "docs/features/distributed.md",
+    "editors",
     "deploy",
     "dashboards/*.json",
     "dashboards/policies.html",

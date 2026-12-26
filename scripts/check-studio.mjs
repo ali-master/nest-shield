@@ -40,6 +40,10 @@ try {
   assert.equal(await search(), 429);
   await waitFor("#total", "5");
   assert.equal(await page.getByLabel("Included units").first().inputValue(), "8");
+  await page.getByRole("button", { name: "Compare policies" }).click();
+  await page
+    .getByText("Preview of 2 requests · Current allowed 1 · Draft allowed 2 · New denials 0")
+    .waitFor();
   await page.getByText("Apply revision").click();
   await waitFor("#version", "Revision 2");
   assert.equal(await search(), 200);
@@ -49,6 +53,10 @@ try {
   await page.getByText("Follow latest").click();
   await page.getByText("+ Add rule").click();
   await page.getByLabel("Rule ID").last().fill("search");
+  await page.getByRole("button", { name: "Compare policies" }).click();
+  await page
+    .getByText("Check policy, traffic size and subject fields")
+    .waitFor();
   await page.getByText("Apply revision").click();
   await page.locator("#notice").filter({ hasText: "conflict" }).waitFor();
   await page.getByText("Discard changes").click();

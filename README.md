@@ -547,9 +547,9 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks 90 features through 2.6.0 and 100 additional priorities for 2.7.0 through 3.0.0.
 
-### 2.18.0
+### 2.19.0
 
-[Cloud native and Kubernetes](./docs/features/kubernetes.md) — Reconcile namespaced protection policies into ConfigMaps and supply pressure signals for autoscalers.
+[Developer experience](./docs/features/developer-tools.md) — Edit, compare and simulate policies from editors, pull requests and Policy Studio.
 
 ### 2.6.0
 
