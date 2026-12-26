@@ -17,6 +17,13 @@ export interface QuotaRule {
   overage?: { mode: "deny" } | { mode: "allow"; maxUnits: number };
   period: number | "daily" | "weekly" | "monthly";
 }
+export interface QuotaCheck {
+  rule: string;
+  before: number;
+  proposed: number;
+  ceiling: number;
+  allowed: boolean;
+}
 export interface QuotaUsage {
   rule: string;
   used: number;
@@ -58,7 +65,12 @@ export class QuotaLedger {
     for (const [key, row] of this.counters) copy.counters.set(key, row);
     return copy;
   }
-  consume(subject: QuotaSubject, rules: readonly QuotaRule[], units = 1): QuotaUsage[] {
+  consume(
+    subject: QuotaSubject,
+    rules: readonly QuotaRule[],
+    units = 1,
+    checks?: QuotaCheck[],
+  ): QuotaUsage[] {
     positive(units, "units");
     if (!rules.length || new Set(rules.map((rule) => rule.id)).size !== rules.length)
       throw new TypeError("Expected distinct quota rules");
@@ -83,10 +95,15 @@ export class QuotaLedger {
         rule.overage?.mode === "allow" ? positive(rule.overage.maxUnits, "maxUnits") : 0;
       const overage = Math.max(0, used - limit);
       const chargedOverage = Math.min(units, overage);
-      if (
-        used > positive(limit + extra, "hard limit") &&
-        (!rejected || resetAt - now > rejected.retryAfterMs!)
-      )
+      const ceiling = positive(limit + extra, "hard limit");
+      checks?.push({
+        rule: rule.id,
+        before: current?.used ?? 0,
+        proposed: used,
+        ceiling,
+        allowed: used <= ceiling,
+      });
+      if (used > ceiling && (!rejected || resetAt - now > rejected.retryAfterMs!))
         rejected = new BudgetExceeded(rule.id, resetAt - now);
       const eligible = Math.max(0, Math.min(cap, base - used));
       const expires = eligible ? nextReset(resetAt, rule.period) : resetAt;
