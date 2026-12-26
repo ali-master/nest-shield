@@ -31,7 +31,10 @@ function rateLimit(arg: any) {
     return;
   return `@RateLimit({ points: ${limit.value}, duration: ${ttl.value / 1000} })`;
 }
-export function planMigration(source: string): Migration[] {
+export function planMigration(
+  source: string,
+  edit?: (start: number, end: number, text: string) => void,
+): Migration[] {
   const ast = parse(source, { sourceType: "module", plugins: ["typescript", "decorators-legacy"] });
   const bindings = new Map<string, string>();
   const plan: Migration[] = [];
@@ -65,6 +68,7 @@ export function planMigration(source: string): Migration[] {
           : name === "SkipThrottle"
             ? "Review scope manually. BypassShield skips additional protections."
             : "Review dynamic, named or fractional-second rules manually.";
+        if (replacement) edit?.(node.start, node.end, replacement);
         plan.push({ line: node.loc.start.line, replacement, note });
       }
     }
