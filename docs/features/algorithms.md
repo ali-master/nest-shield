@@ -23,3 +23,7 @@ Use `const out = new LeakyBucket(50, 100)` and `await out.run(send, signal)` to 
 ## GCRA Algorithm
 
 Call `new Gcra(100, 3).consume(key, units)` on a shared instance. The first argument is the spacing in milliseconds per unit. The second is the maximum initial burst, default 1. One theoretical arrival time per key tracks accepted traffic. A refusal includes the earliest retry delay unless the proposed charge can never fit.
+
+## Composite Rate Limiting
+
+Combine distinct instances with `new CompositeRateLimit(new TokenBucket(10, 1, 100), new SlidingWindowLog(100, 60000))`. The same key and cost reach each rule at a single timestamp. If any check fails, no balances are charged. On success consume returns the remaining units in rule order. Use synchronous buckets, Gcra or rolling algorithms. LeakyBucket queues work separately.
