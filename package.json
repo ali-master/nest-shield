@@ -231,6 +231,7 @@
     "docs/features/studio.md",
     "docs/features/abuse.md",
     "docs/features/traffic.md",
+    "docs/features/dependencies.md",
     "dashboards/*.json",
     "dashboards/policies.html",
     "ROADMAP.md"

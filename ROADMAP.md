@@ -144,7 +144,9 @@ Reserve capacity fairly before tuning budgets, byte limits and routing policies.
 - [x] 09. **Bandwidth limiting** — Meter upload and download volume.
 - [x] 10. **Geo-based policies** — Select rules by country, region or ASN.
 
-## 2.3.0 · Dependency resilience and HTTP clients · Planned
+## 2.3.0 · Dependency resilience and HTTP clients · Unreleased
+
+See the [integration guide](docs/features/dependencies.md).
 
 Use dependency health to shed optional work, serve stale reads and control outbound calls and long-lived responses.
 
