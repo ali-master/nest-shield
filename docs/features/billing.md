@@ -31,3 +31,9 @@ Use one in-process CreditWallet per account and currency. Call topUp(units, expi
 Call spendWithin(state, org, account, cost, caps) once per charge. It atomically increments account daily, account monthly and organization monthly totals, in that order. UTC boundaries use backend time. Deduplicate charge events before calling.
 
 [Executable example](../../test/engine/spending-caps.spec.ts)
+
+## 232. Stripe Billing Integration
+
+Pass your Stripe SDK client and stable usage identifier to meterUsage with a configured [meter event](https://docs.stripe.com/api/billing/meter-event/create) name. Feed only verified [subscription events](https://docs.stripe.com/billing/subscriptions/webhooks) with unexpanded customer IDs to subscriptionChange. Ignore undefined results, deduplicate event IDs and reconcile ordering with Stripe before granting access.
+
+[Executable example](../../test/engine/stripe-meter.spec.ts)
