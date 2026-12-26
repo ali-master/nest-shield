@@ -41,3 +41,4 @@ export * from "./typeorm.js";
 export * from "./slo.js";
 export * from "./heatmap.js";
 export * from "./correlation.js";
+export * from "./causes.js";
