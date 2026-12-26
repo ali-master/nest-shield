@@ -1,0 +1,164 @@
+# NestShield roadmap
+
+The numbers are stable feature IDs. A checked box means the implementation, tests and documentation are in the repository. Release status is tracked separately. Each numbered release targets a separate npm publication of `@usex/nest-shield`. Versions after 1.1.0 are planning targets.
+
+## Delivery order
+
+The first fifteen priorities guide work across releases. Related changes share a release so they can be tested together.
+
+| Rank | Feature IDs | Priority |
+| --- | --- | --- |
+| 1 | 01 | Weighted rate limiting |
+| 2 | 31 | Shadow mode |
+| 3 | 35 | Decision explanation |
+| 4 | 02 | Multi-dimensional rate limiting |
+| 5 | 11 | Bulkhead isolation |
+| 6 | 12, 13 | Retry policies and budgets |
+| 7 | 41 | OpenTelemetry |
+| 8 | 21 | Idempotency protection |
+| 9 | 51 | GraphQL |
+| 10 | 52 | WebSocket |
+| 11 | 82 | Protection coverage |
+| 12 | 61 | Swagger |
+| 13 | 03, 63, 70 | Tenant quotas and isolation |
+| 14 | 16 | Request coalescing |
+| 15 | 71, 72 | AI token and cost limits |
+
+## 1.1.0 · Rate-limit decisions · Unreleased
+
+- [ ] 01. **Weighted rate limiting** — Charge a fixed or calculated point cost and refund the original cost on qualifying responses.
+- [ ] 31. **Shadow mode** — Evaluate a separate rate-limit counter without enforcing its quota or sending its headers.
+- [ ] 35. **Decision explanation** — Report the rate-limit outcome, reason, point totals and timing to server-side observers.
+
+These features apply to the rate limiter. Other protection mechanisms retain their existing behavior.
+
+## 1.2.0 · Resource isolation and recovery
+
+- [ ] 11. **Bulkhead isolation** — Reserve separate concurrency and queue capacity for each dependency.
+- [ ] 12. **Retry policy** — Retry eligible operations with bounded exponential backoff and jitter.
+- [ ] 13. **Retry budget** — Cap additional attempts during sustained failures.
+- [ ] 14. **Timeout and cancellation** — Propagate deadlines through AbortSignal to cooperating operations.
+- [ ] 16. **Request coalescing** — Share one in-flight operation across equivalent, authorized reads.
+
+## 1.3.0 · Observability and API documentation
+
+- [ ] 41. **OpenTelemetry integration** — Connect protection decisions to spans and OTLP export.
+- [ ] 42. **Grafana dashboard templates** — Provide dashboards for quota usage, rejection rates and recovery.
+- [ ] 43. **Protection audit log** — Record redacted decisions and policy changes with retention controls.
+- [ ] 61. **Swagger integration** — Document applicable quota headers and 429 and 503 responses.
+- [ ] 82. **Protection coverage report** — Identify unprotected routes and explicit bypasses.
+
+## 1.4.0 · NestJS transports
+
+- [ ] 51. **GraphQL protection** — Limit operation depth, complexity and resolver usage.
+- [ ] 52. **WebSocket protection** — Limit connections, messages and events per identity.
+- [ ] 53. **gRPC protection** — Apply policies to unary calls and streams.
+
+## 1.5.0 · Tenant quotas and metering
+
+- [ ] 02. **Multi-dimensional rate limiting** — Evaluate simultaneous IP, user, tenant and API key limits.
+- [ ] 03. **Hierarchical quotas** — Apply organization, team and user budgets together.
+- [ ] 63. **Subscription-based quotas** — Assign limits by plan.
+- [ ] 64. **Usage metering** — Record attributable API usage.
+- [ ] 65. **Credit-based consumption** — Deduct credits by operation cost.
+- [ ] 66. **Calendar quotas** — Support daily, weekly and monthly reset boundaries.
+- [ ] 67. **Quota rollover** — Carry eligible unused credits into the next period.
+- [ ] 68. **Overage policies** — Define what happens when included usage runs out.
+- [ ] 69. **Usage webhooks** — Notify applications at configured usage thresholds.
+- [ ] 70. **Tenant isolation** — Prevent one tenant from consuming another tenant's reserved capacity.
+
+## 1.6.0 · Policy management
+
+- [ ] 32. **Policy versioning** — Review revisions and restore previous policies.
+- [ ] 33. **Canary policies** — Evaluate changes on a stable percentage of identities.
+- [ ] 34. **Policy simulator** — Compare proposed and current outcomes before activation.
+- [ ] 36. **Policy conflict detection** — Flag conflicting rules before activation.
+- [ ] 37. **Policy inheritance** — Define how module, controller and method rules compose.
+- [ ] 38. **Remote configuration** — Validate external policy updates and preserve the last valid configuration.
+- [ ] 39. **Temporary overrides** — Expire exceptional rules automatically.
+- [ ] 40. **Policy as code** — Validate JSON and YAML policies and define a rate limiting DSL.
+
+## 1.7.0 · AI workloads
+
+- [ ] 71. **Token-based rate limiting** — Meter model input and output tokens.
+- [ ] 72. **LLM cost budgets** — Enforce per-user and per-tenant spending limits.
+- [ ] 73. **Model-based policies** — Select quotas and rules by model.
+- [ ] 74. **Streaming token control** — Track consumption and stop eligible streams at their limit.
+- [ ] 75. **Provider failover** — Retry eligible requests with approved fallback providers.
+- [ ] 76. **Vercel AI SDK integration** — Connect model calls and usage reports to NestShield.
+- [ ] 77. **Agent execution budgets** — Bound tool calls, steps and elapsed time.
+- [ ] 78. **MCP protection** — Apply quotas and concurrency limits to tool calls.
+
+## 2.0.0 · Modular architecture and management dashboard
+
+- [ ] 89. **Policy visualizer** — Show evaluation order and outcomes in a real-time dashboard with a visual configuration editor.
+- [ ] 90. **Standalone core** — Separate framework-independent protection logic from NestJS adapters.
+
+## Backlog · Release dates open
+
+### Traffic and resilience
+
+- [ ] 04. **Dynamic rate limiting** — Adapt point budgets to measured capacity.
+- [ ] 05. **Burst control** — Allow brief traffic spikes within a separate burst allowance.
+- [ ] 06. **Fair queuing** — Distribute processing slots fairly across clients.
+- [ ] 07. **Concurrency limiting** — Cap simultaneous requests per identity or service.
+- [ ] 08. **Scheduled policies** — Activate rules by time of day or weekday.
+- [ ] 09. **Bandwidth limiting** — Meter upload and download volume.
+- [ ] 10. **Geo-based policies** — Select rules by country, region or ASN.
+- [ ] 15. **Request hedging** — Send bounded parallel attempts for slow, safe reads.
+- [ ] 17. **Graceful degradation** — Disable lower-priority features progressively under load.
+- [ ] 18. **Stale fallback** — Serve an eligible cached response while a dependency is unavailable.
+- [ ] 19. **Dependency health tracking** — Track service health and its downstream impact.
+- [ ] 20. **Backpressure management** — Match incoming work to consumer capacity.
+
+### Abuse prevention
+
+- [ ] 21. **Idempotency protection** — Coordinate duplicate operations and reuse eligible results.
+- [ ] 22. **Replay protection** — Reject stale or reused signed requests.
+- [ ] 23. **Bot detection** — Identify suspicious automated traffic patterns.
+- [ ] 24. **Brute force protection** — Limit failed login attempts by account and source.
+- [ ] 25. **IP reputation** — Assess prior behavior for a source address.
+- [ ] 26. **Progressive penalties** — Increase temporary restrictions after repeated violations.
+- [ ] 27. **Adaptive CAPTCHA** — Request a challenge when risk warrants it.
+- [ ] 28. **Request size protection** — Bound payload size and nesting depth.
+- [ ] 29. **Webhook protection** — Validate signatures, timestamps and event uniqueness.
+- [ ] 30. **Risk-based protection** — Choose the protection level using request risk signals.
+
+### Operations
+
+- [ ] 44. **SLO and error budgets** — Adjust protection as reliability budgets are depleted.
+- [ ] 45. **Traffic heatmap** — Compare load across routes over time.
+- [ ] 46. **Root cause analysis** — Correlate failures and identify likely contributing factors.
+- [ ] 47. **Live request inspector** — Inspect redacted protection decisions in real time.
+- [ ] 48. **Capacity forecasting** — Estimate when capacity will run out.
+- [ ] 49. **Cost analytics** — Estimate resource use and costs avoided by protection.
+- [ ] 50. **Alert correlation** — Group related alerts and suppress duplicates.
+
+### Framework integrations
+
+- [ ] 54. **NestJS microservices** — Cover Kafka, RabbitMQ, NATS and TCP handlers.
+- [ ] 55. **BullMQ** — Limit worker concurrency and job consumption.
+- [ ] 56. **Axios** — Protect outgoing NestJS HttpService requests.
+- [ ] 57. **Fetch** — Protect native outbound fetch requests.
+- [ ] 58. **Prisma** — Limit query concurrency and duration.
+- [ ] 59. **TypeORM** — Protect connection pool capacity.
+- [ ] 60. **NestJS Terminus** — Expose a NestShield health indicator.
+- [ ] 62. **Server-sent events** — Bound concurrent streams and connection lifetime.
+
+### Developer tools
+
+- [ ] 79. **NestShield CLI** — Generate configuration and inspect projects.
+- [ ] 80. **NestJS schematics** — Support setup through nest add.
+- [ ] 81. **Shield Doctor** — Diagnose configuration and integration issues.
+- [ ] 83. **Policy testing kit** — Provide deterministic clocks and traffic fixtures.
+- [ ] 84. **Chaos engineering** — Simulate controlled dependency failures in tests.
+- [ ] 85. **Traffic replay** — Evaluate sanitized request traces against proposed policies.
+- [ ] 86. **Benchmark suite** — Measure overhead by protection mechanism.
+- [ ] 87. **ESLint plugin** — Detect incorrect decorator usage.
+- [ ] 88. **Migration assistant** — Help migrate from @nestjs/throttler.
+
+The previous roadmap also tracked advanced ML anomaly detection, Terraform modules and multi-cloud deployment. These remain separate workstreams outside the 90 feature IDs.
+
+## Release process
+
+For each version, update the feature checklist and release notes, run the project checks in [.release-it.json](.release-it.json), exercise Redis and Memcached, and inspect the npm tarball. Publication is a separate step. The existing release workflow bumps the npm version, updates the lockfile, tags and pushes the release, creates a GitHub release and publishes to npm. Confirm the published package version before marking a release as published.

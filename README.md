@@ -543,26 +543,7 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 ## 📈 Roadmap
 
-### ✅ **Completed**
-- Core protection mechanisms
-- TypeScript support
-- Multi-backend storage
-- Comprehensive metrics
-- Production deployment guides
-
-### 🚧 **In Progress**
-- GraphQL native support
-- WebSocket protection
-- Advanced ML anomaly detection
-- Real-time dashboard
-- Terraform modules
-
-### 🔮 **Planned**
-- gRPC protection
-- Rate limiting DSL
-- Visual configuration UI  
-- Chaos engineering tools
-- Multi-cloud deployment
+The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
 ## 🎯 Quick Links
 

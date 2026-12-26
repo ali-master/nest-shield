@@ -199,7 +199,8 @@
     "README.md",
     "LICENSE",
     "docs/compatibility.md",
-    "docs/http-adapters.md"
+    "docs/http-adapters.md",
+    "ROADMAP.md"
   ],
   "overrides": {
     "basic-ftp": "6.2.3",
