@@ -13,3 +13,9 @@ Call entitled(planMap, subscription, feature) with verified subscription state a
 Pass cumulative integer through limits and prices in one minor currency unit to tierPrice. For two units at 4 and the next at 1, three units cost 9. Caps are inclusive and increasing. Unpriced usage, fractions and unsafe totals fail.
 
 [Executable example](../../test/engine/tier-price.spec.ts)
+
+## 229. Volume-Based Pricing
+
+Call volumePrice(totalUnits, bands) once per billing period and currency. All units use the rate for the last occupied band. At a threshold crossing the total can decrease. Zero usage costs zero.
+
+[Executable example](../../test/engine/volume-price.spec.ts)
