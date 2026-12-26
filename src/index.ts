@@ -254,3 +254,4 @@ export * from "./engine/envoy-auth.js";
 export * from "./engine/istio-policy.js";
 export * from "./engine/gateway-binding.js";
 export * from "./engine/terraform.js";
+export * from "./engine/open-feature.js";
