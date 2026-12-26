@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestShield Cloud and Mesh"
+  short_description: "Connect policies to Kubernetes and service meshes"
+  default_prompt: "Use $nest-shield-cloud to verify which ShieldPolicy resource the controller can reconcile."
