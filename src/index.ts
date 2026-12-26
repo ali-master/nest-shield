@@ -99,3 +99,4 @@ export * from "./engine/composite-rate.js";
 export * from "./engine/response-cost.js";
 export * from "./engine/borrowing.js";
 export * from "./engine/journal.js";
+export * from "./engine/outbox.js";
