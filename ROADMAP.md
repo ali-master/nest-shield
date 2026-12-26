@@ -388,15 +388,17 @@ Medium priority.
 - [x] 174. **Model Drift Detection** — Measure deterioration in detector accuracy.
 - [x] 175. **Feedback-Based Tuning** — Adjust recommendations using operator feedback.
 
-## 2.18.0 · Cloud native and Kubernetes · Planned
+## 2.18.0 · Cloud native and Kubernetes · Released
+
+See the [integration guide](docs/features/kubernetes.md).
 
 Medium priority.
 
-- [ ] 176. **Kubernetes Operator** — Reconcile protection policies in Kubernetes.
-- [ ] 177. **Custom Resource Definitions** — Declare policies as Kubernetes resources.
-- [ ] 178. **HPA Metrics Integration** — Expose metrics for horizontal pod autoscaling.
-- [ ] 179. **KEDA Integration** — Supply scaling signals for backlog and saturation.
-- [ ] 180. **Helm Chart** — Install and configure management components.
+- [x] 176. **Kubernetes Operator** — Reconcile protection policies in Kubernetes.
+- [x] 177. **Custom Resource Definitions** — Declare policies as Kubernetes resources.
+- [x] 178. **HPA Metrics Integration** — Expose metrics for horizontal pod autoscaling.
+- [x] 179. **KEDA Integration** — Supply scaling signals for backlog and saturation.
+- [x] 180. **Helm Chart** — Install and configure management components.
 
 ## 2.19.0 · Developer experience · Planned
 

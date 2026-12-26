@@ -1,0 +1,10 @@
+apiVersion: shield.usex.dev/v1alpha1
+kind: ShieldPolicy
+metadata:
+  name: orders
+spec:
+  rules:
+    - id: orders
+      by: [user]
+      limit: 25
+      period: 1000

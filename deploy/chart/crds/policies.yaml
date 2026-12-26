@@ -1,0 +1,55 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: shieldpolicies.shield.usex.dev
+spec:
+  group: shield.usex.dev
+  scope: Namespaced
+  names:
+    plural: shieldpolicies
+    singular: shieldpolicy
+    kind: ShieldPolicy
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            spec:
+              type: object
+              required: [rules]
+              properties:
+                rules:
+                  type: array
+                  minItems: 1
+                  maxItems: 256
+                  items:
+                    type: object
+                    required: [id, by, limit, period]
+                    properties:
+                      id: {type: string, pattern: '^[A-Za-z0-9._-]+$', maxLength: 128}
+                      limit: {type: integer, minimum: 1}
+                      by:
+                        type: array
+                        minItems: 1
+                        maxItems: 7
+                        items:
+                          type: string
+                          enum: [organization, team, tenant, user, apiKey, ip, operation]
+                      period:
+                        x-kubernetes-int-or-string: true
+                        minimum: 1
+                        pattern: '^(daily|weekly|monthly)$'
+                        anyOf:
+                          - {type: integer}
+                          - {type: string}
+                      rollover: {type: integer, minimum: 1}
+                      overage:
+                        type: object
+                        required: [mode]
+                        properties:
+                          mode: {type: string, enum: [allow, deny]}
+                          maxUnits: {type: integer, minimum: 1}

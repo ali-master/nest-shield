@@ -1,5 +1,31 @@
 # NestShield changelog
 
+## [2.18.0](https://github.com/ali-master/nest-shield/releases/tag/2.18.0) — Cloud native and Kubernetes
+
+Reconcile namespaced protection policies into ConfigMaps and supply pressure signals for autoscalers.
+
+### Added
+
+- **Kubernetes Operator** — Reconcile protection policies in Kubernetes.
+- **Custom Resource Definitions** — Declare policies as Kubernetes resources.
+- **HPA Metrics Integration** — Expose metrics for horizontal pod autoscaling.
+- **KEDA Integration** — Supply scaling signals for backlog and saturation.
+- **Helm Chart** — Install and configure management components.
+
+### Integration and compatibility
+
+A live Kubernetes check corrected the structural period schema. The operator preserved foreign objects and updated its owned ConfigMap. HPA and KEDA manifests passed server-side dry runs.
+
+### Upgrade notes
+
+Install the structural CRD and build the operator image before deploying the chart. Set the image explicitly and choose one autoscaler per workload. Applications must reload policy changes.
+
+### Verification
+
+The source candidate passed 484 tests and 12 Nest application checks across Express and Fastify on Node and Bun.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.18.0/docs/features/kubernetes.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.17.0...2.18.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.18.0)
+
 ## [2.17.0](https://github.com/ali-master/nest-shield/releases/tag/2.17.0) — Adaptive intelligence
 
 Learn recurring demand and use labeled feedback to adjust policy recommendations.
