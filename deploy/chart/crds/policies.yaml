@@ -41,9 +41,11 @@ spec:
                           enum: [organization, team, tenant, user, apiKey, ip, operation]
                       period:
                         x-kubernetes-int-or-string: true
+                        minimum: 1
+                        pattern: '^(daily|weekly|monthly)$'
                         anyOf:
-                          - {type: integer, minimum: 1}
-                          - {type: string, enum: [daily, weekly, monthly]}
+                          - {type: integer}
+                          - {type: string}
                       rollover: {type: integer, minimum: 1}
                       overage:
                         type: object
