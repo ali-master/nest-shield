@@ -20,7 +20,7 @@ export class DistributedIdempotency<T> {
     scope: string,
     key: string,
     fingerprint: string,
-    work: () => Promise<T>,
+    work: (heartbeat: () => Promise<void>) => Promise<T>,
   ): Promise<T> {
     const ids = [JSON.stringify([identity(scope), identity(key)])];
     identity(fingerprint);
@@ -38,7 +38,12 @@ export class DistributedIdempotency<T> {
       };
     });
     if (current) return current.result as T;
-    const result = await work();
+    const result = await work(() =>
+      this.state.update("operation", ids, ([item], now) => {
+        if ((item as Entry | undefined)?.token !== token) throw new Error("Operation lease lost");
+        return { result: undefined, writes: [{ value: item, until: now + this.lockMs }] };
+      }),
+    );
     if (!isDeepStrictEqual(result, JSON.parse(JSON.stringify(result))))
       throw new TypeError("Expected a JSON result");
     return this.state.update("operation", ids, ([item], now) => {
