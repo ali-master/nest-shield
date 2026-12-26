@@ -31,3 +31,9 @@ Wrap sensitive execution in approvedTool(request, review, execute). The trusted 
 Call validatedOutput(tool, schema, maxBytes) before sending a result back to a model. Only the parsed value is returned. Use JSON-compatible schemas that remove private fields. The byte limit applies to serialized output, so cap upstream reads independently.
 
 [Executable example](../../test/engine/tool-output.spec.ts)
+
+## 264. Agent Data Access Boundaries
+
+Use agentProjection(grants, agentId, resourceId, record) after verifying row ownership. Map agents to exact tenant-qualified resource IDs and allowed top-level fields. Missing grants fail closed. Nested permitted fields are copied in full, so flatten sensitive objects first.
+
+[Executable example](../../test/engine/agent-data.spec.ts)

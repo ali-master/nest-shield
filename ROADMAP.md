@@ -569,7 +569,7 @@ Medium priority.
 - [x] 261. **Multi-Agent Concurrency Control** — Limit agents and tools per workflow.
 - [x] 262. **Human Approval Policies** — Require human approval for sensitive tool calls.
 - [x] 263. **Tool Output Validation** — Validate tool responses before returning them to a model.
-- [ ] 264. **Agent Data Access Boundaries** — Restrict per-agent resources and data.
+- [x] 264. **Agent Data Access Boundaries** — Restrict per-agent resources and data.
 - [ ] 265. **RAG Retrieval Budget** — Cap documents, context size and retrieval cost.
 - [ ] 266. **AI Budget Forecasting** — Estimate spend and time to budget exhaustion.
 
