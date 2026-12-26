@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestShield Testing and Migration"
+  short_description: "Test policy boundaries and migrate NestJS safely"
+  default_prompt: "Use $nest-shield-tooling to migrate literal throttler rules and test the reset boundary."
