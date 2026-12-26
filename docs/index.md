@@ -26,6 +26,7 @@ Welcome to the NestShield documentation! This comprehensive guide will help you 
 - [**3.3.0 · Production Reliability**](./features/reliability.md) - Features 211–218.
 - [**3.4.0 · Advanced API Security**](./features/request-security.md) - Features 219–226.
 - [**3.5.0 · Enterprise Quota & Billing**](./features/billing.md) - Features 227–234.
+- [**3.6.0 · Intelligent Traffic Management**](./features/traffic-management.md) - Features 235–242.
 - [**Request integrity and abuse prevention**](./features/abuse.md) - Protect consequential operations and bound untrusted inputs before applying behavioral controls.
 - [**Traffic shaping and admission**](./features/traffic.md) - Reserve capacity fairly before tuning budgets, byte limits and routing policies.
 - [**Dependency resilience and HTTP clients**](./features/dependencies.md) - Use dependency health to shed optional work, serve stale reads and control outbound calls and long-lived responses.

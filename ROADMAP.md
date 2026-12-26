@@ -521,7 +521,7 @@ High priority.
 - [x] 233. **Usage Statement Generation** — Generate periodic usage and cost reports by operation.
 - [x] 234. **Billing Dispute Replay** — Reproduce charges with historical policies and prices.
 
-## 3.6.0 · Intelligent Traffic Management · Planned
+## 3.6.0 · Intelligent Traffic Management · Unreleased
 
 High priority.
 
