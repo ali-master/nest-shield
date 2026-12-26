@@ -99,3 +99,4 @@ export * from "./policy-rollback.js";
 export * from "./policy-drift.js";
 export * from "./otel-metrics.js";
 export * from "./otel-logs.js";
+export * from "./exemplars.js";
