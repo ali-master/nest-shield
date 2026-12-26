@@ -43,3 +43,9 @@ Fence writes for one partition while other partitions serve traffic. Pass explic
 Create a long-lived LocalQuotaBlock(state, key, total, blockSize, windowMs) per replica and rule. Each consume spends one locally reserved unit. Concurrent refills are shared. Lost replicas strand unused units until expiry. Use consistent settings and select small blocks for fairness.
 
 [Executable example](../../test/engine/local-block.spec.ts)
+
+## 258. Regional Escrow Quotas
+
+Call allocateEscrow(state, budget, region, total, units, windowMs) once per region and window. A single regional owner can call the returned debit function offline until its balance or conservative local deadline expires. Never clone the allocation. Restart strands the remaining balance.
+
+[Executable example](../../test/engine/regional-escrow.spec.ts)

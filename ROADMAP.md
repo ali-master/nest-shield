@@ -558,7 +558,7 @@ High priority.
 - [x] 255. **Storage Capability Negotiation** — Discover backend atomicity and supported operations.
 - [x] 256. **Online Storage Migration** — Migrate state gradually with consistency checks.
 - [x] 257. **Local Quota Allocation** — Assign replicas blocks of shared quota to reduce round trips.
-- [ ] 258. **Regional Escrow Quotas** — Partition budgets across regions for bounded disconnected operation.
+- [x] 258. **Regional Escrow Quotas** — Partition budgets across regions for bounded disconnected operation.
 
 ## 3.9.0 · AI & Agent Protection · Planned
 
