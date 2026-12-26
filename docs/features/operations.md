@@ -13,3 +13,9 @@ The remaining fraction falls from 1 to 0 as failures reach requests × (1 − ob
 Render `trafficHeatmap([{ route: "Orders.list", at: 1000 }], 2000, 1000, 2)` in a trusted operations view. It returns an HTML table with escaped labels, numeric counts and shared blue shading relative to the busiest cell. Column headers show bucket start timestamps in milliseconds. Use handler names or route templates instead of raw URLs.
 
 Pass an iterable over the desired window. Times run from end − widthMs × columns inclusive to end exclusive. Defaults are 12 one-minute buckets. At most 500 distinct routes and 256 columns are accepted. Counts stay readable if inline styles are disabled.
+
+## Live request inspector
+
+Enable `global: {enabled: true, audit: {}}` and inject ShieldAuditService. Subscribe with `const sub = audit.liveDecisions.subscribe(event => view.update(event))` and call `sub.unsubscribe()` when the viewer leaves. Nest shutdown completes the stream. Use snapshot() for earlier entries.
+
+Each immutable event includes a millisecond timestamp, controller and method name, outcome, reason and optional rejection status. The feed covers local guard decisions before controller execution. No query, token, body or error text is included. Keep observers fast, handle observer errors and restrict any network bridge to authorized operators.

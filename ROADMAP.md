@@ -176,7 +176,7 @@ Measure reliability, inspect decisions, investigate correlated failures and esti
 
 - [x] 44. **SLO and error budgets** — Adjust protection as reliability budgets are depleted.
 - [x] 45. **Traffic heatmap** — Compare load across routes over time.
-- [ ] 47. **Live request inspector** — Inspect redacted protection decisions in real time.
+- [x] 47. **Live request inspector** — Inspect redacted protection decisions in real time.
 - [ ] 50. **Alert correlation** — Group related alerts and suppress duplicates.
 - [ ] 46. **Root cause analysis** — Correlate failures and identify likely contributing factors.
 - [ ] 48. **Capacity forecasting** — Estimate when capacity will run out.
