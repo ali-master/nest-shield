@@ -214,3 +214,4 @@ export * from "./engine/tier-price.js";
 export * from "./engine/volume-price.js";
 export * from "./engine/credit-wallet.js";
 export * from "./engine/spending-caps.js";
+export * from "./engine/stripe-meter.js";
