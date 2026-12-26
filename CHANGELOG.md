@@ -1,5 +1,26 @@
 # NestShield changelog
 
+## [2.3.0](https://github.com/ali-master/nest-shield/releases/tag/2.3.0) — Dependency resilience and HTTP clients
+
+Track dependency failures and choose when to degrade optional work, serve a cached result or race a second read. Bound HTTP calls and long-lived event streams.
+
+### Added
+
+- **Dependency health tracking** — Track service health and its downstream impact.
+- **Graceful degradation** — Disable lower-priority features progressively under load.
+- **Stale fallback** — Serve an eligible cached response while a dependency is unavailable.
+- **Request hedging** — Send bounded parallel attempts for slow, safe reads.
+- **Fetch** — Protect native outbound fetch requests.
+- **Axios** — Protect outgoing NestJS HttpService requests.
+- **Server-sent events** — Bound concurrent streams and connection lifetime.
+- **NestJS Terminus** — Expose a NestShield health indicator.
+
+### Upgrade notes
+
+Limit hedges to safe reads and account for the second attempt. Scope stale results by authorization context. Keep transient saturation checks on readiness endpoints and configure cancellation on downstream clients.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.3.0/docs/features/dependencies.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.2.0...2.3.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.3.0)
+
 ## [2.2.0](https://github.com/ali-master/nest-shield/releases/tag/2.2.0) — Traffic shaping and admission
 
 Reserve capacity, share waiting slots fairly and adapt admission to load, geography and the time of day.

@@ -547,6 +547,10 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
+### 2.3.0
+
+[Dependency resilience and HTTP clients](./docs/features/dependencies.md) — Use dependency health to shed optional work, serve stale reads and control outbound calls and long-lived responses.
+
 ### 2.2.0
 
 [Traffic shaping and admission](./docs/features/traffic.md) — Reserve capacity fairly before tuning budgets, byte limits and routing policies.

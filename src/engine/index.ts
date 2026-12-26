@@ -30,3 +30,8 @@ export * from "./dynamic.js";
 export * from "./schedule.js";
 export * from "./bandwidth.js";
 export * from "./geo.js";
+export * from "./health.js";
+export * from "./degradation.js";
+export * from "./stale.js";
+export * from "./hedging.js";
+export * from "./fetch.js";

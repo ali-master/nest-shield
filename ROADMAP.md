@@ -144,18 +144,20 @@ Reserve capacity fairly before tuning budgets, byte limits and routing policies.
 - [x] 09. **Bandwidth limiting** — Meter upload and download volume.
 - [x] 10. **Geo-based policies** — Select rules by country, region or ASN.
 
-## 2.3.0 · Dependency resilience and HTTP clients · Planned
+## 2.3.0 · Dependency resilience and HTTP clients · Released
+
+See the [integration guide](docs/features/dependencies.md).
 
 Use dependency health to shed optional work, serve stale reads and control outbound calls and long-lived responses.
 
-- [ ] 19. **Dependency health tracking** — Track service health and its downstream impact.
-- [ ] 17. **Graceful degradation** — Disable lower-priority features progressively under load.
-- [ ] 18. **Stale fallback** — Serve an eligible cached response while a dependency is unavailable.
-- [ ] 15. **Request hedging** — Send bounded parallel attempts for slow, safe reads.
-- [ ] 57. **Fetch** — Protect native outbound fetch requests.
-- [ ] 56. **Axios** — Protect outgoing NestJS HttpService requests.
-- [ ] 62. **Server-sent events** — Bound concurrent streams and connection lifetime.
-- [ ] 60. **NestJS Terminus** — Expose a NestShield health indicator.
+- [x] 19. **Dependency health tracking** — Track service health and its downstream impact.
+- [x] 17. **Graceful degradation** — Disable lower-priority features progressively under load.
+- [x] 18. **Stale fallback** — Serve an eligible cached response while a dependency is unavailable.
+- [x] 15. **Request hedging** — Send bounded parallel attempts for slow, safe reads.
+- [x] 57. **Fetch** — Protect native outbound fetch requests.
+- [x] 56. **Axios** — Protect outgoing NestJS HttpService requests.
+- [x] 62. **Server-sent events** — Bound concurrent streams and connection lifetime.
+- [x] 60. **NestJS Terminus** — Expose a NestShield health indicator.
 
 ## 2.4.0 · Messaging and database capacity · Planned
 
