@@ -185,3 +185,4 @@ export * from "./dispute.js";
 export * from "./weighted-queue.js";
 export * from "./priority-aging.js";
 export * from "./reserved-pool.js";
+export * from "./latency-shed.js";
