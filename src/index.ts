@@ -232,3 +232,4 @@ export * from "./engine/false-positives.js";
 export * from "./engine/burn-rate.js";
 export * from "./engine/overhead.js";
 export * from "./engine/incident-replay.js";
+export * from "./engine/incident-report.js";
