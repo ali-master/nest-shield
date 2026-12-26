@@ -243,7 +243,9 @@ Critical priority.
 - [x] 99. **Redis Cluster & Sentinel Support** — Route distributed operations through Cluster and Sentinel during failover.
 - [x] 100. **Storage Failure Policies** — Select fail-open, fail-closed or emergency capacity per policy.
 
-## 2.8.0 · Advanced rate limiting · Planned
+## 2.8.0 · Advanced rate limiting · Unreleased
+
+See the [integration guide](docs/features/algorithms.md).
 
 Critical priority.
 
