@@ -545,6 +545,10 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
+### 2.4.0 (unreleased)
+
+[Messaging and database capacity](./docs/features/workers.md) — Protect message handlers, workers, queries and connections with the shared admission controls.
+
 ### 2.3.0 (unreleased)
 
 [Dependency resilience and HTTP clients](./docs/features/dependencies.md) — Use dependency health to shed optional work, serve stale reads and control outbound calls and long-lived responses.

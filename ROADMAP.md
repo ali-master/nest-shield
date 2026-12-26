@@ -159,7 +159,9 @@ Use dependency health to shed optional work, serve stale reads and control outbo
 - [x] 62. **Server-sent events** — Bound concurrent streams and connection lifetime.
 - [x] 60. **NestJS Terminus** — Expose a NestShield health indicator.
 
-## 2.4.0 · Messaging and database capacity · Planned
+## 2.4.0 · Messaging and database capacity · Unreleased
+
+See the [integration guide](docs/features/workers.md).
 
 Protect message handlers, workers, queries and connections with the shared admission controls.
 
