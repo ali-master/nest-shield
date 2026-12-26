@@ -41,6 +41,7 @@ Welcome to the NestShield documentation! This comprehensive guide will help you 
 - [**Developer experience**](./features/developer-tools.md) - 2.19.0 (unreleased)
 - [**Modular architecture and control plane**](./features/platform.md) - 3.0.0 (unreleased)
 - [**Testing, setup and migration**](./features/tooling.md) - Make policies reproducible under test, then automate diagnosis, installation, linting and migration.
+- [**Release checks for 2.7.0 through 3.0.0**](./release-verification-2.7-3.0.md) - Review all 100 implementation and test pairs, candidate results and integration limits.
 - [**Release checks for 2.1.0 through 2.6.0**](./release-verification-2.x.md) - Review all 46 implementation and test pairs, package checks and integration limits.
 - [**Release checks and feature commits**](./release-verification.md) - Review local candidates from 1.4.0 through 2.0.0 and the Policy Studio preview.
 - [**NestJS transports**](./features/transports.md) - Protect GraphQL operations and resolvers, Socket.IO connections and events, and unary and streaming gRPC calls.

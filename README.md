@@ -545,7 +545,14 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 [Read the complete changelog](./CHANGELOG.md).
 
-The [project roadmap](./ROADMAP.md) tracks 90 features through 2.6.0 and 100 additional priorities for 2.7.0 through 3.0.0.
+The [project roadmap](./ROADMAP.md) tracks 190 implemented features. Versions 2.7.0 through 3.0.0 are unreleased. The [verification report](./docs/release-verification-2.7-3.0.md) links each candidate to its guide, tests and commit pairs.
+
+### 2.7.0 through 3.0.0
+
+- [Distributed coordination](./docs/features/distributed.md), [rate algorithms](./docs/features/algorithms.md), [durable delivery](./docs/features/delivery.md) and [recovery](./docs/features/recovery.md)
+- [Request protection](./docs/features/api-security.md), [policy operations](./docs/features/policy-operations.md), [observability](./docs/features/telemetry.md), [database clients](./docs/features/databases.md) and [message brokers](./docs/features/events.md)
+- [AI gateway](./docs/features/ai-gateway.md), [adaptive policies](./docs/features/learning.md), [Kubernetes](./docs/features/kubernetes.md) and [editor and CI tools](./docs/features/developer-tools.md)
+- [Independent packages, plugin SDK, control plane and regional coordination](./docs/features/platform.md)
 
 ### 2.6.0
 

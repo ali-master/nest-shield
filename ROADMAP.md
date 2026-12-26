@@ -206,7 +206,7 @@ The previous roadmap also tracked advanced ML anomaly detection, Terraform modul
 
 ## Priorities after 2.6.0
 
-The four phases group 100 proposed features by delivery order. IDs are stable. The following cross-release priorities guide design and testing. Build dependencies before their consumers within a release. Keep 2.x additions opt-in and reserve breaking changes for 3.0.0.
+All 100 features in the four phases below are implemented and unreleased. The [local verification report](./docs/release-verification-2.7-3.0.md) lists the candidate snapshots, integration coverage, limitations and commit pairs. The priority table reflects the original delivery plan. Dependencies were implemented before their consumers within each release.
 
 | Rank | ID | Feature |
 | --- | --- | --- |
