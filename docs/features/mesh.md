@@ -19,3 +19,9 @@ Register envoyAuthorization(allow) as the implementation of the [v3 Authorizatio
 Serialize istioPolicy(namespace, app, provider, paths) to JSON or YAML and apply it in the target namespace. First configure an [Istio extension provider](https://istio.io/latest/docs/tasks/security/authorization/authz-custom/) pointing to your authorization server. The selector targets the app label. Verify matching paths in staging.
 
 [Executable example](../../test/engine/istio-policy.spec.ts)
+
+## 270. Kubernetes Gateway API Integration
+
+Use gatewayBinding(namespace, kind, name, policy) for a same-namespace [Gateway API policy attachment](https://gateway-api.sigs.k8s.io/reference/policy-attachment/). Install the supplied CRD, then call resolveGatewayPolicy(binding, target) from your reconciler to look up the named policy before configuring the proxy. The CRD alone does not enforce traffic rules.
+
+[Executable example](../../test/engine/gateway-binding.spec.ts)
