@@ -13,3 +13,9 @@ Initialize `new LastGoodPolicy(maxAgeMs)` with await refresh(load) before servin
 Pass a dedicated PolicyChannel, a Pub/Sub subscription function returning an unsubscribe callback, a synchronous installer and an error handler to watchPolicy. Publish a notification after channel.publish succeeds. Notifications only trigger authoritative reads. Periodic reconciliation catches missed messages. Invoke the returned stop function at shutdown.
 
 [Executable example](../../test/engine/policy-watch.spec.ts)
+
+## 213. Distributed Rollout Acknowledgement
+
+Call ack(generation, replica, ttlMs) only after installation. Poll missing(generation, expectedReplicas) on the controller. Renew acknowledgements for long deployments. Generations distinguish separate rollouts of the same version. Use trusted replica IDs.
+
+[Executable example](../../test/engine/rollout-acks.spec.ts)

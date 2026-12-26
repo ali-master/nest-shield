@@ -488,7 +488,7 @@ Critical priority.
 
 - [x] 211. **Last Known Good Policy** — Continue using a validated policy during control plane outages.
 - [x] 212. **Policy Watch & Push Updates** — Push changes via Pub/Sub and recover missed revisions.
-- [ ] 213. **Distributed Rollout Acknowledgement** — Track installation acknowledgements from replicas.
+- [x] 213. **Distributed Rollout Acknowledgement** — Track installation acknowledgements from replicas.
 - [ ] 214. **Progressive Policy Rollout** — Increase rollout in stages with health checks.
 - [ ] 215. **Emergency Kill Switch** — Suspend a policy immediately with a recorded reason and expiry.
 - [ ] 216. **Retry Budget Propagation** — Pass remaining retry allowances between services.
