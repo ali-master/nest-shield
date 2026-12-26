@@ -18,3 +18,10 @@ export const guard = new QuotaGuard(ledger, ctx => ({
 Use a singleton book and attach the guard after authentication. Policies use [quota rules](./quotas.md). Each document contains 1–256 rules. IDs are unique, 1–128 characters using letters, digits, dot, underscore and hyphen. The validator rejects unknown properties, duplicate dimensions, unsafe totals and invalid periods. `validatePolicy(input)` returns a parsed copy.
 
 The initial version is 1. Review `book.history()`, publish with `book.publish(document, expectedVersion)` or undo with `book.restore(oldVersion, expectedVersion)`. A stale expected version rejects the edit. A restore appends a new version. Review copies never change live data. The second constructor argument controls retained revisions (default 100). State is process-local. Persist approved documents separately and coordinate writers across replicas. Changing policy does not zero the ledger or edit legacy monitoring records.
+
+
+## Canary deployment
+
+Stage a validated document with `book.stage(candidate, { percent: 5, by: "tenant", salt: "spring" })`. In the guard above supply `rules: book.resolve(subject).policy.rules` using the same verified subject. Resolution returns the source and document. A deterministic bucket from the salt, dimension and identity selects the candidate. Keep the salt and dimension stable to expand a cohort monotonically. Percent is an integer from 0 to 100. Missing identities reject resolution.
+
+Call `book.clearCanary()` to abort or `book.publish(candidate, expectedVersion)` to promote. Every publication or restore clears the staged rollout. Canary and current rules with identical quota keys share consumption. Use distinct rule IDs for independent counters.

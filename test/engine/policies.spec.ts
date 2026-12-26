@@ -16,3 +16,21 @@ it("keeps immutable snapshots and restores through a new revision", () => {
   expect(book.history().map((r) => r.version)).toEqual([2, 3]);
   expect(() => book.restore(1)).toThrow("Unknown revision");
 });
+
+it("keeps stable canary cohorts as a rollout expands and clears on promotion", () => {
+  const book = new PolicyBook(policy(10));
+  const select = (percent: number) => {
+    book.stage(policy(2), { percent, by: "tenant", salt: "release" });
+    return Array.from({ length: 100 }, (_, i) => book.resolve({ tenant: String(i) }).source);
+  };
+  const small = select(25);
+  expect(select(25)).toEqual(small);
+  expect(new Set(small).size).toBe(2);
+  const large = select(80);
+  expect(small.every((s, i) => s === "current" || large[i] === "canary")).toBe(true);
+  expect(() => book.resolve({})).toThrow("identity");
+  expect(() => select(101)).toThrow("percent");
+  expect(select(100).every((s) => s === "canary")).toBe(true);
+  book.publish(policy(2));
+  expect(book.resolve({})).toMatchObject({ source: "current", policy: policy(2) });
+});
