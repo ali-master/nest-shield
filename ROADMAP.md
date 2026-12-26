@@ -582,7 +582,7 @@ Medium priority.
 - [x] 269. **Istio Integration** — Apply policies to service mesh traffic.
 - [x] 270. **Kubernetes Gateway API Integration** — Bind policies to Gateway and HTTPRoute resources.
 - [x] 271. **Terraform Provider** — Manage policies, services and environments with Terraform.
-- [ ] 272. **OpenFeature Integration** — Gate protections and rollouts through feature flags.
+- [x] 272. **OpenFeature Integration** — Gate protections and rollouts through feature flags.
 
 ## 3.11.0 · Developer Experience · Planned
 

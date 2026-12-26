@@ -31,3 +31,9 @@ Use gatewayBinding(namespace, kind, name, policy) for a same-namespace [Gateway 
 Build the [Terraform SDK provider](https://developer.hashicorp.com/terraform/plugin/sdkv2/resources) in terraform-provider-shield with `go test ./... && go build .`. Install via a Terraform CLI development override. Configure provider shield with endpoint (HTTPS origin) and token (sensitive). Use terraformResource(kind, name, document) to generate a .tf.json resource. shield_policy, shield_service and shield_environment use the v1 control API. Names are unique within a kind. PUT is an upsert. Store state securely.
 
 [Executable example](../../test/engine/terraform.spec.ts)
+
+## 272. OpenFeature Integration
+
+Wrap a stage in flaggedStage(client, flagName, subject, stage) using an [OpenFeature](https://openfeature.dev/specification/sections/flag-evaluation/) server client. Use a stable targeting key for gradual rollout. Only an explicit false bypasses the stage. Errors and default evaluation keep protection enabled.
+
+[Executable example](../../test/engine/open-feature.spec.ts)
