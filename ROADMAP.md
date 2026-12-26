@@ -457,7 +457,7 @@ The release sequence below preserves feature IDs. Within each release, prerequis
 Critical priority.
 
 - [x] 191. **Unified Policy Runtime** — Run local and distributed policies through a shared API.
-- [ ] 192. **Protection Pipeline** — Compose rate limits, quota, breakers and other protections in one chain.
+- [x] 192. **Protection Pipeline** — Compose rate limits, quota, breakers and other protections in one chain.
 - [ ] 193. **Atomic Admission Control** — Reserve all eligible limits together without partial charges.
 - [ ] 194. **Quota Reservation** — Reserve units before execution.
 - [ ] 195. **Commit & Refund** — Settle actual consumption or refund failed work.

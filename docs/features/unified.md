@@ -7,3 +7,9 @@ Import the public APIs below from `@usex/nest-shield` unless a section specifies
 Use `await new UnifiedRuntime(book, ledger).admit({ user }, units)` before work. Supply a QuotaLedger for one process or DistributedQuotaLedger for a shared namespace. The returned source identifies canary or override selection. Propagate storage failures separately from BudgetExceeded. Existing synchronous PolicyRuntime callers can migrate one route at a time.
 
 [Executable example](../../test/engine/unified-runtime.spec.ts)
+
+## 192. Protection Pipeline
+
+Run `protectWork(ctx, [breaker, rate, quota], work)` with asynchronous stages. Each stage must return the result of next() or throw. Acquire before next and release in finally. Put cheap checks first. Earlier irreversible charges survive rejection by a later stage, so group dependent debits in one atomic reservation.
+
+[Executable example](../../test/engine/protection-pipeline.spec.ts)
