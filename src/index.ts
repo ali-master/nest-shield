@@ -137,3 +137,4 @@ export * from "./engine/cardinality.js";
 export * from "./engine/request-path.js";
 export * from "./engine/incident-history.js";
 export * from "./engine/audit-trail.js";
+export * from "./engine/export-health.js";
