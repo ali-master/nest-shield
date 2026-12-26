@@ -12,7 +12,7 @@ it("release on errors and reject excess checkouts", async () => {
   };
   await expect(
     withPgClient(limit, pool, async () => {
-      await expect(withPgClient(limit, pool, async () => 1)).rejects.toThrow();
+      await expect(withPgClient(limit, pool, async () => 1)).rejects.toThrow("concurrency");
       throw Error("query");
     }),
   ).rejects.toThrow("query");
