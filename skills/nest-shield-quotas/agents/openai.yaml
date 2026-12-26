@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestShield Quotas and Billing"
+  short_description: "Implement tenant budgets, usage and charge settlement"
+  default_prompt: "Use $nest-shield-quotas to prevent a denied tenant request from consuming shared quota."
