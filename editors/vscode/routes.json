@@ -10,7 +10,7 @@
   "Retry": {
     "prefix": "shield-retry",
     "body": [
-      "@Retry({ maxAttempts: ${1:2} })",
+      "@Retry({ attempts: ${1:2} })",
       "$0"
     ],
     "description": "Use retries for idempotent handlers. Import Retry from @usex/nest-shield."

@@ -113,7 +113,8 @@
     "@angular-devkit/schematics": "^22.2.7",
     "@babel/core": "^8.1.9",
     "@babel/eslint-parser": "^8.1.8",
-    "eslint": "^10.17.0"
+    "eslint": "^10.17.0",
+    "ajv": "^8.20.0"
   },
   "bin": {
     "nestshield": "dist/tooling/cli.js"
