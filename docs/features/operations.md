@@ -19,3 +19,9 @@ Pass an iterable over the desired window. Times run from end − widthMs × colu
 Enable `global: {enabled: true, audit: {}}` and inject ShieldAuditService. Subscribe with `const sub = audit.liveDecisions.subscribe(event => view.update(event))` and call `sub.unsubscribe()` when the viewer leaves. Nest shutdown completes the stream. Use snapshot() for earlier entries.
 
 Each immutable event includes a millisecond timestamp, controller and method name, outcome, reason and optional rejection status. The feed covers local guard decisions before controller execution. No query, token, body or error text is included. Keep observers fast, handle observer errors and restrict any network bridge to authorized operators.
+
+## Alert correlation
+
+Create `const alerts = new AlertCorrelation(60000, 1000)` per process. Call `const report = alerts.record("payments", "critical", "timeout")` before dispatch. Send when report.notify is true. The report includes the fixed window start, total occurrences and a detached count per alert code.
+
+Service and severity define a group. A new code or severity still notifies, while repeats within that group's window increment counts silently. Use stable codes without identifiers. At the configured maximum distinct active alerts (default 1,000), new codes throw BudgetExceeded. Fall back to your normal delivery path on overflow.
