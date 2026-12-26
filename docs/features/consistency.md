@@ -49,3 +49,9 @@ Use `replayHttp(cache, subject, key, fingerprint, handler)` for JSON responses. 
 Call `waitForDuplicate(cache, scope, key, fingerprint, work, timeoutMs, signal)`. Matching in-flight requests poll every 25 ms until resolved or cancelled. A conflict fails immediately. After lease expiry a waiter can acquire ownership. The wait deadline does not cancel running work.
 
 [Executable example](../../test/engine/duplicate-wait.spec.ts)
+
+## 209. Distributed Request Coalescing
+
+Use `coalesceAcross(state, subject, canonicalReadKey, load)` for equivalent side-effect-free JSON reads. Include tenant, authorization and representation in the key. Winners retain results for 100 ms by default. Keep work within waitMs to avoid a second owner.
+
+[Executable example](../../test/engine/shared-coalescing.spec.ts)
