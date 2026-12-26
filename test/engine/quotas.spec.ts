@@ -1,5 +1,5 @@
+import { hierarchicalQuotas, QuotaLedger, QuotaGuard } from "../../src/index.js";
 import { expect, it } from "vite-plus/test";
-import { QuotaLedger, QuotaGuard } from "../../src/index.js";
 import type { QuotaRule } from "../../src/index.js";
 import type { ExecutionContext } from "@nestjs/common";
 
@@ -30,4 +30,18 @@ it("maps quota denial to HTTP 429", () => {
   expect(() => guard.canActivate({} as ExecutionContext)).toThrow(
     expect.objectContaining({ status: 429, retryAfter: 60 }),
   );
+});
+it("shares parent budgets without collisions between equal local names", () => {
+  const ledger = new QuotaLedger();
+  const tree = hierarchicalQuotas("reports", 60000, { organization: 3, team: 2, user: 1 });
+  const member = { organization: "one", team: "t", user: "a" };
+  ledger.consume(member, tree);
+  expect(() => ledger.consume(member, tree)).toThrow("user");
+  ledger.consume({ ...member, user: "b" }, tree);
+  expect(() => ledger.consume({ ...member, user: "c" }, tree)).toThrow("team");
+  ledger.consume({ ...member, team: "other" }, tree);
+  expect(() => ledger.consume({ ...member, team: "new" }, tree)).toThrow("organization");
+  expect(ledger.consume({ ...member, organization: "two" }, tree).map((r) => r.used)).toEqual([
+    1, 1, 1,
+  ]);
 });
