@@ -115,3 +115,4 @@ export * from "./engine/alternatives.js";
 export * from "./engine/ramp.js";
 export * from "./engine/shedding.js";
 export * from "./guards/schema-pipe.js";
+export * from "./engine/media.js";
