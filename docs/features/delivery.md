@@ -11,3 +11,9 @@ The application owns the synchronous connection, backup, access control, busy ti
 ## Transactional Outbox
 
 Use `new UsageOutbox(db).append(entry)` instead of appending to the journal separately. A single immediate SQLite transaction writes shield_usage and shield_outbox. Only the five documented fields enter the payload. Pass a stable event ID. The timestamp sets the earliest delivery time. Schedule an independent delivery worker on the same database. The transaction covers these two records, not external operations or the in-memory admission ledger.
+
+## Reliable Webhook Delivery
+
+After creating UsageOutbox, run `await worker.deliverOne()` periodically using `new DeliveryWorker(db, trustedHttpsEndpoint)`. One call atomically claims one due row. Results are idle, sent, pending, dead or lost (lease changed). Defaults are a three-second timeout, five attempts and one-second exponential backoff capped at one hour. No redirects. Loopback HTTP is allowed for development.
+
+Use a separate database per destination. Delivery is at least once. A crash after sending can repeat an event. Deduplicate using its payload ID. The URL-encoded X-Event-ID is a convenience header. Treat the signed body as authoritative. Control worker parallelism and watch for dead or expired claims.
