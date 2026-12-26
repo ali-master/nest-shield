@@ -1,5 +1,33 @@
 # NestShield changelog
 
+## [2.16.0](https://github.com/ali-master/nest-shield/releases/tag/2.16.0) — AI gateway and agent security
+
+Apply common model budgets, route requests and constrain agent actions across providers.
+
+### Added
+
+- **Centralized AI Gateway** — Apply consistent policies to several model providers.
+- **AI Request Routing** — Choose models by cost, capacity, latency and organization policy.
+- **Semantic Cache** — Reuse eligible results inside authorization boundaries.
+- **Prompt Privacy Filter** — Redact sensitive inputs before model calls.
+- **Tool Permission Policies** — Authorize agent operations and tool arguments.
+- **Agent Loop Detection** — Detect repeated tool sequences and bound loops.
+- **AI Usage Reconciliation** — Compare metered and provider-reported usage.
+
+### Integration and compatibility
+
+Provider adapters enforce output limits. Prompt filtering and similarity matching are heuristic and require application-specific review.
+
+### Upgrade notes
+
+Register model adapters with approved budgets. Partition semantic cache entries by authenticated scope, validate tool arguments and reconcile provider receipts with stable IDs.
+
+### Verification
+
+The source candidate passed 473 tests and 12 Nest application checks across Express and Fastify on Node and Bun.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.16.0/docs/features/ai-gateway.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.15.0...2.16.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.16.0)
+
 ## [2.15.0](https://github.com/ali-master/nest-shield/releases/tag/2.15.0) — Event-driven architecture
 
 Control broker intake, bound publication and isolate repeatedly failing events.

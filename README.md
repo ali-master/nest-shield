@@ -547,9 +547,9 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks 90 features through 2.6.0 and 100 additional priorities for 2.7.0 through 3.0.0.
 
-### 2.15.0
+### 2.16.0
 
-[Event-driven architecture](./docs/features/events.md) — Control broker intake, bound publication and isolate repeatedly failing events.
+[AI gateway and agent security](./docs/features/ai-gateway.md) — Apply common model budgets, route requests and constrain agent actions across providers.
 
 ### 2.6.0
 

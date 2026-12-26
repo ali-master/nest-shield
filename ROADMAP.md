@@ -361,17 +361,19 @@ High priority.
 - [x] 161. **Producer Rate Limiting** — Limit message publication to brokers.
 - [x] 162. **Event Priority Scheduling** — Order events by priority and expiry.
 
-## 2.16.0 · AI gateway and agent security · Planned
+## 2.16.0 · AI gateway and agent security · Released
+
+See the [integration guide](docs/features/ai-gateway.md).
 
 Medium priority.
 
-- [ ] 163. **Centralized AI Gateway** — Apply consistent policies to several model providers.
-- [ ] 164. **AI Request Routing** — Choose models by cost, capacity, latency and organization policy.
-- [ ] 165. **Semantic Cache** — Reuse eligible results inside authorization boundaries.
-- [ ] 166. **Prompt Privacy Filter** — Redact sensitive inputs before model calls.
-- [ ] 167. **Tool Permission Policies** — Authorize agent operations and tool arguments.
-- [ ] 168. **Agent Loop Detection** — Detect repeated tool sequences and bound loops.
-- [ ] 169. **AI Usage Reconciliation** — Compare metered and provider-reported usage.
+- [x] 163. **Centralized AI Gateway** — Apply consistent policies to several model providers.
+- [x] 164. **AI Request Routing** — Choose models by cost, capacity, latency and organization policy.
+- [x] 165. **Semantic Cache** — Reuse eligible results inside authorization boundaries.
+- [x] 166. **Prompt Privacy Filter** — Redact sensitive inputs before model calls.
+- [x] 167. **Tool Permission Policies** — Authorize agent operations and tool arguments.
+- [x] 168. **Agent Loop Detection** — Detect repeated tool sequences and bound loops.
+- [x] 169. **AI Usage Reconciliation** — Compare metered and provider-reported usage.
 
 ## 2.17.0 · Adaptive intelligence · Planned
 
