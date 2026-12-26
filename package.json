@@ -110,6 +110,9 @@
     "sql.js": "^1.17.0",
     "typeorm": "^1.1.4"
   },
+  "bin": {
+    "nestshield": "dist/tooling/cli.js"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
