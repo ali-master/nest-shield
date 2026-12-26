@@ -31,3 +31,9 @@ Import edgeProtection and edgeWindow from @usex/nest-shield-edge. Export edgePro
 Call protectionSidecar(gate).listen(8081, "127.0.0.1") from @usex/nest-shield-sidecar. A neighboring service sends the intended HTTP method, path and selected headers. Proceed only on 204. Denials use the gate status and exceptions return 503. Bodies are discarded. Keep the listener private, set caller deadlines and close the server at shutdown.
 
 [Executable example](../../test/engine/sidecar.spec.ts)
+
+## 290. Extensible Control Plane API
+
+Expose controlApi(backend) from @usex/nest-shield-control-plane through a Web Request server. GET, PUT and DELETE operate on /v1/{policies|services|environments}/{name}. Names use letters, digits, underscore or hyphen up to 128 characters. PUT accepts JSON objects up to 1 MiB. Authorize every route against trusted identities, validate domain schemas and persist events in the backend. Return undefined for missing reads. DELETE should be idempotent. Use TLS and external rate limits.
+
+[Executable example](../../test/engine/control-api.spec.ts)
