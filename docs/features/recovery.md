@@ -21,3 +21,7 @@ Set `retryAfter: error => readHeader(error, "retry-after")` on retryOperation fo
 ## Retry Storm Prevention
 
 Create one `new RetryStormGuard(2, sharedBudget)` per dependency. Wrap each incoming operation in `guard.run(handler)` and pass the same guard as the retry budget to nested operations. The async context reserves an attempt before awaiting the shared budget, even on denial. Outside a request it denies retries. Use a distributed budget for cross-process limits.
+
+## Fallback Chains
+
+Call `fallbackChain([primary, replica, cache], isTransient, signal)` for equivalent reads. A false predicate propagates the original error and total exhaustion throws AggregateError in attempt order. Cancellation also discards late results. Pass the same signal into the underlying clients to interrupt work.
