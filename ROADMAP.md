@@ -231,7 +231,7 @@ The four phases group 100 proposed features by delivery order. IDs are stable. T
 Critical priority.
 
 - [x] 91. **Distributed Quota Ledger** — Reserve multidimensional quotas atomically across Redis clients.
-- [ ] 92. **Distributed Concurrency Limiter** — Bound simultaneous operations across replicas.
+- [x] 92. **Distributed Concurrency Limiter** — Bound simultaneous operations across replicas.
 - [ ] 93. **Distributed Circuit Breaker** — Share breaker state and coordinate half-open probes.
 - [x] 94. **Distributed Idempotency** — Coordinate duplicate operations across servers.
 - [ ] 95. **Distributed Replay Protection** — Consume signed nonces once across replicas.

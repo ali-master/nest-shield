@@ -32,3 +32,9 @@ The second duration is the ownership timeout. Choose it longer than the operatio
 Use `const locks = new DistributedLeases(state, 30000)` and `const lease = await locks.acquire("reports")`. Pass lease.fence to the protected resource. It must atomically reject older tokens. Renew before expiry and stop work on a false result or storage error. Always await lease.release() in finally. Repeated or stale releases return false.
 
 Ownership expires on the Redis clock. Each resource retains a persistent sequence record to avoid token reuse. Use bounded resource names and a durable non-evicting store. A rollback of Redis state can roll back fencing tokens. Use a consensus-backed store when that risk is unacceptable. The optional third parameter permits multiple holders with a fixed capacity per resource. Use exclusive leases for fencing writes.
+
+## Distributed Concurrency Limiter
+
+Create `new DistributedConcurrency(state, 16, 30000)` on every worker. Await `pool.run("search", signal => search(signal))`. The limit applies per resource across all clients in a namespace. A busy pool throws BudgetExceeded. Slots renew every third of the lease duration (30 seconds by default) and release after work settles.
+
+Pass the signal to cancellable I/O. A failed renewal aborts the signal and fails the call. A stopped process loses its lease. Paused or non-cooperative work can outlive a slot, so keep deadlines below the lease duration for strict workloads.
