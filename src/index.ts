@@ -149,3 +149,4 @@ export * from "./engine/kafka-lag.js";
 export * from "./engine/prefetch.js";
 export * from "./engine/jetstream.js";
 export * from "./engine/poison.js";
+export * from "./engine/backlog.js";
