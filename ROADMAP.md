@@ -318,7 +318,9 @@ High priority.
 - [x] 139. **Automatic Policy Rollback** — Revert deployments when error thresholds are exceeded.
 - [x] 140. **Configuration Drift Detection** — Find divergent active policies across services.
 
-## 2.13.0 · Advanced observability · Planned
+## 2.13.0 · Advanced observability · Unreleased
+
+See the [integration guide](docs/features/telemetry.md).
 
 High priority.
 
