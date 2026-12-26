@@ -54,7 +54,7 @@ See the [integration guide](docs/features/observability.md) for setup and verifi
 
 ## 1.4.0 · NestJS transports
 
-- [ ] 51. **GraphQL protection** — Limit operation depth, complexity and resolver usage.
+- [x] 51. **GraphQL protection** — Limit operation depth, complexity and resolver usage.
 - [ ] 52. **WebSocket protection** — Limit connections, messages and events per identity.
 - [ ] 53. **gRPC protection** — Apply policies to unary calls and streams.
 
