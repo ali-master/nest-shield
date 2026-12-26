@@ -495,7 +495,7 @@ Critical priority.
 - [x] 217. **Circuit Breaker Partitioning** — Isolate breakers by operation, tenant or region.
 - [x] 218. **Adaptive Queue Timeout** — Adapt wait time to available capacity and remaining deadline.
 
-## 3.4.0 · Advanced API Security · Planned
+## 3.4.0 · Advanced API Security · Unreleased
 
 Critical priority.
 
