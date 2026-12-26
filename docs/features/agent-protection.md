@@ -43,3 +43,9 @@ Use agentProjection(grants, agentId, resourceId, record) after verifying row own
 Pass ranked, authorized documents with token and incremental cost estimates to retrievalBudget. The function returns the longest prefix fitting document count, token and cost limits. Reserve room for instructions and generated tokens separately.
 
 [Executable example](../../test/engine/rag-budget.spec.ts)
+
+## 266. AI Budget Forecasting
+
+Pass cumulative spend in one currency and timestamped samples to forecastSpend(samples, budget, horizonMs). It estimates projected spend, remaining time and whether demand will exceed the budget. Restart sampling at period resets. Forecasts are advisory.
+
+[Executable example](../../test/engine/spend-forecast.spec.ts)

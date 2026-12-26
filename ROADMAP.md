@@ -571,7 +571,7 @@ Medium priority.
 - [x] 263. **Tool Output Validation** — Validate tool responses before returning them to a model.
 - [x] 264. **Agent Data Access Boundaries** — Restrict per-agent resources and data.
 - [x] 265. **RAG Retrieval Budget** — Cap documents, context size and retrieval cost.
-- [ ] 266. **AI Budget Forecasting** — Estimate spend and time to budget exhaustion.
+- [x] 266. **AI Budget Forecasting** — Estimate spend and time to budget exhaustion.
 
 ## 3.10.0 · Cloud & Service Mesh · Planned
 
