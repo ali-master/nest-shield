@@ -296,7 +296,7 @@ High priority.
 - [x] 126. **Content-Type Enforcement** — Check declared media types and payload compatibility.
 - [x] 127. **Multipart Upload Protection** — Limit files, fields, file bytes and total upload size.
 - [x] 128. **Decompression Protection** — Bound inflated bytes and compression ratios.
-- [ ] 129. **Sensitive Data Redaction** — Remove secrets from logs, traces and reports.
+- [x] 129. **Sensitive Data Redaction** — Remove secrets from logs, traces and reports.
 - [ ] 130. **API Key Lifecycle Hooks** — Consult identity providers for expiry, revocation and rotation.
 - [ ] 131. **Session Concurrency Control** — Limit active sessions per user.
 - [ ] 132. **Outbound Request Policies** — Restrict outbound destinations, protocols and redirects.

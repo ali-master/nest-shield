@@ -17,3 +17,7 @@ Construct `new MultipartBudget({files:2,fields:8,fileBytes:4096,totalBytes:8192}
 ## Decompression Protection
 
 Call `await decodeBody(raw, "gzip", 1048576, 20)` before parsing. The decoder stops at the smaller of one MiB and twenty times the compressed length. Supports a single gzip, deflate or br encoding. Enforce an ingress cap on the compressed buffer and disable earlier automatic inflation. Reject malformed or oversized data without retrying.
+
+## Sensitive Data Redaction
+
+Call `redactAttributes(attributes, ["email"])` before forwarding structured JSON to a logger, span or report. It copies nested fields and arrays, ignoring case, spaces, hyphens and underscores when matching keys. Cyclic references, repeated objects and excess depth are removed. Free text and arbitrary user-defined keys need a separate allowlist.
