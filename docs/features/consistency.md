@@ -43,3 +43,9 @@ DistributedIdempotency.execute now passes an asynchronous heartbeat function to 
 Use `replayHttp(cache, subject, key, fingerprint, handler)` for JSON responses. Scope by authenticated subject and operation. The default allowlist retains content-type, location and etag. Set status and retained headers on the outgoing response before sending the body. Returned errors with a status are cached. Thrown errors are not.
 
 [Executable example](../../test/engine/http-replay.spec.ts)
+
+## 208. Concurrent Duplicate Waiting
+
+Call `waitForDuplicate(cache, scope, key, fingerprint, work, timeoutMs, signal)`. Matching in-flight requests poll every 25 ms until resolved or cancelled. A conflict fails immediately. After lease expiry a waiter can acquire ownership. The wait deadline does not cancel running work.
+
+[Executable example](../../test/engine/duplicate-wait.spec.ts)
