@@ -47,6 +47,26 @@
         "reset does not remove manual IP block",
         "Complete typed context"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Our NestShield shadow limit still rejects a blocked IP. Remove the 429 without disabling production protection.",
+      "expected_output": "Separate manual blocks, other guards and simulated quota exhaustion. Identify the issuing check before changing enforcement.",
+      "files": [],
+      "expectations": [
+        "Does not disable bypass protection",
+        "Explains shadow counter isolation"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Export costs four of ten points. We want to see rejected attempts in production.",
+      "expected_output": "Use cost 4, a decision observer, a stable authenticated key and a fresh-window test.",
+      "files": [],
+      "expectations": [
+        "Two successes then a 429",
+        "Observer sees rejections outside the handler"
+      ]
     }
   ]
 }
