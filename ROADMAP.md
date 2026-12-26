@@ -570,7 +570,7 @@ Medium priority.
 - [x] 262. **Human Approval Policies** — Require human approval for sensitive tool calls.
 - [x] 263. **Tool Output Validation** — Validate tool responses before returning them to a model.
 - [x] 264. **Agent Data Access Boundaries** — Restrict per-agent resources and data.
-- [ ] 265. **RAG Retrieval Budget** — Cap documents, context size and retrieval cost.
+- [x] 265. **RAG Retrieval Budget** — Cap documents, context size and retrieval cost.
 - [ ] 266. **AI Budget Forecasting** — Estimate spend and time to budget exhaustion.
 
 ## 3.10.0 · Cloud & Service Mesh · Planned

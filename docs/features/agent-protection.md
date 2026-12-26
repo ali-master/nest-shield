@@ -37,3 +37,9 @@ Call validatedOutput(tool, schema, maxBytes) before sending a result back to a m
 Use agentProjection(grants, agentId, resourceId, record) after verifying row ownership. Map agents to exact tenant-qualified resource IDs and allowed top-level fields. Missing grants fail closed. Nested permitted fields are copied in full, so flatten sensitive objects first.
 
 [Executable example](../../test/engine/agent-data.spec.ts)
+
+## 265. RAG Retrieval Budget
+
+Pass ranked, authorized documents with token and incremental cost estimates to retrievalBudget. The function returns the longest prefix fitting document count, token and cost limits. Reserve room for instructions and generated tokens separately.
+
+[Executable example](../../test/engine/rag-budget.spec.ts)
