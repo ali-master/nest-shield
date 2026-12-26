@@ -361,7 +361,9 @@ High priority.
 - [x] 161. **Producer Rate Limiting** — Limit message publication to brokers.
 - [x] 162. **Event Priority Scheduling** — Order events by priority and expiry.
 
-## 2.16.0 · AI gateway and agent security · Planned
+## 2.16.0 · AI gateway and agent security · Unreleased
+
+See the [integration guide](docs/features/ai-gateway.md).
 
 Medium priority.
 

@@ -254,6 +254,7 @@
     "docs/features/workers.md",
     "docs/features/operations.md",
     "docs/features/tooling.md",
+    "docs/features/ai-gateway.md",
     "docs/features/events.md",
     "docs/features/databases.md",
     "docs/features/telemetry.md",
