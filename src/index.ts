@@ -50,3 +50,4 @@ export * from "./engine/risk.js";
 export * from "./guards/captcha.js";
 export * from "./engine/concurrency.js";
 export * from "./engine/fair-queue.js";
+export * from "./engine/backpressure.js";
