@@ -254,6 +254,7 @@
     "docs/features/workers.md",
     "docs/features/operations.md",
     "docs/features/tooling.md",
+    "docs/features/distributed.md",
     "dashboards/*.json",
     "dashboards/policies.html",
     "ROADMAP.md"
