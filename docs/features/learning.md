@@ -13,3 +13,7 @@ Feed hourly counts to `learn(route, utcMillis, count)`. Retrieve a candidate wit
 ## Automatic Policy Recommendations
 
 Pass an ordinary traffic summary to `recommendLimit(baseline, 10, 500)`. The first 29 samples yield no suggestion by default. The heuristic rounds mean plus two standard deviations up and applies operator bounds. A constrained result signals insufficient headroom. Simulate on held-out traffic before publishing.
+
+## Anomaly-Driven Protection
+
+Keep one `new AnomalyResponse(0.9, 20, 60000)` per trusted route. Call observe with a normalized detector score and read `limit(normal)` before admission. High scores renew the temporary cap. It can only lower the effective limit and expires automatically. Tune the threshold in shadow traffic first.

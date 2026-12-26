@@ -382,7 +382,7 @@ Medium priority.
 - [x] 170. **Automatic Baseline Learning** — Learn ordinary traffic patterns per route.
 - [x] 171. **Seasonal Traffic Policies** — Adjust limits by hourly, daily and weekly patterns.
 - [x] 172. **Automatic Policy Recommendations** — Suggest settings from observed demand.
-- [ ] 173. **Anomaly-Driven Protection** — Apply temporary protection when anomalies are detected.
+- [x] 173. **Anomaly-Driven Protection** — Apply temporary protection when anomalies are detected.
 - [ ] 174. **Model Drift Detection** — Measure deterioration in detector accuracy.
 - [ ] 175. **Feedback-Based Tuning** — Adjust recommendations using operator feedback.
 
