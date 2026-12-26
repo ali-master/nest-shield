@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NestShield · Control plane</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142c3c;background:#f4f6fa;font:15px/1.5 system-ui}header{background:#152538;color:#fff;padding:19px max(5%,calc(50% - 510px));font-size:18px}header b{color:#70e1c0}main{max-width:1060px;margin:40px auto;padding:0 20px}h1{font-size:28px;letter-spacing:-.7px}h2{font-size:16px;margin:0 0 16px}.workspace{display:grid;grid-template-columns: minmax(210px, .7fr) minmax(0,1.6fr);gap:20px}section{border:1px solid #dfe6ef;background:white;border-radius:14px;padding:20px;min-width:0}button,input,textarea{font:inherit;background:white;border:1px solid #b8c6d5;border-radius:8px;padding:9px 13px;color:inherit}button{cursor:pointer;font-weight:600}button:hover,button[aria-pressed=true]{background:#e2f9f2;border-color:#0a805e}#targets button{display:block;width:100%;margin-bottom:10px;text-align:left;overflow-wrap:anywhere}button small{display:block;font-weight:400;color:#456172}textarea{width:100%;display:block;min-height:265px;margin:12px 0;font:14px/1.6 monospace;background:#f7f9fc;resize:vertical}input{width:100px}#publish{background:#106852;color:white}output{display:block;padding:14px 0}fieldset{padding:0;border:0;margin:0;min-width:0}button:disabled{opacity:.6;cursor:default}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}@media(max-width:680px){.workspace{display:block}section{margin-bottom:16px}main{margin-top:20px}}
+</style></head>
+<body><header><b>NestShield</b> &nbsp; / &nbsp; Management</header>
+<main><h1>Control plane</h1><div class="workspace"><section><h2>Service environments</h2><div id="targets"></div><button id="refresh">Refresh</button></section>
+<section><h2 id="selected">Select a service</h2><fieldset id="editor" disabled><div class="row"><label for="version">Revision</label><input id="version" type="number" min="1" value="1"><button data-command="read">Load revision</button></div><textarea aria-label="Policy JSON" id="policy" spellcheck="false">{
+  "rules": [
+    {"id":"api","by":["user"],"limit":100,"period":60000}
+  ]
+}</textarea>
+<div class="row"><button data-command="save">Save draft</button><button data-command="approve">Approve</button><button data-command="publish" id="publish">Publish</button></div></fieldset><output id="message" aria-live="polite"></output></section></div></main>
+<script>
+const $=id=>document.getElementById(id);
+const base=location.pathname.replace(/\/$/,"");
+let target,loaded;
+function invalidate(){loaded=null;for(const cmd of ["publish","approve"])document.querySelector('[data-command="'+cmd+'"]').disabled=true}
+function choose(t,b){
+target=t;invalidate();$("editor").disabled=false;
+$("selected").textContent=t.service+" / "+t.environment+" · Generation "+t.generation;
+$("version").value=t.version||1;$("policy").value=initial;
+for(const item of $("targets").children)item.setAttribute("aria-pressed",String(item===b));
+$("message").textContent="Load an existing revision or save a new one.";
+}
+const initial=$("policy").value;
+$("policy").oninput=$("version").oninput=invalidate;
+async function refresh(){
+$("editor").disabled=true;$("targets").replaceChildren();target=null;
+try{const result=await fetch(base+"/targets");if(!result.ok)throw Error("Access denied");
+for(const t of await result.json()){const b=document.createElement("button");b.textContent=t.service+" / "+t.environment;const v=document.createElement("small");v.textContent=t.version?"Active revision "+t.version:"No active revision";b.append(v);b.onclick=()=>choose(t,b);$("targets").append(b)}
+$("message").textContent=$("targets").children.length?"Select an environment.":"No visible services.";
+}catch(e){$("message").textContent=e.message}}
+$("refresh").onclick=refresh;
+for(const b of document.querySelectorAll("[data-command]"))b.onclick=async()=>{
+const action=b.dataset.command;
+const selected=target;
+const version=Number($("version").value);
+if((action==="approve"||action==="publish")&&loaded!==version)return;
+$("editor").disabled=true;$("targets").inert=true;$("refresh").disabled=true;
+try{
+const {service,environment,generation}=selected;
+const res=await fetch(base+"/command",{method:"POST",headers:{"Content-Type":"application/json","X-Shield-Edit":"1"},body:JSON.stringify({service,environment,generation,version,action,policy:action==="save"?JSON.parse($("policy").value):undefined})});
+const result=await res.json();if(!res.ok)throw Error(result.message||"Request rejected");
+if(result.policy){$("policy").value=JSON.stringify(result.policy,null,2);loaded=version;for(const cmd of ["publish","approve"])document.querySelector('[data-command="'+cmd+'"]').disabled=false}
+if(action==="publish")await refresh();
+$("message").textContent=({read:"Loaded",save:"Saved",approve:"Approved",publish:"Published"})[action]+" revision "+version+" for "+service+" / "+environment;
+}catch(e){$("message").textContent=e.message}finally{$("editor").disabled=!target;$("targets").inert=false;$("refresh").disabled=false}};
+refresh();
+</script></body></html>

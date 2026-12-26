@@ -206,7 +206,7 @@ The previous roadmap also tracked advanced ML anomaly detection, Terraform modul
 
 ## Priorities after 2.6.0
 
-The four phases group 100 proposed features by delivery order. IDs are stable. The following cross-release priorities guide design and testing. Build dependencies before their consumers within a release. Keep 2.x additions opt-in and reserve breaking changes for 3.0.0.
+All 100 features in the four phases below are implemented and released. The [local verification report](./docs/release-verification-2.7-3.0.md) lists the candidate snapshots, integration coverage, limitations and commit pairs. The priority table reflects the original delivery plan. Dependencies were implemented before their consumers within each release.
 
 | Rank | ID | Feature |
 | --- | --- | --- |
@@ -412,15 +412,17 @@ Medium priority.
 - [x] 184. **GitHub Action** — Check policy changes and simulate traffic in pull requests.
 - [x] 185. **Interactive Policy Playground** — Create, compare and test policies in a browser.
 
-## 3.0.0 · Modular architecture and control plane · Planned
+## 3.0.0 · Modular architecture and control plane · Released
+
+See the [integration guide](docs/features/platform.md).
 
 Strategic priority.
 
-- [ ] 186. **Modular Package Architecture** — Separate installable npm packages while retaining the main package.
-- [ ] 187. **Official Plugin SDK** — Define contracts for adapters, detectors, policies and integrations.
-- [ ] 188. **Centralized Control Plane** — Manage multiple services and environments in a central dashboard.
-- [ ] 189. **Multi-Environment Management** — Promote policies across development, staging and production.
-- [ ] 190. **Multi-Region Protection** — Coordinate quotas and capacity across regions.
+- [x] 186. **Modular Package Architecture** — Separate installable npm packages while retaining the main package.
+- [x] 187. **Official Plugin SDK** — Define contracts for adapters, detectors, policies and integrations.
+- [x] 188. **Centralized Control Plane** — Manage multiple services and environments in a central dashboard.
+- [x] 189. **Multi-Environment Management** — Promote policies across development, staging and production.
+- [x] 190. **Multi-Region Protection** — Coordinate quotas and capacity across regions.
 
 
 ## Release process

@@ -14,7 +14,7 @@ it("deny before executing lazy queries", async () => {
         return { execute: async () => 1 };
       },
     );
-  await expect(run(5)).rejects.toThrow();
+  await expect(run(5)).rejects.toThrow("drizzle");
   expect(built).toBe(0);
   expect(await run(4)).toBe(1);
   expect(limit.running).toBe(0);

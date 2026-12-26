@@ -9,6 +9,6 @@ it.skipIf(!port)("reject overwrites across independent clients", async () => {
   await repo.save(1, doc, "editor");
   expect((await peer.read(1)).policy).toEqual(doc);
   await expect(peer.save(1, doc, "other")).rejects.toThrow("exists");
-  await expect(repo.save(2, {}, "a")).rejects.toThrow();
+  await expect(repo.save(2, {}, "a")).rejects.toMatchObject({ name: "ZodError" });
   await expect(peer.read(2)).rejects.toThrow("missing");
 });

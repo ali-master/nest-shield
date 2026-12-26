@@ -1,5 +1,6 @@
 import { expect, it } from "vite-plus/test";
 import { compareTraffic } from "../../src/index.js";
+import { ZodError } from "zod";
 import { parse } from "yaml";
 import { readFileSync } from "node:fs";
 it("uses independent counters", () => {
@@ -12,7 +13,7 @@ it("uses independent counters", () => {
     currentAllowed: 2,
     candidateAllowed: 1,
   });
-  expect(() => compareTraffic(doc(1), doc(2), [])).toThrow();
+  expect(() => compareTraffic(doc(1), doc(2), [])).toThrow(ZodError);
   expect(parse(readFileSync("actions/check-policy/action.yml", "utf8")).runs.using).toBe(
     "composite",
   );

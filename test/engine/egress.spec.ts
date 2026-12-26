@@ -4,7 +4,7 @@ it("block cross-origin redirects before dispatch", async () => {
   const origin = "https://api.example";
   const calls: string[] = [];
   const send = async (url: Parameters<typeof fetch>[0]) => {
-    calls.push(String(url));
+    calls.push(url instanceof URL ? url.href : typeof url === "string" ? url : url.url);
     return Response.redirect("https://other.example");
   };
   await expect(outboundGet(origin, [origin], 2, send)).rejects.toThrow("Disallowed");

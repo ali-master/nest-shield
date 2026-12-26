@@ -1,5 +1,31 @@
 # NestShield changelog
 
+## [3.0.0](https://github.com/ali-master/nest-shield/releases/tag/3.0.0) — Modular architecture and control plane
+
+Manage services and environments centrally, register typed extensions and coordinate capacity across regions.
+
+### Added
+
+- **Modular Package Architecture** — Separate installable npm packages while retaining the main package.
+- **Official Plugin SDK** — Define contracts for adapters, detectors, policies and integrations.
+- **Centralized Control Plane** — Manage multiple services and environments in a central dashboard.
+- **Multi-Environment Management** — Promote policies across development, staging and production.
+- **Multi-Region Protection** — Coordinate quotas and capacity across regions.
+
+### Integration and compatibility
+
+The module build creates independent engine, policy and plugin SDK archives from the same sources. This release installs the main package. Regional coordination requires one authoritative Redis backend. Cross-environment promotion stages a draft for separate review.
+
+### Upgrade notes
+
+The main @usex/nest-shield entry point and existing subpaths remain available. No mandatory API migration was identified for existing imports. Enable ShieldControlModule only behind verified authentication and assign separate read, edit, approve and publish grants.
+
+### Verification
+
+The source candidate passed 494 tests and 12 Nest application checks across Express and Fastify on Node and Bun.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/3.0.0/docs/features/platform.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.19.0...3.0.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/3.0.0)
+
 ## [2.19.0](https://github.com/ali-master/nest-shield/releases/tag/2.19.0) — Developer experience
 
 Edit, compare and simulate policies from editors, pull requests and Policy Studio.
