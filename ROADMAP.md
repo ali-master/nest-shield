@@ -388,7 +388,9 @@ Medium priority.
 - [x] 174. **Model Drift Detection** — Measure deterioration in detector accuracy.
 - [x] 175. **Feedback-Based Tuning** — Adjust recommendations using operator feedback.
 
-## 2.18.0 · Cloud native and Kubernetes · Planned
+## 2.18.0 · Cloud native and Kubernetes · Unreleased
+
+See the [integration guide](docs/features/kubernetes.md).
 
 Medium priority.
 
