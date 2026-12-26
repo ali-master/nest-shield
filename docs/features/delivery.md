@@ -21,3 +21,7 @@ Use a separate database per destination. Delivery is at least once. A crash afte
 ## Signed Outbound Webhooks
 
 Create `const signer = new WebhookKeys("current", {current, previous})` with independent random keys of at least 32 bytes. Pass `{headers: signer.headers}` to DeliveryWorker. It signs key ID, millisecond timestamp and raw UTF-8 body separated by dots using HMAC-SHA256. Senders sign with the active key. Receivers verify the lowercase x-shield-key, x-shield-time and x-shield-signature headers with `signer.verify(rawBody, headers)` before parsing. Remove retired keys after the overlap period. The default skew is five minutes. Deduplicate authenticated event IDs to reject repeats.
+
+## Dead Letter Queue
+
+Use `new DeadLetters(db).list(50)` to inspect exhausted event IDs, attempts and next scheduled timestamps without exposing payloads. Up to 1,000 records are returned. After correcting the destination, call requeue(id) to reset attempts and dispatch the same event on the next worker tick. A false result means it was no longer dead. Authorize and audit replays in your operator UI.
