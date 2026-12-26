@@ -19,3 +19,9 @@ Build the standalone tarballs with npm run pack:modules and install the relevant
 Import honoProtection from @usex/nest-shield-hono and register app.use("*", honoProtection(gate)). For Bun applications use app.onBeforeHandle(elysiaProtection(gate)) from @usex/nest-shield-elysia before declaring routes. Both use native Request and Response objects.
 
 [Executable example](../../test/engine/hono.spec.ts)
+
+## 288. Edge Runtime Engine
+
+Import edgeProtection and edgeWindow from @usex/nest-shield-edge. Export edgeProtection(edgeWindow(limit, windowMs, key), handler) as a fetch handler. Counters live within one isolate. Exhausted identity capacity returns 503 without evicting active counters. Use a shared gate when replicas must agree.
+
+[Executable example](../../test/engine/edge.spec.ts)
