@@ -31,3 +31,9 @@ Install testcontainers as a development dependency. Call `await startTestService
 Pass TypeScript source to migrateThrottle and review the returned code and plan before saving. Only literal default @nestjs/throttler rules with whole-second durations change. Dynamic rules and SkipThrottle remain untouched. Remove unused imports after review and verify tracking keys, guard setup and window semantics.
 
 [Executable example](../../test/e2e/codemod.spec.ts)
+
+## 278. Performance Regression CI
+
+The performance workflow benchmarks base and pull request commits on one runner. It compares median quota latency, derived throughput and process RSS with a 25% tolerance. Run node scripts/performance.mjs locally after building. Compare repeated runs before interpreting changes on noisy runners.
+
+[Executable example](../../test/engine/perf-check.spec.ts)

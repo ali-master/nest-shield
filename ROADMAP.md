@@ -593,7 +593,7 @@ Medium priority.
 - [x] 275. **Policy Unit Test Generator** — Generate boundary and combined rule tests.
 - [x] 276. **Protection Testcontainers** — Provision Redis, PostgreSQL and message brokers for tests.
 - [x] 277. **Framework Migration Codemods** — Transform existing third-party protection configuration.
-- [ ] 278. **Performance Regression CI** — Detect latency, memory and throughput regressions in pull requests.
+- [x] 278. **Performance Regression CI** — Detect latency, memory and throughput regressions in pull requests.
 
 ## 3.12.0 · Governance & Compliance · Planned
 
