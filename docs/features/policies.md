@@ -25,3 +25,8 @@ The initial version is 1. Review `book.history()`, publish with `book.publish(do
 Stage a validated document with `book.stage(candidate, { percent: 5, by: "tenant", salt: "spring" })`. In the guard above supply `rules: book.resolve(subject).policy.rules` using the same verified subject. Resolution returns the source and document. A deterministic bucket from the salt, dimension and identity selects the candidate. Keep the salt and dimension stable to expand a cohort monotonically. Percent is an integer from 0 to 100. Missing identities reject resolution.
 
 Call `book.clearCanary()` to abort or `book.publish(candidate, expectedVersion)` to promote. Every publication or restore clears the staged rollout. Canary and current rules with identical quota keys share consumption. Use distinct rule IDs for independent counters.
+
+
+## Simulating a change
+
+Run `simulatePolicies(ledger, book.current.policy, candidate, [{ subject: { user: "42" }, units: 3 }])`. Include all dimensions needed by both policies. Each row has `current` and `candidate` decisions with usage or a rejection reason. `changed` indicates an admission flip. Each policy starts from a separate fork of the live counters. Earlier simulated admissions affect later requests in that replay. The simulation uses the current wall clock and does not emit usage or webhooks. Invalid policies or subjects throw. Choose the documents explicitly to compare canaries and overrides.
