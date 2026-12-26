@@ -189,3 +189,4 @@ export * from "./engine/shared-sliding.js";
 export * from "./engine/shared-gcra.js";
 export * from "./engine/shared-composite.js";
 export * from "./engine/recover-holds.js";
+export * from "./engine/http-replay.js";
