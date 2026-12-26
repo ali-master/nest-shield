@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestShield Packages and Adapters"
+  short_description: "Choose packages, register plugins and adapt frameworks"
+  default_prompt: "Use $nest-shield-platform to select a standalone package and verify it without NestJS."
