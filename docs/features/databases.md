@@ -21,3 +21,7 @@ Use `guard.query(() => db.query(sql))` for single statements and `guard.transact
 ## Query Fingerprinting
 
 Group observations by `queryFingerprint(sql)`. A bounded tokenizer normalizes whitespace, comments, common quoted values, numeric literals and positional parameters, then emits only a digest. Dialect-specific strings, quoted identifiers and list length may split or merge groups. Use for diagnostics only. Never log the input or use the digest as authorization or a result cache key.
+
+## N+1 Query Detection
+
+Create `new RepeatedQueries(5, warn)` once. Wrap each request in `detector.run(handler)` and pass statements to `observe(sql)` from the driver query hook. Each fingerprint triggers once at threshold. Tracking stops admitting new shapes at 512 by default. Investigate repeated reads before concluding an N+1 problem.

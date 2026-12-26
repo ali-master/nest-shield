@@ -342,7 +342,7 @@ High priority.
 - [x] 151. **Drizzle ORM Integration** — Apply policies to Drizzle query execution.
 - [x] 152. **Sequelize Integration** — Protect Sequelize queries and transactions.
 - [x] 153. **Query Fingerprinting** — Group similar queries without retaining sensitive values.
-- [ ] 154. **N+1 Query Detection** — Find repeated query patterns within a request.
+- [x] 154. **N+1 Query Detection** — Find repeated query patterns within a request.
 - [ ] 155. **Transaction Budget** — Limit transaction duration, operations and resource use.
 
 ## 2.15.0 · Event-driven architecture · Planned
