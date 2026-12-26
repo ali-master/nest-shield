@@ -1,0 +1,35 @@
+{
+  "skill_name": "nest-shield-ai",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our Vercel AI SDK stream disconnects without final totals. Refund everything.",
+      "expected_output": "Reserve before generation and retain the estimate when provider usage is unknown.",
+      "files": [],
+      "expectations": [
+        "Forwards cancellation",
+        "Accounts for retries separately"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Two MCP tools share a name on different tenants. How do we cache their results?",
+      "expected_output": "Check authorization and data sensitivity before caching, bind the scope to the tenant and permissions.",
+      "files": [],
+      "expectations": [
+        "Blocks cross-tenant reuse",
+        "Validates tool results when supported"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "On NestShield 3.0.0 how can children share a SharedAgentBudget?",
+      "expected_output": "Distinguish 3.0.0 AgentBudget counts from later shared spend controls and scope the actual shared budget.",
+      "files": [],
+      "expectations": [
+        "Checks export availability",
+        "Tests parallel child attempts"
+      ]
+    }
+  ]
+}
