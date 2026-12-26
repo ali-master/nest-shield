@@ -1,0 +1,18 @@
+{
+  "Timeout": {
+    "prefix": "shield-timeout",
+    "body": [
+      "@Timeout(${1:500})",
+      "$0"
+    ],
+    "description": "Bound an async route in milliseconds. Import Timeout from @usex/nest-shield and forward cancellation to downstream clients."
+  },
+  "Retry": {
+    "prefix": "shield-retry",
+    "body": [
+      "@Retry({ maxAttempts: ${1:2} })",
+      "$0"
+    ],
+    "description": "Use retries for idempotent handlers. Import Retry from @usex/nest-shield."
+  }
+}

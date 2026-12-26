@@ -1,0 +1,28 @@
+{
+  "name": "nestshield-policy",
+  "displayName": "NestShield Policy",
+  "publisher": "usex",
+  "version": "0.1.0",
+  "description": "NestShield JSON policy validation and TypeScript route snippets",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Snippets"
+  ],
+  "contributes": {
+    "jsonValidation": [
+      {
+        "fileMatch": "nestshield.json",
+        "url": "./schema.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "typescript",
+        "path": "./routes.json"
+      }
+    ]
+  }
+}
