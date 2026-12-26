@@ -22,3 +22,5 @@ export * from "./modules/optional-monitoring.module.js";
 export * from "./modules/shield.module.js";
 export * from "./services/index.js";
 export * from "./storage/index.js";
+export * from "./observability/swagger.js";
+export { getShieldCoverage } from "./observability/routes.js";

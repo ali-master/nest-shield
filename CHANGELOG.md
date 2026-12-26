@@ -1,5 +1,23 @@
 # NestShield changelog
 
+## [1.3.0](https://github.com/ali-master/nest-shield/releases/tag/1.3.0) — Observability and API documentation
+
+Follow an admission decision from a Nest handler to its trace, audit history, Grafana charts and OpenAPI documentation.
+
+### Added
+
+- **OpenTelemetry integration** — Connect protection decisions to spans and OTLP export.
+- **Grafana dashboard templates** — Provide dashboards for quota usage, rejection rates and recovery.
+- **Protection audit log** — Record redacted decisions and policy changes with retention controls.
+- **Swagger integration** — Document applicable quota headers and 429 and 503 responses.
+- **Protection coverage report** — Identify unprotected routes and explicit bypasses.
+
+### Upgrade notes
+
+Supply an application-owned tracer and opt into bounded audit retention. Import the Grafana templates against your Prometheus data source. Review coverage findings before treating a route as protected.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/1.3.0/docs/features/observability.md) · [All changes](https://github.com/ali-master/nest-shield/compare/1.2.0...1.3.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/1.3.0)
+
 ## [1.2.0](https://github.com/ali-master/nest-shield/releases/tag/1.2.0) — Resource isolation and recovery
 
 Isolate an unreliable upstream and keep retry traffic within a shared budget. Promise-based provider methods can combine queues, deadlines and coalescing.

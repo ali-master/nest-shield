@@ -251,6 +251,7 @@ export class CircuitBreakerService implements OnModuleDestroy {
     });
 
     breaker.on("open", () => {
+      this.metricsService.increment("circuit_breaker_transitions", 1, { key, state: "open" });
       this.metricsService.gauge("circuit_breaker_state", 1, { key, state: "open" });
       this.logger.circuitBreaker(`Circuit breaker opened`, {
         operation: "state_change",
@@ -259,6 +260,7 @@ export class CircuitBreakerService implements OnModuleDestroy {
     });
 
     breaker.on("halfOpen", () => {
+      this.metricsService.increment("circuit_breaker_transitions", 1, { key, state: "half_open" });
       this.metricsService.gauge("circuit_breaker_state", 0.5, { key, state: "half_open" });
       this.logger.circuitBreaker(`Circuit breaker half-opened`, {
         operation: "state_change",
@@ -267,6 +269,7 @@ export class CircuitBreakerService implements OnModuleDestroy {
     });
 
     breaker.on("close", () => {
+      this.metricsService.increment("circuit_breaker_transitions", 1, { key, state: "closed" });
       this.metricsService.gauge("circuit_breaker_state", 0, { key, state: "closed" });
       this.logger.circuitBreaker(`Circuit breaker closed`, {
         operation: "state_change",

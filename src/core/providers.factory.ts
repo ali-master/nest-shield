@@ -6,6 +6,7 @@ import { StorageFactory } from "../storage/index.js";
 import {
   ThrottleService,
   ShieldLoggerService,
+  ShieldAuditService,
   RateLimitService,
   PriorityManagerService,
   OverloadService,
@@ -155,6 +156,7 @@ export class ProviderFactory implements IProviderFactory {
 
     // Core protection services using utility functions
     const coreServices = [
+      { token: DI_TOKENS.SHIELD_AUDIT_SERVICE, service: ShieldAuditService },
       { token: DI_TOKENS.CIRCUIT_BREAKER_SERVICE, service: CircuitBreakerService },
       { token: DI_TOKENS.RATE_LIMIT_SERVICE, service: RateLimitService },
       { token: DI_TOKENS.THROTTLE_SERVICE, service: ThrottleService },

@@ -1,6 +1,6 @@
 # NestShield roadmap
 
-The numbers are stable feature IDs. A checked box means the implementation, tests and documentation are in the repository. Release status is tracked separately. Each numbered release targets a separate npm publication of `@usex/nest-shield`. Versions after 1.2.0 are planning targets.
+The numbers are stable feature IDs. A checked box means the implementation, tests and documentation are in the repository. Release status is tracked separately. Each numbered release targets a separate npm publication of `@usex/nest-shield`. Versions after 1.3.0 are planning targets.
 
 ## Delivery order
 
@@ -42,13 +42,15 @@ See the [resilience guide](docs/features/resilience.md) for provider examples an
 - [x] 14. **Timeout and cancellation** — Propagate deadlines through AbortSignal to cooperating operations.
 - [x] 16. **Request coalescing** — Share one in-flight operation across equivalent, authorized reads.
 
-## 1.3.0 · Observability and API documentation
+## 1.3.0 · Observability and API documentation · Released
 
-- [ ] 41. **OpenTelemetry integration** — Connect protection decisions to spans and OTLP export.
-- [ ] 42. **Grafana dashboard templates** — Provide dashboards for quota usage, rejection rates and recovery.
-- [ ] 43. **Protection audit log** — Record redacted decisions and policy changes with retention controls.
-- [ ] 61. **Swagger integration** — Document applicable quota headers and 429 and 503 responses.
-- [ ] 82. **Protection coverage report** — Identify unprotected routes and explicit bypasses.
+See the [integration guide](docs/features/observability.md) for setup and verification.
+
+- [x] 41. **OpenTelemetry integration** — Connect protection decisions to spans and OTLP export.
+- [x] 42. **Grafana dashboard templates** — Provide dashboards for quota usage, rejection rates and recovery.
+- [x] 43. **Protection audit log** — Record redacted decisions and policy changes with retention controls.
+- [x] 61. **Swagger integration** — Document applicable quota headers and 429 and 503 responses.
+- [x] 82. **Protection coverage report** — Identify unprotected routes and explicit bypasses.
 
 ## 1.4.0 · NestJS transports
 

@@ -13,3 +13,4 @@ export * from "./retry.policy.js";
 export * from "./retry-budget.js";
 export { getShieldSignal, withTimeout } from "./timeout.policy.js";
 export * from "./request-coalescer.js";
+export * from "./shield-audit.service.js";

@@ -1,28 +1,33 @@
+import { observeGuard } from "../observability/decision.js";
 import type {
   ExecutionContext,
   CanActivate,
   BeforeApplicationShutdown,
   OnModuleInit,
 } from "@nestjs/common";
-import { Injectable, Inject, HttpStatus, HttpException } from "@nestjs/common";
+import { Injectable, Inject, Optional, HttpStatus, HttpException } from "@nestjs/common";
 import { randomBytes } from "crypto";
-import { Reflector, HttpAdapterHost } from "@nestjs/core";
+import { HttpAdapterHost } from "@nestjs/core";
 import { AdapterFactory } from "../adapters/adapter.factory.js";
 import type { IHttpAdapter } from "../interfaces/index.js";
 import type { IHttpRequest } from "../adapters/http.types.js";
-import { SHIELD_DECORATORS } from "../core/constants.js";
+import {
+  excludedPath,
+  protectionEnabled,
+  protectionMetadata,
+  trustedBypassPaths,
+} from "../core/protection-metadata.js";
+import type { IProtectionMetadata } from "../core/protection-metadata.js";
 import { DI_TOKENS } from "../core/di-tokens.js";
 import type {
   IThrottleConfig,
   IShieldConfig,
-  IRateLimitConfig,
   IProtectionContext,
-  IOverloadConfig,
-  ICircuitBreakerConfig,
 } from "../interfaces/shield-config.interface.js";
 import type {
   ThrottleService,
   ShieldLoggerService,
+  ShieldAuditService,
   RateLimitService,
   PriorityManagerService,
   OverloadService,
@@ -47,23 +52,6 @@ interface IProtectionResult {
   reason?: string;
   retryAfter?: number;
   metadata?: Record<string, any>;
-}
-
-/**
- * Protection metadata extracted from decorators
- */
-interface IProtectionMetadata {
-  circuitBreaker?: Partial<ICircuitBreakerConfig>;
-  rateLimit?: Partial<IRateLimitConfig>;
-  throttle?: Partial<IThrottleConfig>;
-  overload?: Partial<IOverloadConfig>;
-  priority?: number;
-  bypass?: boolean;
-  shield?: {
-    enabled?: boolean;
-    protection?: string[];
-    priority?: number;
-  };
 }
 
 /**
@@ -154,7 +142,6 @@ interface ShieldPerformanceMetrics {
 export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnModuleInit {
   private readonly startTime: number = Date.now();
   private enhancedOptions?: IEnhancedShieldOptions;
-  private reflector!: Reflector;
   private httpAdapter!: IHttpAdapter;
   private performanceMetrics: ShieldPerformanceMetrics = {
     requestCount: 0,
@@ -182,9 +169,8 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
     private readonly priorityManagerService: PriorityManagerService,
     @Inject(HttpAdapterHost) private readonly httpAdapterHost: HttpAdapterHost,
     @Inject(DI_TOKENS.GRACEFUL_SHUTDOWN_SERVICE) private readonly shutdown: GracefulShutdownService,
+    @Optional() @Inject(DI_TOKENS.SHIELD_AUDIT_SERVICE) private readonly audit?: ShieldAuditService,
   ) {
-    // Create reflector instance manually to avoid DI issues
-    this.reflector = new Reflector();
     this.initializeEnhancedOptions();
 
     this.logger.guard("Shield Guard initialized", {
@@ -235,6 +221,13 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
    */
   async canActivate(context: ExecutionContext): Promise<boolean> {
     if (context.getType() !== "http") return true;
+    const tracer = this.config.global?.tracer;
+    if (tracer || this.audit?.enabled)
+      return observeGuard(context, () => this.checkRequest(context), tracer, this.audit);
+    return this.checkRequest(context);
+  }
+
+  private async checkRequest(context: ExecutionContext): Promise<boolean> {
     if (this.shutdown.isShutdownInProgress())
       throw new OverloadException("Server is shutting down");
     const request = context.switchToHttp().getRequest();
@@ -247,7 +240,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
       this.config.adapters || { type: "auto" },
       this.httpAdapterHost,
     );
-    const metadata = this.extractProtectionMetadata(context);
+    const metadata = protectionMetadata(context.getClass(), context.getHandler());
     if (metadata.bypass || this.shouldBypassProtection(request, metadata)) {
       request.shieldBypassed = true;
       return true;
@@ -367,47 +360,6 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
   }
 
   /**
-   * Extract protection metadata from method and class decorators
-   */
-  private extractProtectionMetadata(context: ExecutionContext): IProtectionMetadata {
-    const handler = context.getHandler();
-    const classRef = context.getClass();
-
-    // Extract metadata from decorators
-    return {
-      // Shield decorator
-      shield:
-        this.reflector.get(SHIELD_DECORATORS.SHIELD, handler) ??
-        this.reflector.get(SHIELD_DECORATORS.SHIELD, classRef),
-
-      // Individual protection decorators
-      circuitBreaker:
-        this.reflector.get(SHIELD_DECORATORS.CIRCUIT_BREAKER, handler) ??
-        this.reflector.get(SHIELD_DECORATORS.CIRCUIT_BREAKER, classRef),
-
-      rateLimit:
-        this.reflector.get(SHIELD_DECORATORS.RATE_LIMIT, handler) ??
-        this.reflector.get(SHIELD_DECORATORS.RATE_LIMIT, classRef),
-
-      throttle:
-        this.reflector.get(SHIELD_DECORATORS.THROTTLE, handler) ??
-        this.reflector.get(SHIELD_DECORATORS.THROTTLE, classRef),
-
-      overload:
-        this.reflector.get(SHIELD_DECORATORS.OVERLOAD, handler) ??
-        this.reflector.get(SHIELD_DECORATORS.OVERLOAD, classRef),
-
-      priority:
-        this.reflector.get(SHIELD_DECORATORS.PRIORITY, handler) ??
-        this.reflector.get(SHIELD_DECORATORS.PRIORITY, classRef),
-
-      bypass:
-        this.reflector.get(SHIELD_DECORATORS.BYPASS, handler) ??
-        this.reflector.get(SHIELD_DECORATORS.BYPASS, classRef),
-    };
-  }
-
-  /**
    * Apply all protection mechanisms in the correct order
    */
   private async applyProtectionMechanisms(
@@ -424,7 +376,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
 
     try {
       // 1. Priority-based overload protection (first line of defense)
-      if (this.isOverloadProtectionEnabled(metadata)) {
+      if (protectionEnabled("overload", metadata, this.config)) {
         const overloadResult = await this.checkOverloadProtection(context, metadata);
         if (!overloadResult.allowed) {
           return overloadResult;
@@ -433,7 +385,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
       }
 
       // 2. Rate limiting (per-client limits)
-      if (this.isRateLimitEnabled(metadata)) {
+      if (protectionEnabled("rateLimit", metadata, this.config)) {
         const rateLimitResult = await this.checkRateLimit(context, metadata);
         if (!rateLimitResult.allowed) {
           this.releaseOverloadIfAcquired(overloadAcquired);
@@ -442,7 +394,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
       }
 
       // 3. Throttling (token bucket)
-      if (this.isThrottleEnabled(metadata)) {
+      if (protectionEnabled("throttle", metadata, this.config)) {
         const throttleResult = await this.checkThrottle(context, metadata);
         if (!throttleResult.allowed) {
           this.releaseOverloadIfAcquired(overloadAcquired);
@@ -451,7 +403,7 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
       }
 
       // 4. Circuit breaker check (service health)
-      if (this.isCircuitBreakerEnabled(metadata)) {
+      if (protectionEnabled("circuitBreaker", metadata, this.config)) {
         const circuitResult = await this.checkCircuitBreaker(context, metadata);
         if (!circuitResult.allowed) {
           this.releaseOverloadIfAcquired(overloadAcquired);
@@ -992,25 +944,9 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
    * Determine if protection should be bypassed with secure path validation
    */
   private shouldBypassProtection(request: IHttpRequest, metadata: IProtectionMetadata): boolean {
-    // Use exact path matching instead of includes to prevent bypass attacks
-    const trustedBypassPaths = ["/health", "/metrics", "/status"];
     const path = this.httpAdapter.getPath(request);
-    const matches = (pattern: string | RegExp): boolean => {
-      if (typeof pattern === "string") return path === pattern;
-      pattern.lastIndex = 0;
-      return pattern.test(path);
-    };
-    if (this.config.global?.excludePaths?.some(matches)) return true;
-    if (this.config.global?.includePaths?.length && !this.config.global.includePaths.some(matches))
-      return true;
-    const exactPathMatch = trustedBypassPaths.includes(path);
-
-    if (exactPathMatch) {
-      // Additional security: verify request comes from trusted sources
-      return this.verifyTrustedSource(request);
-    }
-
-    // Check shield decorator settings (only if explicitly disabled)
+    if (excludedPath(path, this.config.global)) return true;
+    if (trustedBypassPaths.includes(path)) return this.verifyTrustedSource(request);
     return metadata.shield?.enabled === false;
   }
 
@@ -1053,37 +989,6 @@ export class ShieldGuard implements CanActivate, BeforeApplicationShutdown, OnMo
 
     if (context) return this.priorityManagerService.extractPriority(context);
     return this.config.advanced?.requestPriority?.defaultPriority ?? 5;
-  }
-
-  /**
-   * Check if specific protection is enabled
-   */
-  private isOverloadProtectionEnabled(metadata: IProtectionMetadata): boolean {
-    return (
-      (metadata.overload?.enabled ?? this.config.overload?.enabled ?? false) &&
-      metadata.shield?.protection?.includes("overload") !== false
-    );
-  }
-
-  private isRateLimitEnabled(metadata: IProtectionMetadata): boolean {
-    return (
-      (metadata.rateLimit?.enabled ?? this.config.rateLimit?.enabled ?? false) &&
-      metadata.shield?.protection?.includes("rateLimit") !== false
-    );
-  }
-
-  private isThrottleEnabled(metadata: IProtectionMetadata): boolean {
-    return (
-      (metadata.throttle?.enabled ?? this.config.throttle?.enabled ?? false) &&
-      metadata.shield?.protection?.includes("throttle") !== false
-    );
-  }
-
-  private isCircuitBreakerEnabled(metadata: IProtectionMetadata): boolean {
-    return (
-      (metadata.circuitBreaker?.enabled ?? this.config.circuitBreaker?.enabled ?? false) &&
-      metadata.shield?.protection?.includes("circuitBreaker") !== false
-    );
   }
 
   /**

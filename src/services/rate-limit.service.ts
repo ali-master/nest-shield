@@ -149,6 +149,7 @@ export class RateLimitService {
         1,
         labels,
       );
+      if (!shadow) this.metricsService.increment("rate_limit_points_charged", cost, labels);
       const response = context.response?.raw || context.response;
       if (
         (mergedConfig.skipSuccessfulRequests || mergedConfig.skipFailedRequests) &&
