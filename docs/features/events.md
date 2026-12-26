@@ -17,3 +17,7 @@ Run `jetstreamWork(limit, msg, 1000, handle)` with explicit acknowledgements. Ch
 ## Poison Message Handling
 
 Call `consumeOrIsolate(message, 3, handle, quarantine)` inside an acknowledged consumer. Supply a trusted one-based delivery number. Before threshold, failures propagate. At threshold the callback must persist the rejected event idempotently by ID. Acknowledge only a resolved result. Failed quarantine propagates for redelivery.
+
+## Queue Backlog Protection
+
+Share `new BacklogLimit(500)` per queue. `enqueue(readDepth, publish)` reserves local in-flight capacity, samples broker depth and rejects overflow before sending. Depth failures propagate. Independent producers and stale samples can race. Configure the broker's queue length cap for a hard global bound.
