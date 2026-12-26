@@ -1,4 +1,4 @@
-import { ModelPolicies, CostBudget, TokenBudget } from "../../src/index.js";
+import { limitTokenStream, ModelPolicies, CostBudget, TokenBudget } from "../../src/index.js";
 import { expect, it, vi } from "vite-plus/test";
 const account = { tenant: "acme", user: "alice" };
 const tokens = { input: 2, output: 4 };
@@ -56,4 +56,32 @@ it("selects explicit model policies and rolls back earlier holds on denial", () 
   models.forModel("standard").reserve(account, tokens)({ input: 2, output: 1 });
   expect(spend.usage(account).user).toBe(4);
   expect(token.usage(account).output).toBe(1);
+});
+
+it("cancels the source at the boundary, settles produced tokens and never forwards excess chunks", async () => {
+  const budget = new TokenBudget({ limit: 50, windowMs: 1000 });
+  const closed: boolean[] = [];
+  async function* open(signal: AbortSignal) {
+    try {
+      yield 2;
+      yield 2;
+      yield 10;
+    } finally {
+      closed.push(signal.aborted);
+    }
+  }
+  const read = async (output: number) => {
+    const received: number[] = [];
+    for await (const n of limitTokenStream(budget, account, { input: 2, output }, open, (n) => n))
+      received.push(n);
+    return received;
+  };
+  expect(await read(4)).toEqual([2, 2]);
+  await expect(read(3)).rejects.toThrow("stream output");
+  for await (const n of limitTokenStream(budget, account, tokens, open, (n) => n)) {
+    expect(n).toBe(2);
+    break;
+  }
+  expect(budget.usage(account)).toEqual({ input: 6, output: 10 });
+  expect(closed).toEqual([true, true, true]);
 });

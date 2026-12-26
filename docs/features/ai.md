@@ -33,3 +33,18 @@ Choose one integer unit such as nanodollars for caps and per-token prices. Price
 ## Model selection
 
 `new ModelPolicies({ standard: [tokens, spend.priced(standardPrices)], premium: [premiumTokens, spend.priced(premiumPrices)] })` associates each allowed identifier with one or more budgets. Resolve with `policies.forModel(id)` before invoking a model. Use your own trusted provider-qualified IDs where names overlap. Unlisted models fail closed. When a later budget rejects, earlier reservations are released. Use a single shared instance for an aggregate cap. Each configured budget must be distinct and support zero-usage settlement.
+
+
+## Streaming output
+
+```ts
+import { limitTokenStream, TokenBudget } from "@usex/nest-shield";
+export async function consume(open: (signal: AbortSignal) => AsyncIterable<{ text: string; tokens: number }>) {
+  const budget = new TokenBudget({ limit: 500, windowMs: 60_000 });
+  const chunks = limitTokenStream(budget, {tenant: "acme", user: "alice"},
+    {input: 20, output: 100}, open, chunk => chunk.tokens);
+  for await (const chunk of chunks) console.log(chunk.text);
+}
+```
+
+Pass a shared budget for cross-call limits. Supply exact incremental counts, not cumulative totals or character lengths. Pass the supplied signal through to a cancellable source. An exact boundary emits the final chunk and stops generation. An over-limit chunk is charged but withheld and throws `BudgetExceeded`. Early loop exit closes the input iterator. Input is charged as estimated and output as counted, including on failure. The optional final argument is the caller's AbortSignal. Use a provider-side cap for streams with usage available only at completion.

@@ -93,7 +93,7 @@ See the [integration guide](docs/features/policies.md) for setup and limitations
 - [x] 71. **Token-based rate limiting** — Meter model input and output tokens.
 - [x] 72. **LLM cost budgets** — Enforce per-user and per-tenant spending limits.
 - [x] 73. **Model-based policies** — Select quotas and rules by model.
-- [ ] 74. **Streaming token control** — Track consumption and stop eligible streams at their limit.
+- [x] 74. **Streaming token control** — Track consumption and stop eligible streams at their limit.
 - [ ] 75. **Provider failover** — Retry eligible requests with approved fallback providers.
 - [ ] 76. **Vercel AI SDK integration** — Connect model calls and usage reports to NestShield.
 - [ ] 77. **Agent execution budgets** — Bound tool calls, steps and elapsed time.
