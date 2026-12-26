@@ -246,3 +246,4 @@ export * from "./engine/agent-budget.js";
 export * from "./engine/agent-slots.js";
 export * from "./engine/human-approval.js";
 export * from "./engine/tool-output.js";
+export * from "./engine/agent-data.js";
