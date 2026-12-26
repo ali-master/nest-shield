@@ -25,3 +25,9 @@ Create `new Reservations(state)` over RedisState and call `reserve({key,limit,wi
 Use SettledReservations for single-use receipts. Call `commit(receipt, actualUnits)` on success or `refund(receipt)` on failure before expiry. Committing zero refunds everything. Charges above the hold fail without changing balances. Treat lost responses as uncertain, never blindly re-run the work.
 
 [Executable example](../../test/engine/settlement.spec.ts)
+
+## 193. Atomic Admission Control
+
+Call `new AtomicAdmission(state).reserveAll([user, organization], units, ttlMs)` for up to 512 distinct counters in one namespace. Both reservation and settlement use one compare-and-set per attempt. A failed limit leaves all rows unchanged. Separate backends and arbitrary pipeline side effects cannot participate.
+
+[Executable example](../../test/engine/atomic-admission.spec.ts)
