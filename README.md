@@ -457,32 +457,26 @@ ShieldModule.forRoot({
 })
 ```
 
-## 🤖 Agent Skills (Claude Code & compatible agents)
-
-NestShield ships **Agent Skills** that teach AI coding agents how to integrate the library correctly — module setup, the global guard model, per-route decorators, storage/scaling trade-offs, and the anomaly-detection subsystem. Install them into any project so your agent stops guessing and follows the real API.
-
-```bash
-# pick your package manager
-npx skills add ali-master/nest-shield
-# or
-npx skills add ali-master/nest-shield
-# or
-npx skills add ali-master/nest-shield
-```
-
-This installs two skills (from the [`skills/`](./skills) directory):
-
-| Skill | Triggers when you ask to… |
-|-------|---------------------------|
-| **`nest-shield-protection`** | rate-limit, throttle, add circuit breakers, shed load/overload, or protect NestJS endpoints against spikes, bursts, DDoS, and cascade failures |
-| **`nest-shield-anomaly-detection`** | detect anomalies, outliers, or unusual traffic/metric patterns with the built-in ML detectors (KNN, Isolation Forest, Z-Score, seasonal, composite) |
-
-Once installed, the agent invokes the right skill automatically when you describe the task — e.g. *"add per-tier rate limiting to my checkout endpoint"* or *"flag latency spikes in our metrics stream."*
-
 ### Anomaly notifications
 
-The advanced `AnomalyDetectionModule` supports Express/Fastify startup, explicit detector training, and real webhook, Slack, SMTP email and Twilio SMS transports. See the [notification configuration and delivery semantics](skills/nest-shield-anomaly-detection/references/notifications.md) and [module integration](skills/nest-shield-anomaly-detection/references/integration.md). Notification acceptance is distinct from final delivery; retries and escalation are process-local.
+The advanced `AnomalyDetectionModule` supports Express/Fastify startup, explicit detector training, and real webhook, Slack, SMTP email and Twilio SMS transports. See the [notification configuration and delivery semantics](skills/nest-shield-anomaly-detection/references/notifications.md) and [module integration](skills/nest-shield-anomaly-detection/references/integration.md). A notification can be accepted before delivery. Retries and escalation are process-local.
 
+## Agent skills
+
+The [NestShield skills catalog](./skills/README.md) maps all 290 roadmap entries to 14 workflows. It includes NestJS setup, shared state, quotas, request integrity, transports, telemetry, anomaly detection, AI agents, migrations and standalone adapters. Examples target 3.0.0. The references mark later development APIs separately.
+
+```bash
+# List only the product skills in a local checkout
+npx skills add ./skills --list
+
+# Install a single skill from GitHub
+npx skills add ali-master/nest-shield --skill nest-shield-protection --agent codex
+
+# Select only the NestShield collection
+npx skills add ali-master/nest-shield --skill 'nest-shield-*' --agent claude-code
+```
+
+See the [skills.sh CLI documentation](https://skills.sh/docs/cli) for supported agents and installation options. Run `npm run test:skills` to check the catalog and examples in this workspace.
 
 ## 📚 Documentation
 
