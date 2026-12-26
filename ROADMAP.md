@@ -353,7 +353,7 @@ High priority.
 
 - [x] 156. **Kafka Consumer Lag Protection** — Adjust consumption using lag and available capacity.
 - [x] 157. **RabbitMQ Adaptive Prefetch** — Adjust prefetch to worker health.
-- [ ] 158. **NATS JetStream Integration** — Control in-flight messages and acknowledgement timing.
+- [x] 158. **NATS JetStream Integration** — Control in-flight messages and acknowledgement timing.
 - [ ] 159. **Poison Message Handling** — Isolate repeatedly failing messages.
 - [ ] 160. **Queue Backlog Protection** — Bound pending work before enqueue.
 - [ ] 161. **Producer Rate Limiting** — Limit message publication to brokers.

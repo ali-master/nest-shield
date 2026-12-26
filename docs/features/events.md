@@ -9,3 +9,7 @@ Use `kafkaIntake(consumer, topic, partition, end, next, freeSlots, maxBatch)` on
 ## RabbitMQ Adaptive Prefetch
 
 Create one AdaptivePrefetch per channel. Await `update(channel, healthy, freeSlots)` serially before starting or renewing a consumer. The window rises by one or halves on degradation. Failed broker calls leave state unchanged. The floor is one because zero requests unlimited prefetch. Cancel consumption for a hard pause and enforce a local concurrency cap.
+
+## NATS JetStream Integration
+
+Run `jetstreamWork(limit, msg, 1000, handle)` with explicit acknowledgements. Choose an interval below ack wait. The helper sends progress while the handler runs, acknowledges successful work and requests delayed redelivery on contention or failure. Use idempotent handlers to tolerate lost acknowledgements and bound delivery attempts.
