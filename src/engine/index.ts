@@ -187,3 +187,4 @@ export * from "./priority-aging.js";
 export * from "./reserved-pool.js";
 export * from "./latency-shed.js";
 export * from "./loop-pressure.js";
+export * from "./memory-pressure.js";
