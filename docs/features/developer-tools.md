@@ -17,3 +17,7 @@ Configure a language client to run `nestshield-lsp --stdio` only for NestShield 
 ## GitHub Action
 
 In pull_request jobs install the locked library with Node 24, then use `ali-master/nest-shield/actions/check-policy@<reviewed-commit>` with baseline, candidate and traffic relative JSON paths. Supply a trusted baseline from the base revision. Traffic is an array like `[{"subject":{"user":"a"},"units":1}]`. The composite action uses the workspace installation of @usex/nest-shield 2.19 or later. Each policy starts with empty counters and a shared instant. Up to 500 requests and 20,000 total rule checks are permitted. New denials fail by default. Use read-only permissions and no secrets.
+
+## Interactive Policy Playground
+
+Open Policy studio, change a rule, enter JSON sample traffic under Test draft and select Compare policies. The preview reports both admission counts and newly denied requests. Use synthetic subjects for every referenced dimension. Simulation uses fresh counters and never publishes, charges usage or modifies the decision timeline. A stale base revision requires reload. The endpoint requires edit permission and the existing edit header.
