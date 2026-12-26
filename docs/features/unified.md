@@ -31,3 +31,9 @@ Use SettledReservations for single-use receipts. Call `commit(receipt, actualUni
 Call `new AtomicAdmission(state).reserveAll([user, organization], units, ttlMs)` for up to 512 distinct counters in one namespace. Both reservation and settlement use one compare-and-set per attempt. A failed limit leaves all rows unchanged. Separate backends and arbitrary pipeline side effects cannot participate.
 
 [Executable example](../../test/engine/atomic-admission.spec.ts)
+
+## 196. Unified Decision Context
+
+Wrap the request in middleware with `decisionScope.run({id, checks: []}, next)`. Guards, interceptors and services can append decisions with getStore()?.checks.push. The scope ends with the asynchronous chain. Do not retain request objects or pass credentials into checks.
+
+[Executable example](../../test/engine/decision-scope.spec.ts)

@@ -461,7 +461,7 @@ Critical priority.
 - [x] 193. **Atomic Admission Control** — Reserve all eligible limits together without partial charges.
 - [x] 194. **Quota Reservation** — Reserve units before execution.
 - [x] 195. **Commit & Refund** — Settle actual consumption or refund failed work.
-- [ ] 196. **Unified Decision Context** — Share decisions across guards, interceptors and services.
+- [x] 196. **Unified Decision Context** — Share decisions across guards, interceptors and services.
 - [ ] 197. **Async Policy Resolution** — Resolve dynamic policies through asynchronous providers.
 - [ ] 198. **Policy Compilation** — Compile policies at load time to reduce request overhead.
 - [ ] 199. **Protection Dependency Graph** — Order protections by dependency and detect cycles.
