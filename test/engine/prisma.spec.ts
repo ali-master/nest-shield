@@ -4,19 +4,21 @@ it("holds an overdue database slot until the driver returns", async () => {
   vi.useFakeTimers();
   try {
     const pool = new ConcurrencyLimit(1);
-    const run = prismaProtection(pool, 10).query.$allOperations;
+    const extension = prismaProtection(pool, 10).query;
     let done!: () => void;
-    const slow = run({
+    const slow = extension.$allOperations({
       args: {},
       query: () =>
         new Promise<void>((resolve) => {
           done = resolve;
         }),
     });
-    const check = expect(slow).rejects.toMatchObject({ name: "TimeoutError" });
-    await vi.advanceTimersByTimeAsync(11);
-    await check;
-    const fast = () => run({ model: "Order", args: { id: 2 }, query: async (args) => args.id });
+    await Promise.all([
+      expect(slow).rejects.toMatchObject({ name: "TimeoutError" }),
+      vi.advanceTimersByTimeAsync(11),
+    ]);
+    const fast = () =>
+      extension.$allOperations({ model: "Order", args: { id: 2 }, query: async (args) => args.id });
     await expect(fast()).rejects.toBeInstanceOf(BudgetExceeded);
     done();
     await vi.advanceTimersByTimeAsync(0);
