@@ -17,3 +17,7 @@ Pass an ordinary traffic summary to `recommendLimit(baseline, 10, 500)`. The fir
 ## Anomaly-Driven Protection
 
 Keep one `new AnomalyResponse(0.9, 20, 60000)` per trusted route. Call observe with a normalized detector score and read `limit(normal)` before admission. High scores renew the temporary cap. It can only lower the effective limit and expires automatically. Tune the threshold in shadow traffic first.
+
+## Model Drift Detection
+
+Compare two independent labeled windows with `detectorDrift(reference, recent, 0.1)`. True indicates a correct prediction, false an error. A ten percentage point increase flags degradation. Each window needs 30 samples by default. Control for label changes and class imbalance before retraining.
