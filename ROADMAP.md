@@ -545,7 +545,7 @@ High priority.
 - [x] 247. **SLO Burn Rate Protection** — Trigger protection based on error budget burn.
 - [x] 248. **Runtime Overhead Profiler** — Measure CPU, memory and latency per protection.
 - [x] 249. **Incident Replay** — Reconstruct dependency health, policies and decisions for an incident.
-- [ ] 250. **Automated Incident Reports** — Generate incident timelines, related factors and measured effects.
+- [x] 250. **Automated Incident Reports** — Generate incident timelines, related factors and measured effects.
 
 ## 3.8.0 · Storage & Infrastructure · Planned
 

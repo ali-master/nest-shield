@@ -43,3 +43,9 @@ Wrap a single check in profileStage(name, samples, work). Both success and failu
 Pass health changes, policy revisions and decisions from one service to replayIncident. It sorts by event time, preserving input order for ties. Each frame snapshots the last revision and known unavailable dependencies. Missing telemetry remains unknown.
 
 [Executable example](../../test/engine/incident-replay.spec.ts)
+
+## 250. Automated Incident Reports
+
+Serialize incidentReport(events) to JSON for review. It includes the timeline, observed request and denial counts, impacted services, active revisions and overlapping dependency outages. Correlation does not establish cause. Redact identifiers before sharing.
+
+[Executable example](../../test/engine/incident-report.spec.ts)
