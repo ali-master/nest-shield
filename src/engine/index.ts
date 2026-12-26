@@ -200,3 +200,4 @@ export * from "./incident-replay.js";
 export * from "./incident-report.js";
 export * from "./postgres-state.js";
 export * from "./dynamo-state.js";
+export * from "./valkey-state.js";
