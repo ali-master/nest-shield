@@ -554,7 +554,7 @@ High priority.
 - [x] 251. **PostgreSQL State Backend** — Atomically store quotas, reservations and idempotency in PostgreSQL.
 - [x] 252. **DynamoDB State Backend** — Persist distributed state with conditional writes.
 - [x] 253. **Valkey Native Support** — Verify native Valkey compatibility.
-- [ ] 254. **Redis Functions Backend** — Execute high volume operations with Redis Functions.
+- [x] 254. **Redis Functions Backend** — Execute high volume operations with Redis Functions.
 - [ ] 255. **Storage Capability Negotiation** — Discover backend atomicity and supported operations.
 - [ ] 256. **Online Storage Migration** — Migrate state gradually with consistency checks.
 - [ ] 257. **Local Quota Allocation** — Assign replicas blocks of shared quota to reduce round trips.

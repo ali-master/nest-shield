@@ -19,3 +19,9 @@ Provision a table with string partition key id. Pass `{get: p => db.getItem(p), 
 Call `await valkeyState(client, namespace)` with a connected ioredis-compatible client. Startup verifies server identity and runs a disposable script transaction to check permissions. The returned state uses the existing Redis wire format. Test with SHIELD_TEST_VALKEY_PORT on localhost.
 
 [Executable example](../../test/engine/valkey-state.spec.ts)
+
+## 254. Redis Functions Backend
+
+Install shieldFunctions with FUNCTION LOAD on each primary during deployment. Use `functionState(client, namespace)` at runtime to call versioned functions via FCALL. No automatic fallback or installation occurs. The integration test replaces the shield_v1 library, so point SHIELD_TEST_REDIS_PORT at disposable Redis only.
+
+[Executable example](../../test/engine/redis-functions.spec.ts)
