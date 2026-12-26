@@ -13,3 +13,7 @@ Create one AdaptivePrefetch per channel. Await `update(channel, healthy, freeSlo
 ## NATS JetStream Integration
 
 Run `jetstreamWork(limit, msg, 1000, handle)` with explicit acknowledgements. Choose an interval below ack wait. The helper sends progress while the handler runs, acknowledges successful work and requests delayed redelivery on contention or failure. Use idempotent handlers to tolerate lost acknowledgements and bound delivery attempts.
+
+## Poison Message Handling
+
+Call `consumeOrIsolate(message, 3, handle, quarantine)` inside an acknowledged consumer. Supply a trusted one-based delivery number. Before threshold, failures propagate. At threshold the callback must persist the rejected event idempotently by ID. Acknowledge only a resolved result. Failed quarantine propagates for redelivery.
