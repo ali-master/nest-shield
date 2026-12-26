@@ -525,7 +525,7 @@ High priority.
 
 High priority.
 
-- [ ] 235. **Weighted Fair Queuing** — Allocate queue service by tenant weights.
+- [x] 235. **Weighted Fair Queuing** — Allocate queue service by tenant weights.
 - [ ] 236. **Priority Inversion Protection** — Prevent critical requests from waiting behind low priority work.
 - [ ] 237. **Reserved Capacity Pools** — Reserve headroom for critical operations and premium customers.
 - [ ] 238. **Latency-Aware Load Shedding** — Shed by p95 and p99 latency.
