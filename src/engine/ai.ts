@@ -81,3 +81,55 @@ export class TokenBudget implements AIBudget {
     };
   }
 }
+
+export interface ModelPrices {
+  input: number;
+  output: number;
+}
+
+export class CostBudget {
+  private readonly users: Windows<{ spent: number }>;
+  private readonly tenants: Windows<{ spent: number }>;
+  private readonly userLimit: number;
+  private readonly tenantLimit: number;
+  constructor(options: { perUser: number; perTenant: number; windowMs: number; maxKeys?: number }) {
+    this.userLimit = positive(options.perUser, "perUser");
+    this.tenantLimit = positive(options.perTenant, "perTenant");
+    this.users = new Windows(options.windowMs, options.maxKeys);
+    this.tenants = new Windows(options.windowMs, options.maxKeys);
+  }
+  usage(account: AIAccount) {
+    return {
+      user: this.users.peek(userKey(account))?.spent ?? 0,
+      tenant: this.tenants.peek(account.tenant)?.spent ?? 0,
+    };
+  }
+  priced(prices: ModelPrices): AIBudget {
+    const input = count(prices.input);
+    const output = count(prices.output);
+    positive(input + output, "prices");
+    const cost = (usage: TokenUsage) => {
+      total(usage);
+      return count(input * usage.input + output * usage.output);
+    };
+    return {
+      reserve: (account, estimate) => {
+        const held = cost(estimate);
+        const user = this.users.get(userKey(account), () => ({ spent: 0 }));
+        const tenant = this.tenants.get(account.tenant, () => ({ spent: 0 }));
+        if (held > this.userLimit - user.spent) throw new BudgetExceeded("user spend");
+        if (held > this.tenantLimit - tenant.spent) throw new BudgetExceeded("tenant spend");
+        user.spent += held;
+        tenant.spent += held;
+        let settled = false;
+        return (actual) => {
+          if (settled) throw new Error("Usage already settled");
+          const delta = cost(actual) - held;
+          user.spent += delta;
+          tenant.spent += delta;
+          settled = true;
+        };
+      },
+    };
+  }
+}
