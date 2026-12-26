@@ -70,7 +70,7 @@ See the [integration guide](docs/features/transports.md) for setup and limitatio
 - [x] 66. **Calendar quotas** — Support daily, weekly and monthly reset boundaries.
 - [x] 67. **Quota rollover** — Carry eligible unused credits into the next period.
 - [x] 68. **Overage policies** — Define what happens when included usage runs out.
-- [ ] 69. **Usage webhooks** — Notify applications at configured usage thresholds.
+- [x] 69. **Usage webhooks** — Notify applications at configured usage thresholds.
 - [ ] 70. **Tenant isolation** — Prevent one tenant from consuming another tenant's reserved capacity.
 
 ## 1.6.0 · Policy management

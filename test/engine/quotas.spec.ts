@@ -1,5 +1,5 @@
-import { vi, expect, it } from "vite-plus/test";
 import {
+  UsageWebhook,
   hierarchicalQuotas,
   QuotaLedger,
   QuotaGuard,
@@ -7,6 +7,10 @@ import {
   UsageMeter,
   spendCredits,
 } from "../../src/index.js";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { once } from "node:events";
+import { vi, expect, it } from "vite-plus/test";
 import type { QuotaRule } from "../../src/index.js";
 import type { ExecutionContext } from "@nestjs/common";
 
@@ -150,4 +154,40 @@ it("meters only newly incurred excess and enforces the hard stop atomically", ()
   expect(() =>
     new QuotaLedger().consume(subject, [{ ...extra, overage: { mode: "deny" } }], 3),
   ).toThrow("user");
+});
+
+it("posts each threshold crossing once and isolates failed deliveries", async () => {
+  const events: string[] = [];
+  const server = createServer((req, res) => {
+    let body = "";
+    req.on("data", (chunk) => {
+      body += chunk;
+    });
+    req.on("end", () => {
+      events.push(body);
+      res.writeHead(events.length === 1 ? 204 : 500);
+      res.end();
+    });
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  try {
+    const hook = new UsageWebhook(
+      `http://127.0.0.1:${(server.address() as AddressInfo).port}/usage`,
+      { user: [2, 2, 4] },
+    );
+    const ledger = new QuotaLedger(10, new UsageMeter(10, hook));
+    const charge = (units: number) => ledger.consume(subject, [{ ...rules[0], limit: 6 }], units);
+    charge(1);
+    charge(3);
+    charge(1);
+    expect(() => charge(2)).toThrow("user");
+    await hook.flush();
+    expect(events.map((e) => JSON.parse(e).threshold).sort()).toEqual([2, 4]);
+    expect(events.join("")).not.toContain("public-id");
+    expect(hook.failures).toBe(1);
+    expect(() => new UsageWebhook("http://example.org", {})).toThrow("HTTPS");
+  } finally {
+    server.close();
+  }
 });

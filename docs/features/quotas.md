@@ -56,3 +56,16 @@ Set `rollover: 20` to carry up to 20 unused base units into the next period. Omi
 ## Overage policies
 
 The default and `overage: { mode: "deny" }` reject excess consumption. To accept a bounded amount beyond the included balance, set `overage: { mode: "allow", maxUnits: 50 }`. The ceiling includes carried units plus the extra allowance. `overage` on a usage row is cumulative. `chargedOverage` covers only this reservation. The credit balance stops at zero. No payment is collected. Rejecting a reservation above the ceiling leaves all counters unchanged.
+
+
+## Usage webhooks
+
+```ts
+import { UsageWebhook, UsageMeter, QuotaLedger } from "@usex/nest-shield";
+const notifications = new UsageWebhook("https://billing.example.org/usage", { tenant: [400, 500] });
+export const quotas = new QuotaLedger(10_000, new UsageMeter(1000, notifications));
+```
+
+Thresholds are absolute units keyed by rule ID. A successful charge across multiple levels sends one JSON POST per newly reached level. The body contains `at`, `threshold`, the `quota` row, and supplied organization, team, tenant and user IDs under `subject`. Delivery is unordered, asynchronous and best effort. A failure never reverses admission. No redirects or retries. Use only a trusted server-configured HTTPS endpoint (loopback HTTP at 127.0.0.1 is allowed for local tests). Protect the destination on your network. This sender does not sign events.
+
+Timeout and in-flight capacity default to 3000 ms and 100 requests, configurable via the third and fourth arguments. Monitor `notifications.failures` for network errors, unsuccessful responses and dropped events. Await `notifications.flush()` during graceful shutdown after stopping new traffic.
