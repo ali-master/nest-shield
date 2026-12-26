@@ -3,6 +3,7 @@
   "fastify": {"entries":["fastify"],"dependencies":[],"symbol":"fastifyProtection"},
   "hono": {"entries":["hono"],"dependencies":[],"symbol":"honoProtection"},
   "elysia": {"entries":["elysia"],"dependencies":[],"symbol":"elysiaProtection"},
+  "edge": {"entries":["edge"],"dependencies":[],"symbol":"edgeProtection"},
   "plugin-sdk": {
     "entries": ["plugin-sdk"],
     "dependencies": []
