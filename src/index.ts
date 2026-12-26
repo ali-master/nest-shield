@@ -239,3 +239,4 @@ export * from "./engine/valkey-state.js";
 export * from "./engine/redis-functions.js";
 export * from "./engine/capabilities.js";
 export * from "./engine/online-migration.js";
+export * from "./engine/local-block.js";

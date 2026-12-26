@@ -204,3 +204,4 @@ export * from "./valkey-state.js";
 export * from "./redis-functions.js";
 export * from "./capabilities.js";
 export * from "./online-migration.js";
+export * from "./local-block.js";
