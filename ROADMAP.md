@@ -254,7 +254,7 @@ Critical priority.
 - [x] 105. **GCRA Algorithm** — Control request spacing with a theoretical arrival time.
 - [x] 106. **Composite Rate Limiting** — Combine multiple algorithms for one endpoint.
 - [x] 107. **Response-Based Charging** — Calculate cost from response status, size or duration.
-- [ ] 108. **Quota Borrowing** — Lend unused tenant allowances within configured limits.
+- [x] 108. **Quota Borrowing** — Lend unused tenant allowances within configured limits.
 
 ## 2.9.0 · Reliable delivery and persistence · Planned
 

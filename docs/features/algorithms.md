@@ -31,3 +31,7 @@ Combine distinct instances with `new CompositeRateLimit(new TokenBucket(10, 1, 1
 ## Response-Based Charging
 
 Use `new ResponseCharger(r => r.status >= 500 ? 0 : Math.ceil(r.bytes / 1024), (key, units) => budget.consume(key, units))`. At response completion await `record(key, {status, bytes, durationMs})` once with server measurements. Return zero for exempt responses. The post callback may be asynchronous. Handle errors in the completion listener and record rejected charges for reconciliation. Post-response accounting cannot revoke an already sent response. Reserve an upper bound before expensive work when strict admission is needed.
+
+## Quota Borrowing
+
+Initialize `new QuotaBorrowing({a:{limit:100,lend:20,borrow:0}, b:{limit:50,lend:0,borrow:10}}, 60000)`. Call consume with a trusted tenant ID and units. A tenant can spend its own allowance plus at most its borrowing cap. Every donor retains at least limit minus lend. Accepted loans reduce remaining shared capacity until the common window resets. The returned borrowed value is cumulative. This process-local allocator uses fixed tenant membership.
