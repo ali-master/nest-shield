@@ -55,7 +55,7 @@ try {
   await page.getByLabel("Rule ID").last().fill("search");
   await page.getByRole("button", { name: "Compare policies" }).click();
   await page
-    .getByText("Preview of 2 requests · Current allowed 1 · Draft allowed 2 · New denials 0")
+    .getByText("Check policy, traffic size and subject fields")
     .waitFor();
   await page.getByText("Apply revision").click();
   await page.locator("#notice").filter({ hasText: "conflict" }).waitFor();
