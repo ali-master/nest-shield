@@ -69,6 +69,22 @@ export interface ICircuitBreakerConfig {
   warmUpCallVolume?: number;
 }
 
+/** Server-side outcome of one rate-limit check, before any response-based refund. */
+export interface IRateLimitDecision {
+  policy?: string;
+  mode: "enforce" | "shadow";
+  allowed: boolean;
+  /** Null when the counter could not be evaluated. */
+  wouldBlock: boolean | null;
+  reason: "WITHIN_LIMIT" | "RATE_LIMIT_EXCEEDED" | "IP_BLOCKED" | "INVALID_COST" | "STORAGE_ERROR";
+  limit: number;
+  cost?: number;
+  consumed?: number;
+  remaining?: number;
+  reset?: number;
+  retryAfter?: number;
+}
+
 export interface IRateLimitConfig {
   enabled: boolean;
   points: number;
@@ -76,7 +92,10 @@ export interface IRateLimitConfig {
   /** Positive safe integer per request. Defaults to one. */
   cost?: number | ((context: IProtectionContext) => number);
   /** Shadow evaluates an isolated quota without enforcing it. */
-  mode?: "enforce" | "shadow";
+  mode?: IRateLimitDecision["mode"];
+  /** Diagnostic label only. Does not change the counter key. */
+  policy?: string;
+  onDecision?: (decision: Readonly<IRateLimitDecision>) => void | Promise<void>;
   blockDuration?: number;
   keyGenerator?: (context: any) => string;
   skipSuccessfulRequests?: boolean;

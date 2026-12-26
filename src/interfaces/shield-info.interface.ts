@@ -4,7 +4,10 @@
  * that are attached to requests and used in decorators throughout the application.
  */
 
+import type { IRateLimitDecision } from "./shield-config.interface.js";
+
 export interface IRateLimitInfo {
+  decision?: IRateLimitDecision;
   limit: number;
   remaining: number;
   reset: number;

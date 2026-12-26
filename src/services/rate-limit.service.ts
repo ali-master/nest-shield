@@ -4,6 +4,7 @@ import type { RateLimiterAbstract } from "rate-limiter-flexible";
 import type {
   IStorageAdapter,
   IRateLimitConfig,
+  IRateLimitDecision,
   IProtectionResult,
   IProtectionContext,
 } from "../interfaces/shield-config.interface.js";
@@ -51,20 +52,35 @@ export class RateLimitService {
       return { allowed: true };
     }
 
-    const { mode = "enforce", points: limit } = mergedConfig;
+    const { mode = "enforce", policy, points: limit, onDecision } = mergedConfig;
     const shadow = mode === "shadow";
     const limiter = this.getLimiter(mergedConfig);
     const labels = { path: context.path, method: context.method };
+    const report = (outcome: Omit<IRateLimitDecision, "mode" | "policy" | "limit">) => {
+      const decision = { mode, policy, limit, ...outcome };
+      if (onDecision) {
+        const failed = () => this.metricsService.increment("rate_limit_observer_error");
+        try {
+          void Promise.resolve(onDecision({ ...decision })).catch(failed);
+        } catch {
+          failed();
+        }
+      }
+      return decision;
+    };
+
     // Manual blocks apply independently of the quota being evaluated.
     let blocked;
     try {
       blocked = await this.getBlockLimiter().get(context.ip);
     } catch {
+      report({ allowed: false, wouldBlock: null, reason: "STORAGE_ERROR" });
       this.metricsService.increment("rate_limit_error", 1, labels);
       throw new ServiceUnavailableException("Rate limit storage unavailable");
     }
     if (blocked && blocked.msBeforeNext > 0) {
       const retryAfter = Math.max(1, Math.ceil(blocked.msBeforeNext / 1000));
+      report({ allowed: false, wouldBlock: true, reason: "IP_BLOCKED", retryAfter });
       throw new RateLimitException("IP address is blocked", retryAfter);
     }
 
@@ -74,6 +90,7 @@ export class RateLimitService {
       cost = typeof configured === "function" ? configured(context) : configured;
       if (!Number.isSafeInteger(cost) || cost <= 0) throw new RangeError();
     } catch {
+      report({ allowed: shadow, wouldBlock: null, reason: "INVALID_COST" });
       this.metricsService.increment("rate_limit_invalid_cost", 1, labels);
       if (shadow) return { allowed: true };
       throw new ServiceUnavailableException("Invalid rate limit cost");
@@ -87,6 +104,7 @@ export class RateLimitService {
       res = await limiter.consume(key, cost);
     } catch (error) {
       if (!(error instanceof RateLimiterRes)) {
+        report({ allowed: shadow, wouldBlock: null, reason: "STORAGE_ERROR", cost });
         this.metricsService.increment(
           shadow ? "rate_limit_shadow_error" : "rate_limit_error",
           1,
@@ -102,6 +120,16 @@ export class RateLimitService {
     const remaining = Math.max(0, res.remainingPoints);
     const reset = Date.now() + res.msBeforeNext;
     const retryAfter = Math.ceil(res.msBeforeNext / 1000);
+    const decision = report({
+      allowed: shadow || !wouldBlock,
+      wouldBlock,
+      reason: wouldBlock ? "RATE_LIMIT_EXCEEDED" : "WITHIN_LIMIT",
+      cost,
+      consumed: res.consumedPoints,
+      remaining,
+      reset,
+      ...(wouldBlock && { retryAfter }),
+    });
     if (wouldBlock) {
       this.metricsService.increment(
         shadow ? "rate_limit_shadow_would_block" : "rate_limit_exceeded",
@@ -147,6 +175,7 @@ export class RateLimitService {
         limit,
         remaining,
         reset,
+        decision,
         ...(!shadow && { headers: this.generateHeaders(mergedConfig, remaining, reset) }),
       },
     };
