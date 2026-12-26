@@ -195,7 +195,7 @@ Make policies reproducible under test, then automate diagnosis, installation, li
 - [x] 81. **Shield Doctor** — Diagnose configuration and integration issues.
 - [x] 79. **NestShield CLI** — Generate configuration and inspect projects.
 - [x] 80. **NestJS schematics** — Support setup through nest add.
-- [ ] 87. **ESLint plugin** — Detect incorrect decorator usage.
+- [x] 87. **ESLint plugin** — Detect incorrect decorator usage.
 - [ ] 88. **Migration assistant** — Help migrate from @nestjs/throttler.
 
 The previous roadmap also tracked advanced ML anomaly detection, Terraform modules and multi-cloud deployment. These remain separate workstreams outside the 90 feature IDs.

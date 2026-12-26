@@ -50,3 +50,17 @@ init creates nestshield.json with a 100 per minute user quota and refuses to rep
 Run `nest add @usex/nest-shield` from the Nest project root. With the package already installed use `nest add @usex/nest-shield --skip-install`. The nest-add schematic reads the configured sourceRoot (default src), patches a named exported AppModule with literal @Module metadata and creates nestshield.json if absent. Existing imports and policy files are preserved.
 
 Registration starts with global.enabled set to false so installation cannot immediately block traffic. Install the integration peers listed by doctor, review defaults and enable protection explicitly. The JSON file is a policy template for a separate PolicyGuard. Dynamic imports metadata, aliased modules or alternative bootstrap layouts require manual setup.
+
+## ESLint plugin
+
+Register the plugin in an ESLint flat configuration that already parses TypeScript decorators.
+
+```js
+import shield from "@usex/nest-shield/eslint";
+export default [{
+  plugins: { shield },
+  rules: { "shield/valid-decorators": "error" }
+}];
+```
+
+The rule follows named imports and aliases from the main and decorators entry points. It checks literal RateLimit points, duration and cost, Timeout bounds and BypassShield arguments. Zero points is valid. Dynamic values, namespace imports and re-exports require runtime validation. ESLint and a decorator-aware parser belong in the consuming project's development dependencies.
