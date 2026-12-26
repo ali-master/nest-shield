@@ -556,7 +556,7 @@ High priority.
 - [x] 253. **Valkey Native Support** — Verify native Valkey compatibility.
 - [x] 254. **Redis Functions Backend** — Execute high volume operations with Redis Functions.
 - [x] 255. **Storage Capability Negotiation** — Discover backend atomicity and supported operations.
-- [ ] 256. **Online Storage Migration** — Migrate state gradually with consistency checks.
+- [x] 256. **Online Storage Migration** — Migrate state gradually with consistency checks.
 - [ ] 257. **Local Quota Allocation** — Assign replicas blocks of shared quota to reduce round trips.
 - [ ] 258. **Regional Escrow Quotas** — Partition budgets across regions for bounded disconnected operation.
 

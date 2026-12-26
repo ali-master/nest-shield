@@ -31,3 +31,9 @@ Install shieldFunctions with FUNCTION LOAD on each primary during deployment. Us
 Call negotiateState(state, requiredKeys) during bootstrap. The probe exercises a multi-key transaction with expiring writes, read-back and cleanup. Atomicity is a requirement of AtomicState, not proven by a successful probe. Fail startup if required operations are unavailable.
 
 [Executable example](../../test/engine/capabilities.spec.ts)
+
+## 256. Online Storage Migration
+
+Fence writes for one partition while other partitions serve traffic. Pass explicit keys and a function recovering the absolute expiry from each stored value. migratePartition copies, verifies both sides and calls cutover under your fence. On conflict keep the old route. Source rows remain for rollback. Externally stored TTLs require an expiry inventory.
+
+[Executable example](../../test/engine/online-migration.spec.ts)
