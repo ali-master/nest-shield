@@ -119,3 +119,4 @@ export * from "./poison.js";
 export * from "./backlog.js";
 export * from "./producer.js";
 export * from "./priority-events.js";
+export * from "./gateway.js";
