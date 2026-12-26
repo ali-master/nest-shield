@@ -68,7 +68,8 @@
     "@opentelemetry/api": "^1.9.0",
     "zod": "^4.6.7",
     "yaml": "^2.9.1",
-    "@babel/parser": "^8.1.9"
+    "@babel/parser": "^8.1.9",
+    "vscode-languageserver": "^9.0.1"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
@@ -117,7 +118,8 @@
     "ajv": "^8.20.0"
   },
   "bin": {
-    "nestshield": "dist/tooling/cli.js"
+    "nestshield": "dist/tooling/cli.js",
+    "nestshield-lsp": "dist/tooling/policy-server.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
