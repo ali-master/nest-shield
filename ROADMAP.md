@@ -420,7 +420,7 @@ Strategic priority.
 - [x] 187. **Official Plugin SDK** — Define contracts for adapters, detectors, policies and integrations.
 - [x] 188. **Centralized Control Plane** — Manage multiple services and environments in a central dashboard.
 - [x] 189. **Multi-Environment Management** — Promote policies across development, staging and production.
-- [ ] 190. **Multi-Region Protection** — Coordinate quotas and capacity across regions.
+- [x] 190. **Multi-Region Protection** — Coordinate quotas and capacity across regions.
 
 
 ## Release process

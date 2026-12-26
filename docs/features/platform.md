@@ -33,3 +33,7 @@ Open /shield/control. Choose a target, enter an unused positive revision number 
 ## Multi-Environment Management
 
 Construct `new EnvironmentPipeline([dev, staging, production])` from ordered PolicyChannels for one service. From an authorized promotion worker call `promote("orders-dev", "orders-staging", sourceGeneration, targetVersion, actor)` using repository names. This snapshots the selected source and writes a new immutable draft only in the next environment. Record the returned provenance. A subsequent source change does not alter the draft. Require independent target review and explicit publication.
+
+## Multi-Region Protection
+
+Instantiate `new RegionalProtection(state, "east", limits)` in each region. Use one dedicated Redis namespace per service, one authoritative writable backend and identical global limits. Call `run(tenant, units, signal => task(signal))`. The two slot limits apply service-wide and per region. Unit windows are per tenant globally and per tenant within a region. Quota charges are atomic and retained on task failure. Storage errors deny admission. Set leaseMs above normal inter-region latency and stop work on abort. This design trades partition availability for shared coordination. It does not merge divergent Redis primaries.
