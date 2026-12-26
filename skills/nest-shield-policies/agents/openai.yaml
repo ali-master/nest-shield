@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestShield Policy Management"
+  short_description: "Validate, simulate and safely roll out policies"
+  default_prompt: "Use $nest-shield-policies to stage a candidate policy and verify its rollback path."
