@@ -20,3 +20,9 @@ await ledger.consume({ tenant: "acme", user: "42" }, [
 ```
 
 Pass this ledger to QuotaGuard in Nest or await consume directly. Rules use the local ledger's calendar, rollover, overage and weighted accounting. A rejection charges nothing and throws BudgetExceeded. Server time and atomic compare-and-set keep all counters in a namespace on one Redis slot. Use separate namespaces for independent workloads. Configure no eviction, persistence and client timeouts. Redis failover can lose unreplicated writes. A lost acknowledgement leaves the outcome uncertain, so avoid blind retries. Redis errors and repeated contention raise StorageUnavailable. The default local APIs remain synchronous. Set SHIELD_TEST_REDIS_PORT to run the two-client integration tests.
+
+## Distributed Idempotency
+
+Use `new DistributedIdempotency<Result>(state, 60000, 30000)` and await `execute(scope, key, fingerprint, work)`. Bind scope to an authenticated principal and operation. Generate the fingerprint server-side from the full command. Successful plain JSON results remain available for the first duration. Concurrent duplicates raise BudgetExceeded, and mismatched fingerprints fail.
+
+The second duration is the ownership timeout. Choose it longer than the operation deadline. An exception leaves the reservation until timeout because a side effect may already have occurred. A late worker cannot overwrite another owner's result. Expiry or a failover can permit another execution. Use a business-level unique constraint for irreversible writes and avoid caching secrets.
