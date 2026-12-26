@@ -1,6 +1,6 @@
 set -eu
 npm run build
-box=$(docker run --network none --rm -d redis:8-alpine redis-server --save '' --repl-diskless-sync-delay 0)
+box=$(docker run --network none --rm -d redis:7.4-alpine redis-server --save '' --repl-diskless-sync-delay 0)
 trap 'docker stop "$box" >/dev/null' EXIT
 docker exec -i "$box" sh <<'SH'
 set -eu
