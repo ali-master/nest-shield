@@ -482,7 +482,7 @@ Critical priority.
 - [x] 209. **Distributed Request Coalescing** — Combine equivalent requests across servers.
 - [x] 210. **Clock Skew Compensation** — Handle server clock differences in time-based controls.
 
-## 3.3.0 · Production Reliability · Planned
+## 3.3.0 · Production Reliability · Unreleased
 
 Critical priority.
 
