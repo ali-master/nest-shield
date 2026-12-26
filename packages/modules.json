@@ -10,6 +10,7 @@
     "dependencies": [
       "zod",
       "yaml",
+      "ipaddr.js",
       "rate-limiter-flexible",
       "@opentelemetry/api"
     ]

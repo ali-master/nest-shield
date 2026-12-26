@@ -166,3 +166,4 @@ export * from "./kill-switch.js";
 export * from "./retry-header.js";
 export * from "./breaker-partition.js";
 export * from "./queue-timeout.js";
+export * from "./trusted-proxy.js";
