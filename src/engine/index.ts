@@ -25,3 +25,4 @@ export * from "./risk.js";
 export * from "./concurrency.js";
 export * from "./fair-queue.js";
 export * from "./backpressure.js";
+export * from "./burst.js";
