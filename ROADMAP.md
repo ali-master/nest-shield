@@ -190,7 +190,7 @@ Make policies reproducible under test, then automate diagnosis, installation, li
 
 - [x] 83. **Policy testing kit** — Provide deterministic clocks and traffic fixtures.
 - [x] 84. **Chaos engineering** — Simulate controlled dependency failures in tests.
-- [ ] 85. **Traffic replay** — Evaluate sanitized request traces against proposed policies.
+- [x] 85. **Traffic replay** — Evaluate sanitized request traces against proposed policies.
 - [ ] 86. **Benchmark suite** — Measure overhead by protection mechanism.
 - [ ] 81. **Shield Doctor** — Diagnose configuration and integration issues.
 - [ ] 79. **NestShield CLI** — Generate configuration and inspect projects.

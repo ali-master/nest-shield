@@ -13,3 +13,9 @@ The fixture owns a PolicyBook, QuotaLedger and PolicyRuntime. Revisions, overrid
 In a test create `const invoke = faultSequence([{error: new Error("offline")}, {delayMs: 25}, {}])`. Replace the test dependency call with `await invoke(() => fakeStore.read(), signal)`. Each invocation claims one step before waiting. A delay precedes its optional error. Failed steps never call the dependency. Exhausted plans pass through.
 
 Delays use real Node timers and honor both caller and enclosing Shield cancellation. An already aborted call consumes no step. The dependency controls cancellation once it starts. Keep this helper scoped to isolated test doubles.
+
+## Traffic replay
+
+Use `replayTraffic(current, candidate, [{at: 1000, subject: {user: 1}, units: 2}])` with two PolicyDocuments. Replace every identity with a stable, synthetic nonnegative integer before exporting. Use one mapping per dimension across the trace. Raw strings, extra fields, negative timestamps, decreasing time, invalid units and traces over 100,000 rows are rejected.
+
+Both policies start with empty isolated ledgers. Equal timestamps preserve input order. Each output contains only at, current and candidate admission booleans and changed. Existing usage and external overrides are excluded. Use millisecond epoch timestamps when calendar boundaries matter.
