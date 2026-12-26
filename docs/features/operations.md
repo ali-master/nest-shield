@@ -7,3 +7,9 @@ Measure reliability, inspect decisions, investigate correlated failures and esti
 For optional traffic call `const adjusted = applyErrorBudget(baseRule, 0.99, requests, errors, 10)` before evaluating quotas. Supply integer counts from the same external SLO window and the original QuotaRule each time. The objective must be strictly between zero and one. Errors should exclude expected admission rejections to avoid a feedback loop.
 
 The remaining fraction falls from 1 to 0 as failures reach requests × (1 − objective). The returned rule scales the original limit linearly down to the positive floor (default 1), rounding down. An empty window uses full capacity. Recompute from fresh samples to recover. Existing charges stay in the ledger.
+
+## Traffic heatmap
+
+Render `trafficHeatmap([{ route: "Orders.list", at: 1000 }], 2000, 1000, 2)` in a trusted operations view. It returns an HTML table with escaped labels, numeric counts and shared blue shading relative to the busiest cell. Column headers show bucket start timestamps in milliseconds. Use handler names or route templates instead of raw URLs.
+
+Pass an iterable over the desired window. Times run from end − widthMs × columns inclusive to end exclusive. Defaults are 12 one-minute buckets. At most 500 distinct routes and 256 columns are accepted. Counts stay readable if inline styles are disabled.
