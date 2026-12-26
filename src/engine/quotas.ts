@@ -35,7 +35,10 @@ function quotaKey(rule: QuotaRule, subject: QuotaSubject) {
 /** A synchronous reservation commits every matching counter or none of them. */
 export class QuotaLedger {
   private readonly counters = new Map<string, QuotaUsage>();
-  constructor(private readonly maxKeys = 10000) {
+  constructor(
+    private readonly maxKeys = 10000,
+    private readonly meter?: UsageMeter,
+  ) {
     positive(maxKeys, "maxKeys");
   }
 
@@ -67,7 +70,9 @@ export class QuotaLedger {
       if (this.counters.size + added > this.maxKeys) throw new BudgetExceeded("capacity");
     }
     for (const [key, row] of pending) this.counters.set(key, row);
-    return Array.from(pending.values(), (row) => ({ ...row }));
+    const result = Array.from(pending.values(), (row) => ({ ...row }));
+    this.meter?.record(now, subject, units, result);
+    return result;
   }
 }
 export function hierarchicalQuotas(
@@ -90,4 +95,37 @@ export function subscriptionQuotas(
   if (!Object.hasOwn(plans, identity(plan)) || !plans[plan].length)
     throw new BudgetExceeded("unknown subscription");
   return plans[plan].map((rule) => ({ ...rule, by: [...rule.by] }));
+}
+export interface UsageRecord {
+  at: number;
+  subject: QuotaSubject;
+  units: number;
+  quotas: QuotaUsage[];
+}
+
+export class UsageMeter {
+  private readonly history = new Map<number, UsageRecord>();
+  private sequence = 0;
+  constructor(private readonly capacity = 1000) {
+    positive(capacity, "capacity");
+  }
+
+  record(at: number, subject: QuotaSubject, units: number, quotas: QuotaUsage[]) {
+    const { organization, team, tenant, user, apiKey } = subject;
+    this.history.set(++this.sequence, {
+      at,
+      subject: { organization, team, tenant, user, apiKey },
+      units,
+      quotas: quotas.map((row) => ({ ...row })),
+    });
+    this.history.delete(this.sequence - this.capacity);
+  }
+
+  snapshot(
+    filter: Pick<QuotaSubject, "tenant" | "organization" | "user" | "team" | "apiKey"> = {},
+  ) {
+    return Array.from(this.history.values())
+      .filter((row) => Object.entries(filter).every(([key, value]) => row.subject[key] === value))
+      .map((row) => structuredClone(row));
+  }
 }
