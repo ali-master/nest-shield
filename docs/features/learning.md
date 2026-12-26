@@ -9,3 +9,7 @@ Feed `baselines.observe(routeTemplate, requests)` once per equal-length interval
 ## Seasonal Traffic Policies
 
 Feed hourly counts to `learn(route, utcMillis, count)`. Retrieve a candidate with `limit(route, at, fallback)`. After warmup, hour-of-week overrides weekday and hour-of-day. Each bucket uses mean plus one deviation rounded up. Reserve up to 199 buckets per route. Clamp suggestions to deployment capacity.
+
+## Automatic Policy Recommendations
+
+Pass an ordinary traffic summary to `recommendLimit(baseline, 10, 500)`. The first 29 samples yield no suggestion by default. The heuristic rounds mean plus two standard deviations up and applies operator bounds. A constrained result signals insufficient headroom. Simulate on held-out traffic before publishing.
