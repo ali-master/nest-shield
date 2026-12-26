@@ -196,3 +196,4 @@ export * from "./impact.js";
 export * from "./false-positives.js";
 export * from "./burn-rate.js";
 export * from "./overhead.js";
+export * from "./incident-replay.js";
