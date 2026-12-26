@@ -40,3 +40,10 @@ Call `policyConflicts(document)` before activation. Each issue reports `kind` (`
 ## Inheriting policies
 
 Supply module defaults through the singleton `QuotaGuard` resolver. Apply `@QuotaPolicy({ rules: [...] })` to a controller or method. The guard composes module, controller and then method layers. Later layers replace an entire rule with the same ID in its original position. New IDs append. Unrelated parent rules remain active. Use `composePolicy(modulePolicy, controllerPolicy, methodPolicy)` for the same behavior outside Nest. Each layer and the merged result must validate. Decorators alone do not install the guard.
+
+
+## Remote configuration
+
+Call `await refreshPolicy(book, trustedUrl, { Authorization: token }, signal)` on your own schedule. Only the book and endpoint are required. Use a fixed operator-controlled HTTPS endpoint. Loopback HTTP at 127.0.0.1 is allowed for development. Redirects are rejected. The loader accepts UTF-8 JSON up to 256 KiB and times out after five seconds.
+
+Failures reject the promise. Keep serving the last good version, log a sanitized error and retry on your schedule. Updates that race a publication are rejected. Identical validated documents preserve the current revision. A different valid document publishes a revision and cancels a staged canary. The endpoint must enforce the desired publication order.

@@ -1,4 +1,5 @@
 import {
+  refreshPolicy,
   composePolicy,
   QuotaGuard,
   QuotaPolicy,
@@ -8,6 +9,9 @@ import {
   UsageMeter,
   PolicyBook,
 } from "../../src/index.js";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { once } from "node:events";
 import { ExecutionContextHost } from "@nestjs/core/helpers/execution-context-host.js";
 import { expect, it } from "vite-plus/test";
 import type { PolicyDocument } from "../../src/index.js";
@@ -110,4 +114,32 @@ it("inherits module rules and replaces individual rules by ID on classes and met
   expect(() => composePolicy(tenant, { rules: [{ ...tenant.rules[0], id: "other" }] })).toThrow(
     "scope",
   );
+});
+
+it("retains the last good revision on invalid, oversized, stale or failed HTTP updates", async () => {
+  const book = new PolicyBook(policy(1));
+  const server = createServer((req, res) => {
+    if (req.url === "/stale") book.publish(policy(9));
+    if (req.url === "/error") res.writeHead(503);
+    res.end(
+      req.url === "/big" ? " ".repeat(262145) : JSON.stringify(policy(req.url === "/bad" ? 0 : 2)),
+    );
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const update = (path: string) =>
+    refreshPolicy(book, `http://127.0.0.1:${(server.address() as AddressInfo).port}/${path}`);
+  try {
+    expect((await update("ok")).version).toBe(2);
+    expect((await update("ok")).version).toBe(2);
+    await expect(update("bad")).rejects.toThrow("too_small");
+    await expect(update("error")).rejects.toThrow("503");
+    await expect(update("big")).rejects.toThrow("too large");
+    expect(book.current.policy).toEqual(policy(2));
+    await expect(update("stale")).rejects.toThrow("Stale");
+    expect(book.current.policy).toEqual(policy(9));
+    await expect(refreshPolicy(book, "http://example.org")).rejects.toThrow("HTTPS");
+  } finally {
+    server.close();
+  }
 });
