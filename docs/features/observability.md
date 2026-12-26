@@ -98,3 +98,26 @@ Omit `global.audit` to disable collection. An empty object enables the defaults 
 - A `decision` contains the handler, outcome, reason and optional rejection status described in the tracing section. Bypasses are included. Tracing is optional.
 - A `policy` contains the configuration category, action and an internal record ID. Unknown ID formats become `[redacted]`. No configuration payload is copied. The monitoring module's `ConfigurationService` produces these events on stored changes, including imports. Changes to stored records do not automatically replace the guard's startup configuration.
 - The history belongs to one Nest application instance, expires in memory and clears on shutdown. It provides operational visibility only. For durable or cross-replica audit requirements, use a protected external recording system. Restrict access to snapshots and review independent application logs separately.
+
+## Swagger integration
+
+Configure the global prefix and versioning first. Apply the helper to the generated document before serving it. The playground uses the same sequence.
+
+```ts
+import type { INestApplication } from "@nestjs/common";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { applyShieldSwagger } from "@usex/nest-shield";
+
+export function setupDocs(app: INestApplication) {
+  const builder = new DocumentBuilder().setTitle("Books").setVersion("1");
+  const document = SwaggerModule.createDocument(app, builder.build());
+  SwaggerModule.setup("docs", app, applyShieldSwagger(app, document));
+}
+```
+
+The helper updates and returns the same OpenAPI object. Repeated calls are safe. It matches HTTP verbs and paths, including URI versions and ordinary `:id` parameters. Keep the same global prefix in Swagger and Nest. Hidden operations and unmatched paths (for example rewritten wildcard templates) stay untouched.
+
+- Enforced rate limits and throttling add integer `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers to documented 2xx responses. Throttling can also supply `Retry-After` on success.
+- Both add a possible 429 with `Retry-After` in seconds. A shadow rate limit alone adds no quota headers or 429.
+- Routes with an enabled policy document a possible 503, including dependency failures. Globally disabled, explicitly bypassed, statically excluded and unprotected routes are skipped. Request-dependent routes describe possible responses when the policy applies.
+- Existing descriptions, bodies, response references and headers (case-insensitive) take precedence. The helper does not dereference shared responses or publish policy values, custom headers or messages. Document custom exception filters and application-specific responses separately.
