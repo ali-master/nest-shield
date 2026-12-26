@@ -13,3 +13,7 @@ Run `enforceMediaType(header, rawBody, {"application/json": jsonPayload})` befor
 ## Multipart Upload Protection
 
 Construct `new MultipartBudget({files:2,fields:8,fileBytes:4096,totalBytes:8192})` per request. At each file start, retain the returned `budget.file()` callback and call it on every chunk before writing. Call `field(Buffer.byteLength(value))` once per field. Abort the parser and remove partial files on rejection. Totals cover part payloads. Limit framing and headers at the HTTP layer.
+
+## Decompression Protection
+
+Call `await decodeBody(raw, "gzip", 1048576, 20)` before parsing. The decoder stops at the smaller of one MiB and twenty times the compressed length. Supports a single gzip, deflate or br encoding. Enforce an ingress cap on the compressed buffer and disable earlier automatic inflation. Reject malformed or oversized data without retrying.
