@@ -157,3 +157,21 @@ The JSON-serializable report includes a total and one count per status. Each Nes
 Inspect `method`, `path`, `handler` and `protections` alongside the status. The list shows configured policies even when bypassed. The flags `bypass`, `disabled`, `excluded`, `conditional` and `shadow` can overlap. For example, a shadow rate limit combined with an active overload check counts as protected. Method metadata takes precedence over controller metadata for each policy, with module defaults used for missing settings.
 
 This is a static inventory. It does not execute handlers, key or cost callbacks, or evaluate live requests. It excludes adapter-only routes, non-HTTP transports, priority rules and unrelated guards. Review conditional routes and intended bypasses separately. Keep the report internal because it lists route templates and handler names.
+
+## Verification
+
+Run the following checks from the repository root after installing workspace dependencies.
+
+```sh
+npm run build:all
+npm run typecheck:all
+npm run lint:all
+npm test
+npm run test:package
+```
+
+Set `SHIELD_TEST_REDIS_PORT` and `SHIELD_TEST_MEMCACHED_PORT` to dedicated local test instances to include distributed tests. Set `SHIELD_TEST_BUN=1` to repeat the isolated consumer checks with Bun installed.
+
+The test suite receives OTLP/HTTP on a local ephemeral port, checks redaction and expiry, compares the dashboard queries with exported series, and checks the OpenAPI and coverage helpers on real Nest applications. The package check installs a local tarball with each supported Nest major and one HTTP adapter at a time. It does not publish to npm.
+
+For a deployment check, trigger an allowed request followed by a quota rejection. Compare the guard outcomes in the trace and audit snapshot with the response status and headers. After Prometheus scrapes the service, select the same job in Grafana. Confirm the coverage report lists the expected policy for the route and review any bypasses.

@@ -21,6 +21,7 @@ Welcome to the NestShield documentation! This comprehensive guide will help you 
 - [**Examples**](./examples/index.md) - Real-world implementation examples
 
 #### Core Features
+- [**Observability and API documentation**](./features/observability.md) - Trace guard decisions, monitor quotas, audit policy changes, generate Swagger responses and inspect route coverage
 - [**Resilience policies**](./features/resilience.md) - Isolate dependencies, retry safely, cancel work and share authorized reads
 - [**Rate Limiting**](./features/rate-limiting.md) - Control request rates and prevent abuse
 - [**Throttling**](./features/throttling.md) - Manage request frequency

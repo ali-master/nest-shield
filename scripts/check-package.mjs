@@ -102,6 +102,8 @@ ${
     : 'import type { FastifyRequest as NativeRequest, FastifyReply as NativeResponse } from "fastify";'
 }
 import { AnomalyDetectionService as AdvancedAnomalyDetectionService } from "@usex/nest-shield/anomaly-detection";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { applyShieldSwagger, getShieldCoverage, ShieldAuditService } from "@usex/nest-shield";
 import { Bulkhead, Retry, RetryBudget, Timeout, Coalesce, getShieldSignal } from "@usex/nest-shield";
 import { ShieldModule, MonitoringModule, AnomalyDetectionModule, RateLimit, RateLimitService, DI_TOKENS } from "@usex/nest-shield";
 import { ${platform === "express" ? "ExpressAdapter" : "FastifyAdapter"} as ShieldAdapter } from "@usex/nest-shield/adapters";
@@ -148,12 +150,20 @@ class ProtectedController {
     adapter.send(response, { ip: adapter.getIp(request), cookies: adapter.getCookies(request) }, 202);
   }
 }
-@Module({ imports: [ShieldModule.forRoot(), MonitoringModule.forRoot(), AnomalyDetectionModule], controllers: [ProtectedController], providers: [Catalog] })
+@Module({ imports: [ShieldModule.forRoot({global: { enabled: true, audit: { maxEntries: 2 } }}), MonitoringModule.forRoot(), AnomalyDetectionModule], controllers: [ProtectedController], providers: [Catalog] })
 class AppModule {}
 const app = await NestFactory.create(AppModule, ${platform === "fastify" ? "new FastifyAdapter(), " : ""}{ logger: false });
 try {
   await app.listen(0, "127.0.0.1");
   const base = await app.getUrl();
+  const document = applyShieldSwagger(app, SwaggerModule.createDocument(app, new DocumentBuilder().build(), { include: [AppModule] }));
+  assert.ok(document.paths["/limited"].get?.responses["429"]);
+  assert.ok(document.paths["/limited"].get?.responses["503"]);
+  assert.equal(document.paths["/shadow"].get?.responses["429"], undefined);
+  const report = getShieldCoverage(app);
+  for (const [path, status] of [["/limited", "protected"], ["/shadow", "shadow"], ["/native", "unprotected"]]) {
+    assert.equal(report.routes.find(route => route.path === path && route.method === "GET")?.status, status);
+  }
   const catalog = app.get(Catalog);
   const read = () => catalog.read("tenant-1", "item");
   assert.deepEqual(await Promise.all([read(), read()]), [["tenant-1", "item"], ["tenant-1", "item"]]);
@@ -165,6 +175,9 @@ try {
   assert.deepEqual(statuses, [200, 200, 429]);
   assert.equal((await fetch(base + "/shadow")).status, 200);
   assert.deepEqual(observations, [true]);
+  const history = app.get(ShieldAuditService).snapshot();
+  assert.deepEqual(history.filter(e => e.kind === "decision").map(e => [e.outcome, e.reason]),
+    [["rejected", "rateLimit"], ["allowed", "shadow"]]);
   assert.equal(app.get(ProtectedController).limiter, app.get(DI_TOKENS.RATE_LIMIT_SERVICE));
   const native = await fetch(base + "/native", { headers: { cookie: "session=abc%3D" } });
   assert.equal(native.status, 202);

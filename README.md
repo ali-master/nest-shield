@@ -545,6 +545,12 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
+### 1.3.0 (unreleased)
+
+[Trace guard decisions and inspect HTTP coverage](./docs/features/observability.md) with an application-supplied OpenTelemetry tracer, a bounded audit log and two Grafana dashboards for [traffic](./dashboards/nestshield-traffic.json) and [recovery](./dashboards/nestshield-recovery.json).
+
+After configuring the Nest application, use `getShieldCoverage(app)` to review unprotected routes, explicit bypasses and shadow policies. Call `applyShieldSwagger(app, document)` before serving the generated OpenAPI document to describe quota headers and possible 429 and 503 responses. Both helpers are exported from `@usex/nest-shield`. Tracing and audit collection are opt-in.
+
 ### 1.2.0 (unreleased)
 
 [Protect asynchronous dependencies](./docs/features/resilience.md) with per-dependency bulkheads, bounded retries, shared retry budgets, cancellable deadlines and in-flight read coalescing.
