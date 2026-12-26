@@ -64,3 +64,9 @@ The window starts on the first reservation. Estimates count immediately. Missing
 Import redisTopology from the main package. Use `redisTopology({mode:"cluster",nodes:[{host,port}]})` or `redisTopology({mode:"sentinel",name:"shield",sentinels:[{host,port}]})`. Pass TLS, credentials and timeouts in the corresponding ioredis options. Await client.connect(), pass the client to RedisState, and disconnect on shutdown. Reads target primaries. Avoid automatic replay of ambiguous writes.
 
 The namespace occupies one cluster slot to support multi-key operations. Spread unrelated namespaces across slots. Run `bash scripts/check-redis-topology.sh` from the repository root with Docker for disposable primary promotions. The test allows replication to catch up before controlled failover. Abrupt primary loss may roll back recent changes.
+
+## Storage Failure Policies
+
+Wrap admission only, for example `await admitWithStorage({mode:"closed"}, key, () => ledger.consume(subject, rules))`. The primary result includes source and value. Only StorageUnavailable triggers fallback. Quota denials and application errors propagate. Map a closed outage to 503.
+
+For optional reads select open or emergency with a singleton WindowBudget. Record the returned source for monitoring. Supply the fourth units argument for weighted emergency charges. Emergency capacity is per process, so size it for the maximum replica count. Never bypass identity, replay, payment or locking checks.

@@ -239,7 +239,7 @@ Critical priority.
 - [x] 97. **Distributed AI Budget** — Reserve and settle token and cost budgets across workers.
 - [x] 98. **Distributed Lease Management** — Provide expiring leases with renewal and fencing tokens.
 - [x] 99. **Redis Cluster & Sentinel Support** — Route distributed operations through Cluster and Sentinel during failover.
-- [ ] 100. **Storage Failure Policies** — Select fail-open, fail-closed or emergency capacity per policy.
+- [x] 100. **Storage Failure Policies** — Select fail-open, fail-closed or emergency capacity per policy.
 
 ## 2.8.0 · Advanced rate limiting · Planned
 
