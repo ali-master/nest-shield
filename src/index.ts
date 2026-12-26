@@ -169,3 +169,4 @@ export * from "./engine/operator.js";
 export * from "./engine/policy-crd.js";
 export * from "./engine/hpa.js";
 export * from "./engine/keda.js";
+export * from "./engine/policy-action.js";

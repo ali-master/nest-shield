@@ -1,0 +1,25 @@
+name: Check NestShield policies
+description: Validate revisions and fail on new denials in sample traffic
+inputs:
+  baseline:
+    description: Current policy JSON
+    required: true
+  candidate:
+    description: Proposed policy JSON
+    required: true
+  traffic:
+    description: Sample requests JSON
+    required: true
+  fail-on-denial:
+    description: Reject a candidate that newly denies requests
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        BEFORE: ${{ inputs.baseline }}
+        AFTER: ${{ inputs.candidate }}
+        TRAFFIC: ${{ inputs.traffic }}
+        FAIL_ON_DENIAL: ${{ inputs.fail-on-denial }}
+      run: node --input-type=module < "$GITHUB_ACTION_PATH/check.mjs"
