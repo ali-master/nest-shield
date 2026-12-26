@@ -2,6 +2,28 @@
 
 Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
 
+## Apply two checks before work
+
+```js
+import { compileProtection, UnifiedRuntime, QuotaLedger, protectWork } from "@usex/nest-shield"
+
+const book = compileProtection({
+  rules: [{ id: "exports", by: ["tenant"], limit: 5, period: 60000 }]
+})
+const runtime = new UnifiedRuntime(book, new QuotaLedger())
+const stages = [
+  async (subject, next) => {
+    if (!subject.tenant) throw new Error("Missing tenant")
+    return next()
+  },
+  async (subject, next) => {
+    await runtime.admit(subject)
+    return next()
+  }
+]
+await protectWork({ tenant: "acme" }, stages, async () => "ready")
+```
+
 ## 191. Unified Policy Runtime
 
 Use `await new UnifiedRuntime(book, ledger).admit({ user }, units)` before work. Supply a QuotaLedger for one process or DistributedQuotaLedger for a shared namespace. The returned source identifies canary or override selection. Propagate storage failures separately from BudgetExceeded. Existing synchronous PolicyRuntime callers can migrate one route at a time.

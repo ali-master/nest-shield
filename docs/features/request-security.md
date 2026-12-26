@@ -2,6 +2,18 @@
 
 Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
 
+## Derive a key at ingress
+
+```js
+import { clientAddress, subnetKey, uniqueQuery, canonicalRequest } from "@usex/nest-shield"
+
+const ip = clientAddress("10.0.0.1", "192.0.2.3", ["10.0.0.1/32"])
+const query = "sort=asc&page=1"
+uniqueQuery(query)
+const key = JSON.stringify(["GET", subnetKey(ip), canonicalRequest("/orders?" + query, {})])
+if (!key.includes("192.0.2.0/24")) throw new Error("Unexpected network")
+```
+
 ## 219. Trusted Proxy Resolution
 
 Pass the socket peer, raw X-Forwarded-For and explicit proxy CIDRs to clientAddress. It walks right to left until the first untrusted peer and collapses mapped IPv4 addresses. Reject malformed trusted hops. Configure ingress to replace incoming forwarding headers. See [Express proxy guidance](https://expressjs.com/en/guide/behind-proxies.html).

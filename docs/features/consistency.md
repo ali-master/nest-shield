@@ -2,6 +2,25 @@
 
 Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
 
+## Apply two rates atomically
+
+Use a disposable local Redis instance and set SHIELD_TEST_REDIS_PORT.
+
+```js
+import { Redis } from "ioredis"
+import { RedisState, SharedBucket, SharedGcra, chargeTogether } from "@usex/nest-shield"
+
+const client = new Redis(Number(process.env.SHIELD_TEST_REDIS_PORT), "127.0.0.1")
+try {
+  const state = new RedisState(client, "example")
+  const burst = new SharedBucket(state, "burst", 20, 2, 1000)
+  const pacing = new SharedGcra(state, "pacing", 100, 4)
+  await chargeTogether([burst, pacing], "tenant-a")
+} finally {
+  client.disconnect()
+}
+```
+
 ## 201. Distributed Token Bucket
 
 Use `new SharedBucket(state, "login-v1", 10, 2, 1000).charge(user)` to refill two tokens per second up to ten. The return value is remaining whole tokens. Use distinct versioned rule IDs for different algorithms and settings. Redis time controls refill.

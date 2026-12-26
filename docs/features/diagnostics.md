@@ -2,6 +2,24 @@
 
 Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
 
+## Collect stage timing
+
+```js
+import { protectWork, traceStages, profileStage } from "@usex/nest-shield"
+
+const spans = [], costs = []
+const chain = traceStages([{
+  name: "quota",
+  run: async (ctx, next) => {
+    const allowed = await profileStage("quota", costs, async () => ctx.units <= 10)
+    if (!allowed) throw new Error("Denied")
+    return next()
+  }
+}], spans)
+await protectWork({ units: 2 }, chain, async () => "ready")
+if (spans.length !== 1 || costs.length !== 1) throw new Error("Incomplete trace")
+```
+
 ## 243. Decision Waterfall
 
 Wrap named stages with traceStages(stages, spans) for each request before protectWork. Start offsets and inclusive durations use milliseconds. Passed means the stage called next, even if downstream failed. A normal short circuit appears as blocked. Do not sum nested durations.

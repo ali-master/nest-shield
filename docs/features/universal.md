@@ -2,6 +2,18 @@
 
 Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
 
+## Test a Fetch handler
+
+```js
+import { edgeProtection, edgeWindow } from "@usex/nest-shield"
+
+const gate = edgeWindow(1, 60000, request => new URL(request.url).pathname)
+const handler = edgeProtection(gate, async () => new Response("OK"))
+const request = new Request("https://example.test/items")
+await handler(request)
+if ((await handler(request)).status !== 429) throw new Error("Expected rate limiting")
+```
+
 ## 285. Framework-Agnostic Adapter API
 
 Implement a RequestGate accepting method, URL and headers and returning an explicit allow or a denial with status 401, 403, 429 or 503. evaluateGate rejects malformed decisions. Web requests supply absolute URLs and Headers. Node requests usually supply a relative URL and header object. Normalize inside the gate before computing keys.

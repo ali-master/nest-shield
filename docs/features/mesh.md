@@ -2,6 +2,17 @@
 
 Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
 
+## Generate resources for review
+
+```js
+import { istioPolicy, gatewayBinding, terraformResource } from "@usex/nest-shield"
+
+const authorization = istioPolicy("orders", "api", "shield", ["/checkout/*"])
+const binding = gatewayBinding("orders", "HTTPRoute", "checkout", "checkout-limit")
+const service = terraformResource("service", "orders", { environment: "staging" })
+JSON.stringify({ authorization, binding, service })
+```
+
 ## 267. Envoy External Rate Limit Service
 
 Register envoyRateService(decide) on a gRPC server using the [Envoy v3 RateLimitService definition](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/ratelimit/v3/rls.proto) with camel-case fields. Decide receives domain, all descriptors and hit count. Return true to allow. Errors go to the gRPC callback. Configure failure handling on the proxy.

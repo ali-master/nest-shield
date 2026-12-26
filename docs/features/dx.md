@@ -2,6 +2,20 @@
 
 Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
 
+## Derive fixtures from a route
+
+```js
+import { importProtection, policyTypes, policyTests } from "@usex/nest-shield"
+
+const spec = { paths: { "/items": { get: { operationId: "listItems" } } } }
+const policy = importProtection(spec, 20, 1000).get("GET /items")
+const declarations = policyTypes(policy)
+const tests = policyTests(policy)
+if (!declarations.includes("listItems") || !tests.includes("listItems")) {
+  throw new Error("Missing generated case")
+}
+```
+
 ## 273. Policy Type Generation
 
 Write the string returned by policyTypes(document) to a generated .d.ts file. Import RuleId and SubjectKey as types in application code. Regenerate when policy revisions change. Invalid documents fail before output.

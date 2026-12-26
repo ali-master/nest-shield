@@ -2,6 +2,22 @@
 
 Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
 
+## Reconcile a usage charge
+
+```js
+import { tierPrice, replayCharge, usageStatement } from "@usex/nest-shield"
+
+const bands = [{ through: 10, price: 4 }, { through: 100, price: 2 }]
+const cost = tierPrice(15, bands)
+const statement = usageStatement([{ operation: "export", at: 5, units: 15, cost }], 0, 10)
+const line = statement.get("export")
+const replay = replayCharge(
+  { revision: "v1", mode: "tiered", bands, included: 0 },
+  line.units, line.cost
+)
+if (replay.difference !== 0) throw new Error("Unexpected discrepancy")
+```
+
 ## 227. Entitlement Engine
 
 Call entitled(planMap, subscription, feature) with verified subscription state and an exclusive expiry in epoch milliseconds. Unlisted features, expired plans and inactive subscriptions have no grant. Evaluate before reserving quota.

@@ -2,6 +2,20 @@
 
 Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
 
+## Check a temporary grant
+
+```js
+import { temporaryAccess, controlEvidence } from "@usex/nest-shield"
+
+const scope = { organization: "acme", service: "orders", environment: "staging", policy: "read" }
+const grants = [{ role: "ops", scope, actions: ["edit"], from: 100, until: 200 }]
+const allowed = temporaryAccess(grants, ["ops"], "edit", scope, 200)
+const evidence = controlEvidence(["expiry"], [
+  { control: "expiry", at: 200, artifact: "check-01", passed: !allowed }
+], 100, 300)
+if (JSON.parse(evidence).controls[0].status !== "pass") throw new Error("Expiry failed")
+```
+
 ## 279. Resource-Scoped RBAC
 
 Call canManage(grants, trustedRoles, action, resource) at the management boundary. Every grant contains a role, allowed actions and an exact organization, environment, service and policy. Missing grants deny access. Obtain roles from the authenticated session.

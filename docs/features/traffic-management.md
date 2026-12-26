@@ -2,6 +2,18 @@
 
 Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
 
+## Combine capacity signals
+
+```js
+import { memoryCapacity, cpuCapacity, latencyPressure } from "@usex/nest-shield"
+
+const memory = memoryCapacity(20, 1000, 2000, { heapUsed: 800, rss: 1200 })
+const cpu = cpuCapacity(20, { user: 250000, system: 100000 }, 1000, 1)
+const latency = latencyPressure([10, 25, 50, 80], 100, 200)
+const optionalSlots = latency.shed ? 0 : Math.min(memory, cpu)
+if (optionalSlots > 20) throw new Error("Capacity overflow")
+```
+
 ## 235. Weighted Fair Queuing
 
 Enqueue jobs with push(tenant, job, estimatedCost) and call take when a worker is free. Virtual finish times divide cost by tenant weight. Equal finishes preserve insertion order. The queue is process-local, defaults to 1000 jobs and sorts on dispatch.

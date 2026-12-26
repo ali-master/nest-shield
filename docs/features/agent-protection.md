@@ -2,6 +2,23 @@
 
 Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
 
+## Charge one child workflow
+
+```js
+import { SharedAgentBudget, limitStreamCost } from "@usex/nest-shield"
+
+const workflow = new SharedAgentBudget(100)
+const agent = workflow.child("summarizer", 20)
+async function* chunks() {
+  yield { text: "One", cost: 5 }
+  yield { text: "Two", cost: 4 }
+}
+for await (const chunk of limitStreamCost(chunks(), agent.remaining(), c => c.cost)) {
+  agent.charge(chunk.cost)
+}
+if (workflow.remaining() !== 91) throw new Error("Unexpected spend")
+```
+
 ## 259. AI Streaming Cost Enforcement
 
 Wrap an async iterable with limitStreamCost(source, limit, incrementalCost, controller). Use integer cost units and pass the same abort signal to the upstream request. The over-budget chunk is withheld and the iterator closes. Upstream generation may already have incurred costs.

@@ -2,6 +2,21 @@
 
 Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
 
+## Deploy with a health gate
+
+```js
+import { progressiveRollout, LastGoodPolicy } from "@usex/nest-shield"
+
+const book = new LastGoodPolicy(60000)
+await book.refresh(async () => ({
+  rules: [{ id: "read", by: ["user"], limit: 20, period: 1000 }]
+}))
+let percent = 0
+const install = async next => { percent = next }
+const healthy = async next => percent === next && !!book.resolve().policy
+await progressiveRollout([5, 25, 100], install, healthy)
+```
+
 ## 211. Last Known Good Policy
 
 Initialize `new LastGoodPolicy(maxAgeMs)` with await refresh(load) before serving requests. Serialize refresh calls. A failed refresh returns fresh=false and the error while the prior compiled book is valid. Cold start and stale reads fail closed. Restart requires another successful refresh.

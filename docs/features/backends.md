@@ -2,6 +2,29 @@
 
 Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
 
+## Reserve and settle in PostgreSQL
+
+Install pg and set SHIELD_TEST_PG_URL to a disposable database.
+
+```js
+import { Pool } from "pg"
+import { postgresState, AtomicAdmission, negotiateState } from "@usex/nest-shield"
+
+const pool = new Pool({ connectionString: process.env.SHIELD_TEST_PG_URL })
+try {
+  const state = await postgresState(pool, "example")
+  await negotiateState(state, 2)
+  const admission = new AtomicAdmission(state)
+  const receipt = await admission.reserveAll([
+    { key: "team", limit: 100, windowMs: 60000 },
+    { key: "owner", limit: 20, windowMs: 60000 }
+  ], 5, 1000)
+  await admission.commit(receipt, 3)
+} finally {
+  await pool.end()
+}
+```
+
 ## 251. PostgreSQL State Backend
 
 Pass an existing pg Pool to `await postgresState(pool, namespace)`. Initialization creates shield_state in the configured schema. One revisioned JSON snapshot per namespace and operation kind supports atomic quota, reservation and idempotency updates. Partition busy tenants into separate namespaces. Expiry is lazy and uses database time. Test against a disposable database with SHIELD_TEST_PG_URL.
