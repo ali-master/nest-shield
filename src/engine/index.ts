@@ -97,3 +97,4 @@ export * from "./policy-rbac.js";
 export * from "./deployment-schedule.js";
 export * from "./policy-rollback.js";
 export * from "./policy-drift.js";
+export * from "./otel-metrics.js";
