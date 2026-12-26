@@ -280,7 +280,7 @@ Critical priority.
 - [x] 117. **Adaptive Concurrency** — Adjust active capacity from observed latency.
 - [x] 118. **Gradient-Based Limiting** — Detect saturation from changes in response time.
 - [x] 119. **Deadline Propagation** — Carry remaining request deadlines across service boundaries.
-- [ ] 120. **Retry-After Awareness** — Respect upstream retry delays.
+- [x] 120. **Retry-After Awareness** — Respect upstream retry delays.
 - [ ] 121. **Retry Storm Prevention** — Detect and reduce cascading retries across callers.
 - [ ] 122. **Fallback Chains** — Try ordered alternatives on eligible failures.
 - [ ] 123. **Circuit Breaker Recovery Ramp** — Restore traffic gradually after recovery.

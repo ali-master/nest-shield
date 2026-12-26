@@ -13,3 +13,7 @@ Share `new AdaptiveConcurrency(200, 32, 2)` per dependency. Each run(work) measu
 ## Gradient-Based Limiting
 
 Use `new GradientLimit(100, 0.1)` with interval averages. observe(latencyMs, inFlight) compares the prior smoothed baseline with current latency. A ratio below 0.9 signals saturation. Use the returned bounded limit for new admissions. Avoid mixing endpoints with different latency profiles and reset the instance after workload changes.
+
+## Retry-After Awareness
+
+Set `retryAfter: error => readHeader(error, "retry-after")` on retryOperation for eligible retries. Supply your own response header accessor. Decimal seconds and canonical HTTP dates set a minimum delay after jitter. Invalid or past values add no delay. If the required delay exceeds maxDelayMs the original error propagates. This option does not change the error classifier.
