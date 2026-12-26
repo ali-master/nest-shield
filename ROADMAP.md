@@ -610,7 +610,7 @@ Medium priority.
 
 Strategic priority.
 
-- [ ] 285. **Framework-Agnostic Adapter API** — Connect protection to frameworks with a shared contract.
+- [x] 285. **Framework-Agnostic Adapter API** — Connect protection to frameworks with a shared contract.
 - [ ] 286. **Official Express & Fastify Packages** — Install standalone Express and Fastify adapters without NestJS.
 - [ ] 287. **Hono & Elysia Integration** — Support Hono, Elysia and Bun applications independently.
 - [ ] 288. **Edge Runtime Engine** — Provide a lightweight Web Standards engine for edge runtimes.

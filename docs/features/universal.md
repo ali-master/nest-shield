@@ -1,0 +1,9 @@
+# 4.0.0 · Universal Protection Platform
+
+Import the public APIs below from `@usex/nest-shield` unless a section specifies another entry point. Each example has an executable counterpart in the linked test.
+
+## 285. Framework-Agnostic Adapter API
+
+Implement a RequestGate accepting method, URL and headers and returning an explicit allow or a denial with status 401, 403, 429 or 503. evaluateGate rejects malformed decisions. Web requests supply absolute URLs and Headers. Node requests usually supply a relative URL and header object. Normalize inside the gate before computing keys.
+
+[Executable example](../../test/engine/adapter.spec.ts)
