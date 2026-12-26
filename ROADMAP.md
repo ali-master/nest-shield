@@ -394,7 +394,7 @@ Medium priority.
 
 - [x] 176. **Kubernetes Operator** — Reconcile protection policies in Kubernetes.
 - [x] 177. **Custom Resource Definitions** — Declare policies as Kubernetes resources.
-- [ ] 178. **HPA Metrics Integration** — Expose metrics for horizontal pod autoscaling.
+- [x] 178. **HPA Metrics Integration** — Expose metrics for horizontal pod autoscaling.
 - [ ] 179. **KEDA Integration** — Supply scaling signals for backlog and saturation.
 - [ ] 180. **Helm Chart** — Install and configure management components.
 

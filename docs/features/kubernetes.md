@@ -9,3 +9,7 @@ Build the library first, then run `docker build -f deploy/Dockerfile -t shield-o
 ## Custom Resource Definitions
 
 Apply `deploy/chart/crds/policies.yaml` once with cluster-level permission. Apply `deploy/example.yaml` in the operator namespace. Generate manifests with `shieldResource("orders", policy)`. Admission validates the structural schema and the controller checks rule conflicts. Review CRD changes separately on chart upgrades.
+
+## HPA Metrics Integration
+
+Serve `scalingMetrics(active, capacity, backlog)` as Prometheus text from application pods. Configure the metrics adapter to map shield_saturation to the corresponding pod and namespace in custom.metrics.k8s.io. Apply the manifest returned by `shieldHpa("orders", 2, 10, 75)` for a 0.75 average utilization target. Use consistent pod capacities.
