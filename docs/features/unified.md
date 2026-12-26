@@ -13,3 +13,9 @@ Use `await new UnifiedRuntime(book, ledger).admit({ user }, units)` before work.
 Run `protectWork(ctx, [breaker, rate, quota], work)` with asynchronous stages. Each stage must return the result of next() or throw. Acquire before next and release in finally. Put cheap checks first. Earlier irreversible charges survive rejection by a later stage, so group dependent debits in one atomic reservation.
 
 [Executable example](../../test/engine/protection-pipeline.spec.ts)
+
+## 194. Quota Reservation
+
+Create `new Reservations(state)` over RedisState and call `reserve({key,limit,windowMs}, units, ttlMs)`. Use a stable key per tenant, rule and window configuration. Units count immediately and the lease must fit inside the current window. Keep the opaque receipt private until settlement.
+
+[Executable example](../../test/engine/reservation.spec.ts)

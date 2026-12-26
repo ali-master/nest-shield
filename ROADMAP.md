@@ -459,7 +459,7 @@ Critical priority.
 - [x] 191. **Unified Policy Runtime** — Run local and distributed policies through a shared API.
 - [x] 192. **Protection Pipeline** — Compose rate limits, quota, breakers and other protections in one chain.
 - [ ] 193. **Atomic Admission Control** — Reserve all eligible limits together without partial charges.
-- [ ] 194. **Quota Reservation** — Reserve units before execution.
+- [x] 194. **Quota Reservation** — Reserve units before execution.
 - [ ] 195. **Commit & Refund** — Settle actual consumption or refund failed work.
 - [ ] 196. **Unified Decision Context** — Share decisions across guards, interceptors and services.
 - [ ] 197. **Async Policy Resolution** — Resolve dynamic policies through asynchronous providers.
