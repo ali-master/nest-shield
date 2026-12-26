@@ -221,3 +221,4 @@ export * from "./engine/weighted-queue.js";
 export * from "./engine/priority-aging.js";
 export * from "./engine/reserved-pool.js";
 export * from "./engine/latency-shed.js";
+export * from "./engine/loop-pressure.js";
