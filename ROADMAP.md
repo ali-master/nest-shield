@@ -122,7 +122,7 @@ Protect consequential operations and bound untrusted inputs before applying beha
 - [x] 29. **Webhook protection** — Validate signatures, timestamps and event uniqueness.
 - [x] 24. **Brute force protection** — Limit failed login attempts by account and source.
 - [x] 26. **Progressive penalties** — Increase temporary restrictions after repeated violations.
-- [ ] 25. **IP reputation** — Assess prior behavior for a source address.
+- [x] 25. **IP reputation** — Assess prior behavior for a source address.
 - [ ] 23. **Bot detection** — Identify suspicious automated traffic patterns.
 - [ ] 30. **Risk-based protection** — Choose the protection level using request risk signals.
 - [ ] 27. **Adaptive CAPTCHA** — Request a challenge when risk warrants it.

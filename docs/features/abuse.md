@@ -39,3 +39,7 @@ Use `new LoginProtection(5, 20, 900_000)` per authentication service. Call `chec
 ## Progressive penalties
 
 Call `penalties.check(key)` on admission. Use `new ProgressivePenalties(1000, 60_000, 300_000)` and call `violate(key)` only for confirmed violations. It returns the duration in milliseconds, doubling from the initial delay to the cap. A quiet cooldown following the last restriction resets escalation. Checks alone do not extend a penalty. A fourth argument sets capacity.
+
+## IP reputation
+
+Use `new IpReputation(600_000)` with a trusted source IP. `record(ip, "failure")` adds 10 points, `"violation"` adds 30 and `"success"` subtracts 5. `risk(ip)` returns a decaying 0–100 score, initially zero. Equivalent IPv6 forms and IPv4-mapped addresses share state. Entries expire after ten half-lives. Treat the score as one signal since clients may share an IP.
