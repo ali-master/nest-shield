@@ -92,7 +92,8 @@
     "@types/nodemailer": "^8.0.2",
     "@opentelemetry/sdk-trace": "3.2.0",
     "@opentelemetry/exporter-trace-otlp-http": "0.303.0",
-    "graphql": "^16.15.0"
+    "graphql": "^16.15.0",
+    "socket.io-client": "^4.8.4"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

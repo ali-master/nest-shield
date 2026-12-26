@@ -27,3 +27,4 @@ export { getShieldCoverage } from "./observability/routes.js";
 export { BudgetExceeded } from "./engine/window.js";
 export type { WindowLimit } from "./engine/window.js";
 export * from "./transports/graphql.js";
+export * from "./transports/websocket.js";
