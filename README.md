@@ -547,6 +547,10 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks all 90 features, their priorities and planned npm releases.
 
+### 1.7.0
+
+[AI workloads](./docs/features/ai.md) — Reserve tokens and spend, select model policies, bound streams and agents, configure provider failover and protect AI SDK and MCP calls.
+
 ### 1.6.0
 
 [Policy management](./docs/features/policies.md) — Version and restore quota rules, stage canaries, simulate changes, detect conflicts and compose overrides from local or remote documents.

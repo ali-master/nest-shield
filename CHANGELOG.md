@@ -1,5 +1,26 @@
 # NestShield changelog
 
+## [1.7.0](https://github.com/ali-master/nest-shield/releases/tag/1.7.0) — AI workloads
+
+Control spending and execution time across model calls, streaming responses, agents and MCP tools.
+
+### Added
+
+- **Token-based rate limiting** — Meter model input and output tokens.
+- **LLM cost budgets** — Enforce per-user and per-tenant spending limits.
+- **Model-based policies** — Select quotas and rules by model.
+- **Streaming token control** — Track consumption and stop eligible streams at their limit.
+- **Provider failover** — Retry eligible requests with approved fallback providers.
+- **Vercel AI SDK integration** — Connect model calls and usage reports to NestShield.
+- **Agent execution budgets** — Bound tool calls, steps and elapsed time.
+- **MCP protection** — Apply quotas and concurrency limits to tool calls.
+
+### Upgrade notes
+
+Supply model pricing, token estimates and provider clients. Reconcile estimates with final usage. Permit failover only where a repeated operation is safe. Test cancellation and streaming with your actual provider before rollout.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/1.7.0/docs/features/ai.md) · [All changes](https://github.com/ali-master/nest-shield/compare/1.6.0...1.7.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/1.7.0)
+
 ## [1.6.0](https://github.com/ali-master/nest-shield/releases/tag/1.6.0) — Policy management
 
 Roll out quota changes in stages. Compare existing and proposed decisions, promote a revision or restore a known policy.

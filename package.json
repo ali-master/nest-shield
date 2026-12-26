@@ -1,6 +1,6 @@
 {
   "name": "@usex/nest-shield",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Enterprise-grade overload protection and traffic management for NestJS applications with distributed rate limiting, circuit breakers, and comprehensive monitoring",
   "license": "MIT",
   "url": "https://github.com/ali-master/nest-shield#readme",
@@ -98,7 +98,9 @@
     "socket.io-client": "^4.8.4",
     "@grpc/grpc-js": "^1.14.7",
     "@grpc/proto-loader": "^0.8.1",
-    "@nestjs/microservices": "^12.7.6"
+    "@nestjs/microservices": "^12.7.6",
+    "ai": "^7.1.20",
+    "@modelcontextprotocol/sdk": "^1.32.3"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -217,6 +219,7 @@
     "docs/features/transports.md",
     "docs/features/quotas.md",
     "docs/features/policies.md",
+    "docs/features/ai.md",
     "dashboards/*.json",
     "ROADMAP.md"
   ],

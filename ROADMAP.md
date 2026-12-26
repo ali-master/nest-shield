@@ -88,16 +88,18 @@ See the [integration guide](docs/features/policies.md) for setup and limitations
 - [x] 39. **Temporary overrides** — Expire exceptional rules automatically.
 - [x] 40. **Policy as code** — Validate JSON and YAML policies and define a rate limiting DSL.
 
-## 1.7.0 · AI workloads
+## 1.7.0 · AI workloads · Released
 
-- [ ] 71. **Token-based rate limiting** — Meter model input and output tokens.
-- [ ] 72. **LLM cost budgets** — Enforce per-user and per-tenant spending limits.
-- [ ] 73. **Model-based policies** — Select quotas and rules by model.
-- [ ] 74. **Streaming token control** — Track consumption and stop eligible streams at their limit.
-- [ ] 75. **Provider failover** — Retry eligible requests with approved fallback providers.
-- [ ] 76. **Vercel AI SDK integration** — Connect model calls and usage reports to NestShield.
-- [ ] 77. **Agent execution budgets** — Bound tool calls, steps and elapsed time.
-- [ ] 78. **MCP protection** — Apply quotas and concurrency limits to tool calls.
+See the [integration guide](docs/features/ai.md) for setup and limitations.
+
+- [x] 71. **Token-based rate limiting** — Meter model input and output tokens.
+- [x] 72. **LLM cost budgets** — Enforce per-user and per-tenant spending limits.
+- [x] 73. **Model-based policies** — Select quotas and rules by model.
+- [x] 74. **Streaming token control** — Track consumption and stop eligible streams at their limit.
+- [x] 75. **Provider failover** — Retry eligible requests with approved fallback providers.
+- [x] 76. **Vercel AI SDK integration** — Connect model calls and usage reports to NestShield.
+- [x] 77. **Agent execution budgets** — Bound tool calls, steps and elapsed time.
+- [x] 78. **MCP protection** — Apply quotas and concurrency limits to tool calls.
 
 ## 2.0.0 · Modular architecture and management dashboard
 
