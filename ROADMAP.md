@@ -101,7 +101,9 @@ See the [integration guide](docs/features/ai.md) for setup and limitations.
 - [x] 77. **Agent execution budgets** — Bound tool calls, steps and elapsed time.
 - [x] 78. **MCP protection** — Apply quotas and concurrency limits to tool calls.
 
-## 2.0.0 · Modular architecture and management dashboard
+## 2.0.0 · Modular architecture and management dashboard · Unreleased
+
+See the [integration guide](docs/features/studio.md) for setup and limitations.
 
 - [x] 89. **Policy visualizer** — Show evaluation order and outcomes in a real-time dashboard with a visual configuration editor.
 - [x] 90. **Standalone core** — Separate framework-independent protection logic from NestJS adapters.

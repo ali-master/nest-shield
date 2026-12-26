@@ -225,6 +225,7 @@
     "docs/features/quotas.md",
     "docs/features/policies.md",
     "docs/features/ai.md",
+    "docs/features/studio.md",
     "dashboards/*.json",
     "dashboards/policies.html",
     "ROADMAP.md"
