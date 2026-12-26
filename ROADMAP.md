@@ -560,7 +560,7 @@ High priority.
 - [x] 257. **Local Quota Allocation** — Assign replicas blocks of shared quota to reduce round trips.
 - [x] 258. **Regional Escrow Quotas** — Partition budgets across regions for bounded disconnected operation.
 
-## 3.9.0 · AI & Agent Protection · Planned
+## 3.9.0 · AI & Agent Protection · Unreleased
 
 Medium priority.
 
