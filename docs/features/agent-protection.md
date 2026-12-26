@@ -19,3 +19,9 @@ Create one SharedAgentBudget per local workflow. Pass child(name, cap) to subage
 Use WorkflowSlots(redisState, agents, tools) on every worker. Call run(workflowId, kind, work) with agent or tool. Limits are independent per workflow. Respect the AbortSignal when distributed lease renewal fails.
 
 [Executable example](../../test/engine/agent-slots.spec.ts)
+
+## 262. Human Approval Policies
+
+Wrap sensitive execution in approvedTool(request, review, execute). The trusted review callback must authenticate an independent human and consume a single-use decision bound to callId, actor, tool and exact input. The wrapper snapshots input and rejects expired, denied or self-approved calls.
+
+[Executable example](../../test/engine/human-approval.spec.ts)

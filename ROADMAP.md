@@ -567,7 +567,7 @@ Medium priority.
 - [x] 259. **AI Streaming Cost Enforcement** — Apply cost ceilings as streaming responses arrive.
 - [x] 260. **Shared Agent Budget** — Share budgets across parent and child agents.
 - [x] 261. **Multi-Agent Concurrency Control** — Limit agents and tools per workflow.
-- [ ] 262. **Human Approval Policies** — Require human approval for sensitive tool calls.
+- [x] 262. **Human Approval Policies** — Require human approval for sensitive tool calls.
 - [ ] 263. **Tool Output Validation** — Validate tool responses before returning them to a model.
 - [ ] 264. **Agent Data Access Boundaries** — Restrict per-agent resources and data.
 - [ ] 265. **RAG Retrieval Budget** — Cap documents, context size and retrieval cost.
