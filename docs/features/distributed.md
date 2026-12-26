@@ -58,3 +58,9 @@ Pass `budget: new DistributedRetryBudget(state, "catalog", {maxRetries: 20, wind
 Use `new DistributedAIBudget(state, {tokens: 50000, cost: 800000}, 60000)` with a stable server-derived account ID. Before each model call await `const hold = await budget.reserve(account, estimate)` and then `await hold.settle(actual)`. A second worker may use `budget.settle(account, hold.id, actual)`. Both fields are nonnegative safe integers. Use the same monetary unit across workers.
 
 The window starts on the first reservation. Estimates count immediately. Missing usage retains the estimate. Late or duplicate settlements return false. Actual usage above the estimate is charged even when it exceeds the ceiling and can block future calls. Enforce model output limits separately.
+
+## Redis Cluster & Sentinel Support
+
+Import redisTopology from the main package. Use `redisTopology({mode:"cluster",nodes:[{host,port}]})` or `redisTopology({mode:"sentinel",name:"shield",sentinels:[{host,port}]})`. Pass TLS, credentials and timeouts in the corresponding ioredis options. Await client.connect(), pass the client to RedisState, and disconnect on shutdown. Reads target primaries. Avoid automatic replay of ambiguous writes.
+
+The namespace occupies one cluster slot to support multi-key operations. Spread unrelated namespaces across slots. Run `bash scripts/check-redis-topology.sh` from the repository root with Docker for disposable primary promotions. The test allows replication to catch up before controlled failover. Abrupt primary loss may roll back recent changes.
