@@ -35,3 +35,7 @@ Acceptance consumes the event ID before processing. Persist accepted work and co
 ## Brute force protection
 
 Use `new LoginProtection(5, 20, 900_000)` per authentication service. Call `check(account, source)` before verification, `failed(account, source)` on invalid credentials and `succeeded(account)` on success. Use a normalized, tenant-scoped account ID and trusted source IP. The first failing attempt starts a fixed window per key. A success clears only the account. The optional fourth argument caps live keys. Return a uniform failure message. In-flight attempts can overlap, so use admission limits for concurrent work.
+
+## Progressive penalties
+
+Call `penalties.check(key)` on admission. Use `new ProgressivePenalties(1000, 60_000, 300_000)` and call `violate(key)` only for confirmed violations. It returns the duration in milliseconds, doubling from the initial delay to the cap. A quiet cooldown following the last restriction resets escalation. Checks alone do not extend a penalty. A fourth argument sets capacity.
