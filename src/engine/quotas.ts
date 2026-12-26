@@ -13,6 +13,7 @@ export interface QuotaRule {
   id: string;
   by: readonly (keyof QuotaSubject)[];
   limit: number;
+  rollover?: number;
   period: number | "daily" | "weekly" | "monthly";
 }
 export interface QuotaUsage {
@@ -20,6 +21,11 @@ export interface QuotaUsage {
   used: number;
   limit: number;
   resetAt: number;
+  carried: number;
+}
+interface Counter extends QuotaUsage {
+  expires: number;
+  eligible: number;
 }
 
 function quotaKey(rule: QuotaRule, subject: QuotaSubject) {
@@ -35,7 +41,7 @@ function quotaKey(rule: QuotaRule, subject: QuotaSubject) {
 
 /** A synchronous reservation commits every matching counter or none of them. */
 export class QuotaLedger {
-  private readonly counters = new Map<string, QuotaUsage>();
+  private readonly counters = new Map<string, Counter>();
   constructor(
     private readonly maxKeys = 10000,
     private readonly meter?: UsageMeter,
@@ -48,7 +54,7 @@ export class QuotaLedger {
     if (!rules.length || new Set(rules.map((rule) => rule.id)).size !== rules.length)
       throw new TypeError("Expected distinct quota rules");
     const now = Date.now();
-    const pending = new Map<string, QuotaUsage>();
+    const pending = new Map<string, Counter>();
     let added = 0;
     let rejected: BudgetExceeded | undefined;
     for (const rule of rules) {
@@ -56,21 +62,34 @@ export class QuotaLedger {
       const previous = this.counters.get(key);
       if (!previous) added++;
       const current = previous && previous.resetAt > now ? previous : undefined;
-      const resetAt = current?.resetAt ?? nextReset(now, rule.period);
-      const limit = positive(rule.limit, "limit");
+      const cap = rule.rollover === undefined ? 0 : positive(rule.rollover, "rollover");
+      const available = previous && previous.expires > now ? previous.eligible : 0;
+      const carried = Math.min(cap, current?.carried ?? available);
+      const resetAt =
+        current?.resetAt ?? (carried && previous ? previous.expires : nextReset(now, rule.period));
+      const base = positive(rule.limit, "limit");
+      const limit = positive(base + carried, "effective limit");
       const used = (current?.used ?? 0) + units;
       if (used > limit && (!rejected || resetAt - now > rejected.retryAfterMs!))
         rejected = new BudgetExceeded(rule.id, resetAt - now);
-      pending.set(key, { rule: rule.id, used, limit, resetAt });
+      const eligible = Math.max(0, Math.min(cap, base - used));
+      const expires = eligible ? nextReset(resetAt, rule.period) : resetAt;
+      pending.set(key, { rule: rule.id, used, limit, resetAt, carried, eligible, expires });
     }
     if (rejected) throw rejected;
     if (this.counters.size + added > this.maxKeys) {
       for (const [key, row] of this.counters)
-        if (row.resetAt <= now && !pending.has(key)) this.counters.delete(key);
+        if (row.expires <= now && !pending.has(key)) this.counters.delete(key);
       if (this.counters.size + added > this.maxKeys) throw new BudgetExceeded("capacity");
     }
     for (const [key, row] of pending) this.counters.set(key, row);
-    const result = Array.from(pending.values(), (row) => ({ ...row }));
+    const result = Array.from(pending.values(), ({ rule, used, limit, resetAt, carried }) => ({
+      rule,
+      used,
+      limit,
+      resetAt,
+      carried,
+    }));
     this.meter?.record(now, subject, units, result);
     return result;
   }
