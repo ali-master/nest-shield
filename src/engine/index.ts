@@ -114,3 +114,4 @@ export * from "./repeated-queries.js";
 export * from "./transaction-budget.js";
 export * from "./kafka-lag.js";
 export * from "./prefetch.js";
+export * from "./jetstream.js";
