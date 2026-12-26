@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestShield Nest Transports"
+  short_description: "Guard GraphQL, Socket.IO, gRPC and message handlers"
+  default_prompt: "Use $nest-shield-transports to enforce separate Socket.IO connection and event quotas."
