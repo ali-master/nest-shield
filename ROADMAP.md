@@ -538,7 +538,7 @@ High priority.
 
 High priority.
 
-- [ ] 243. **Decision Waterfall** — Show timing and outcome of each protection stage.
+- [x] 243. **Decision Waterfall** — Show timing and outcome of each protection stage.
 - [ ] 244. **Distributed Decision Explorer** — Search decisions across services.
 - [ ] 245. **Policy Impact Analysis** — Estimate effects on users, revenue and denials.
 - [ ] 246. **False Positive Tracking** — Track legitimate requests blocked in error.
