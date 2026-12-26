@@ -19,3 +19,9 @@ Use `limiter.consume(subnetKey(clientAddress(...)))` for aggregate controls. Pre
 Use canonicalRequest(relativePath, headers, lowercaseVary) to key routes that follow URL parsing rules. Include method and authenticated identity separately. Query names are sorted and repeated values preserve order. Vary only on headers you can safely persist. Avoid this transformation for raw signed URLs.
 
 [Executable example](../../test/engine/normalize-request.spec.ts)
+
+## 222. HTTP Parameter Pollution Protection
+
+Pass the raw query string to uniqueQuery before a framework collapses duplicate values. The returned Map stores arrays. Allow repeated names explicitly and use the same parsed values in authorization and handlers. Nested bracket syntax is unsupported.
+
+[Executable example](../../test/engine/unique-query.spec.ts)
