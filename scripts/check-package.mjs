@@ -120,7 +120,7 @@ for (const path of Object.keys(pkg.exports)) {
 class ProtectedController {
   constructor(@Inject(RateLimitService) readonly limiter: RateLimitService) {}
   @Get("limited")
-  @RateLimit({ points: 2, duration: 60 })
+  @RateLimit({ points: 4, duration: 60, cost: () => 2 })
   get() { return { ok: true }; }
   @Get("native")
   native(@Req() request: NativeRequest, @Res() response: NativeResponse): void {

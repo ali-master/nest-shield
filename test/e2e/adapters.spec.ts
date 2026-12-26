@@ -34,6 +34,12 @@ class AdapterController {
     };
   }
 
+  @Get("weighted")
+  @RateLimit({ points: 3, duration: 60, cost: 2 })
+  weighted() {
+    return { ok: true };
+  }
+
   /** Sending through the adapter preserves protection headers and cannot send twice. */
   @Get("reply")
   @RateLimit({ points: 1, duration: 60 })
@@ -108,6 +114,15 @@ for (const platform of ["express", "fastify"] as const) {
         expect(data.url).toBe((trustProxy ? "https://public.example:8443" : base) + path);
       });
     }
+
+    it("charges points and rejects over-budget requests", async () => {
+      const url = `${await start()}/api/adapter/weighted`;
+      const first = await fetch(url);
+      expect(first.headers.get("x-ratelimit-remaining")).toBe("1");
+      const rejected = await fetch(url);
+      expect(rejected.status).toBe(429);
+      expect(Number(rejected.headers.get("retry-after"))).toBeGreaterThan(0);
+    });
 
     it("writes one JSON reply and exposes the same rejection contract", async () => {
       const base = await start();

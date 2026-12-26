@@ -134,64 +134,25 @@ ShieldModule.forRoot({
 
 ### Rate Limiting Configuration
 
-```typescript
-interface IRateLimitConfig {
-  enabled?: boolean;
-  points?: number;              // Number of requests allowed
-  duration?: number;            // Time window in seconds
-  blockDuration?: number;       // Block duration for exceeded limits
-  keyGenerator?: (context: IProtectionContext) => string;
-  customResponseMessage?: (context: IProtectionContext) => string;
-  customHeaders?: Record<string, string>;
-  ignoreUserAgents?: RegExp[];
-  skipIf?: (context: IProtectionContext) => boolean;
-}
-```
-
-#### Example Configuration
+Use `IRateLimitConfig` at module level and `Partial<IRateLimitConfig>` for decorators. See the [rate limiting guide](./features/rate-limiting.md) for all options, failure handling and counter sharing.
 
 ```typescript
-rateLimit: {
-  enabled: true,
-  points: 100,
-  duration: 60, // 100 requests per minute
-  blockDuration: 60, // Block for 60 seconds when exceeded
-  
-  // Custom key generation
-  keyGenerator: (context) => {
-    const userId = context.user?.id;
-    const apiKey = context.headers['x-api-key'];
-    
-    if (userId) return `user:${userId}`;
-    if (apiKey) return `api:${apiKey}`;
-    return `ip:${context.ip}`;
+ShieldModule.forRoot({
+  global: { enabled: true },
+  rateLimit: {
+    enabled: true,
+    points: 100,
+    duration: 60,
+    cost: 2,
+    blockDuration: 60,
+    keyGenerator: (ctx) => `user:${ctx.userId || ctx.ip}`,
+    skipFailedRequests: true,
+    customResponseMessage: "Rate limit exceeded",
   },
-  
-  // Custom error message
-  customResponseMessage: (context) => {
-    return `Rate limit exceeded. Try again in ${context.retryAfter} seconds.`;
-  },
-  
-  // Additional headers
-  customHeaders: {
-    'X-RateLimit-Policy': 'standard',
-    'X-RateLimit-Service': 'api-v1'
-  },
-  
-  // Ignore certain user agents
-  ignoreUserAgents: [
-    /googlebot/i,
-    /bingbot/i,
-    /monitoring/i
-  ],
-  
-  // Skip rate limiting conditionally
-  skipIf: (context) => {
-    return context.user?.role === 'admin' || 
-           context.headers['x-bypass-key'] === process.env.BYPASS_KEY;
-  }
-}
+});
 ```
+
+This custom key shares a budget across routes with the same quota settings. Omit it for per-route limits.
 
 ### Throttling Configuration
 

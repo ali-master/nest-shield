@@ -1,3 +1,4 @@
+import { EventEmitter } from "node:events";
 import { describe, it, expect, beforeEach, afterEach, vi as jest } from "vite-plus/test";
 import type { TestingModule } from "@nestjs/testing";
 import { Test } from "@nestjs/testing";
@@ -73,6 +74,41 @@ describe("RateLimitService", () => {
   afterEach(async () => {
     await storage.clear();
     metricsCollector.clear();
+  });
+
+  describe("weighted charges", () => {
+    it("shares the quota across costs", async () => {
+      const context = createMockProtectionContext();
+      const cost = jest.fn<(ctx: IProtectionContext) => number>(() => 4);
+      const first = await service.consume(context, { cost });
+      expect(first.metadata?.remaining).toBe(6);
+      expect(cost).toHaveBeenCalledExactlyOnceWith(context);
+      await service.consume(context, { cost: 6 });
+      await expect(service.consume(context, { cost })).rejects.toMatchObject({ status: 429 });
+    });
+
+    it.each([0, -1, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])(
+      "rejects invalid cost %s without changing the quota",
+      async (cost) => {
+        const context = createMockProtectionContext();
+        await expect(service.consume(context, { cost })).rejects.toMatchObject({ status: 503 });
+        expect(await service.getRemaining(context)).toBe(10);
+      },
+    );
+
+    it.each([200, 400])("refunds the original cost once on status %s", async (statusCode) => {
+      const response = Object.assign(new EventEmitter(), { statusCode });
+      const context = createMockProtectionContext({ response });
+      await service.consume(context, {
+        cost: 7,
+        skipSuccessfulRequests: statusCode === 200,
+        skipFailedRequests: statusCode === 400,
+      });
+      expect(await service.getRemaining(context)).toBe(3);
+      response.emit("finish");
+      response.emit("finish");
+      expect(await service.getRemaining(context)).toBe(10);
+    });
   });
 
   describe("consume", () => {

@@ -200,6 +200,7 @@
     "LICENSE",
     "docs/compatibility.md",
     "docs/http-adapters.md",
+    "docs/features/rate-limiting.md",
     "ROADMAP.md"
   ],
   "overrides": {

@@ -34,7 +34,7 @@ The main decorator that combines all protection strategies in one.
 
 ```typescript
 interface IShieldOptions {
-  rateLimit?: IRateLimitOptions;
+  rateLimit?: Partial<IRateLimitConfig>;
   throttle?: IThrottleOptions;
   circuitBreaker?: ICircuitBreakerOptions;
   overload?: IOverloadOptions;
@@ -105,26 +105,7 @@ async processData(@Body() data: any) {
 
 ### @RateLimit
 
-Controls the total number of requests allowed within a time window.
-
-```typescript
-@RateLimit(options?: IRateLimitOptions)
-```
-
-#### Options
-
-```typescript
-interface IRateLimitOptions {
-  points?: number;              // Number of requests allowed
-  duration?: number;            // Time window in seconds
-  blockDuration?: number;       // Block duration when limit exceeded
-  keyGenerator?: (context: IProtectionContext) => string;
-  customResponseMessage?: (context: IProtectionContext) => string;
-  customHeaders?: Record<string, string>;
-  ignoreUserAgents?: RegExp[];
-  skipIf?: (context: IProtectionContext) => boolean;
-}
-```
+Apply a point budget per key and time window. `@RateLimit(options?: Partial<IRateLimitConfig>)` inherits module defaults and enables the check unless explicitly disabled. See the [rate limiting guide](../features/rate-limiting.md) for the full option reference and examples.
 
 #### Examples
 
@@ -143,49 +124,19 @@ search(@Query('q') query: string) {
 @RateLimit({
   points: 5,
   duration: 3600,
-  keyGenerator: (ctx) => `upload:${ctx.user?.id || ctx.ip}`
+  keyGenerator: (ctx) => `upload:${ctx.userId || ctx.ip}`
 })
 uploadFile(@UploadedFile() file: Express.Multer.File) {
   return this.service.upload(file);
 }
 ```
 
-**Conditional Rate Limiting**
+**Weighted Rate Limiting**
 ```typescript
 @Get('api/data')
-@RateLimit({
-  points: 100,
-  duration: 60,
-  skipIf: (ctx) => {
-    // Skip rate limiting for premium users
-    return ctx.user?.subscription === 'premium';
-  },
-  customHeaders: {
-    'X-RateLimit-Tier': 'standard'
-  }
-})
+@RateLimit({ points: 100, duration: 60, cost: 5 })
 getData() {
   return this.service.getData();
-}
-```
-
-**Different Limits by API Key**
-```typescript
-@Get('translate')
-@RateLimit({
-  points: 1000, // Default
-  duration: 3600,
-  keyGenerator: (ctx) => {
-    const apiKey = ctx.headers['x-api-key'];
-    return `api:${apiKey}`;
-  },
-  customResponseMessage: (ctx) => {
-    const apiKey = ctx.headers['x-api-key'];
-    return `API key ${apiKey} has exceeded its hourly limit`;
-  }
-})
-translate(@Body() text: string) {
-  return this.translationService.translate(text);
 }
 ```
 
