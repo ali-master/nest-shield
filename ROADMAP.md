@@ -318,18 +318,20 @@ High priority.
 - [x] 139. **Automatic Policy Rollback** — Revert deployments when error thresholds are exceeded.
 - [x] 140. **Configuration Drift Detection** — Find divergent active policies across services.
 
-## 2.13.0 · Advanced observability · Planned
+## 2.13.0 · Advanced observability · Released
+
+See the [integration guide](docs/features/telemetry.md).
 
 High priority.
 
-- [ ] 141. **OpenTelemetry Metrics** — Export decision and performance measurements.
-- [ ] 142. **OpenTelemetry Logs** — Emit structured logs correlated with traces.
-- [ ] 143. **Prometheus Exemplars** — Connect metric observations to sampled traces.
-- [ ] 144. **High-Cardinality Protection** — Bound distinct metric label combinations.
-- [ ] 145. **Distributed Request Timeline** — Show request paths across services.
-- [ ] 146. **Incident Timeline** — Order failures, policy changes and recovery events.
-- [ ] 147. **Persistent Audit Log** — Persist and search decision and change history.
-- [ ] 148. **Metric Exporter Health** — Track exporter failures, delays and dropped data.
+- [x] 141. **OpenTelemetry Metrics** — Export decision and performance measurements.
+- [x] 142. **OpenTelemetry Logs** — Emit structured logs correlated with traces.
+- [x] 143. **Prometheus Exemplars** — Connect metric observations to sampled traces.
+- [x] 144. **High-Cardinality Protection** — Bound distinct metric label combinations.
+- [x] 145. **Distributed Request Timeline** — Show request paths across services.
+- [x] 146. **Incident Timeline** — Order failures, policy changes and recovery events.
+- [x] 147. **Persistent Audit Log** — Persist and search decision and change history.
+- [x] 148. **Metric Exporter Health** — Track exporter failures, delays and dropped data.
 
 ## 2.14.0 · Database protection · Planned
 

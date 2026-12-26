@@ -1,5 +1,34 @@
 # NestShield changelog
 
+## [2.13.0](https://github.com/ali-master/nest-shield/releases/tag/2.13.0) — Advanced observability
+
+Follow protection decisions across services, connect samples to traces and query a durable audit history.
+
+### Added
+
+- **OpenTelemetry Metrics** — Export decision and performance measurements.
+- **OpenTelemetry Logs** — Emit structured logs correlated with traces.
+- **Prometheus Exemplars** — Connect metric observations to sampled traces.
+- **High-Cardinality Protection** — Bound distinct metric label combinations.
+- **Distributed Request Timeline** — Show request paths across services.
+- **Incident Timeline** — Order failures, policy changes and recovery events.
+- **Persistent Audit Log** — Persist and search decision and change history.
+- **Metric Exporter Health** — Track exporter failures, delays and dropped data.
+
+### Integration and compatibility
+
+Exporter health measures partial receipts and failures. Treat audit records as sensitive application data.
+
+### Upgrade notes
+
+Supply the host OpenTelemetry meter and logger. Use an exemplar-enabled histogram and restrict metric label names. Open a file-backed SQLite database for persistent audit events.
+
+### Verification
+
+The source candidate passed 452 tests and 12 Nest application checks across Express and Fastify on Node and Bun.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.13.0/docs/features/telemetry.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.12.0...2.13.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.13.0)
+
 ## [2.12.0](https://github.com/ali-master/nest-shield/releases/tag/2.12.0) — Enterprise policy management
 
 Store immutable policy revisions, apply independent review and distribute approved changes to workers.

@@ -547,9 +547,9 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks 90 features through 2.6.0 and 100 additional priorities for 2.7.0 through 3.0.0.
 
-### 2.12.0
+### 2.13.0
 
-[Enterprise policy management](./docs/features/policy-operations.md) — Store immutable policy revisions, apply independent review and distribute approved changes to workers.
+[Advanced observability](./docs/features/telemetry.md) — Follow protection decisions across services, connect samples to traces and query a durable audit history.
 
 ### 2.6.0
 
