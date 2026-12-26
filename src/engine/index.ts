@@ -95,3 +95,4 @@ export * from "./policy-diff.js";
 export * from "./approvals.js";
 export * from "./policy-rbac.js";
 export * from "./deployment-schedule.js";
+export * from "./policy-rollback.js";
