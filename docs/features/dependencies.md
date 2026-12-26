@@ -14,3 +14,7 @@ const state = health.snapshot();
 ```
 
 Record one boolean result per call or probe. The latest 20 results per dependency determine its own status. At least 50% failures marks it down, including the first failed sample. Unobserved services remain unknown. `affectedBy` lists unhealthy transitive dependencies separately. Cycles are supported. Samples are count-based and do not expire on inactivity, so keep probes current.
+
+## Graceful degradation
+
+Define optional work with `new DegradationPolicy({ photos: 0.6, recommendations: 0.85 }, 0.05)`. Call `update(load)` with a measured fraction between 0 and 1. Features at or above their load threshold are disabled and re-enable below the threshold minus the margin. `run("photos", fetchPhotos, placeholder)` invokes only the selected branch. Keep authorization, required writes and other critical behavior outside this switch.
