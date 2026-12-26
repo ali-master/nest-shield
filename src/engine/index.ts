@@ -139,3 +139,4 @@ export * from "./keda.js";
 export * from "./policy-action.js";
 export * from "./plugin-sdk.js";
 export * from "./promotion.js";
+export * from "./regions.js";

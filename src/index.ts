@@ -173,3 +173,4 @@ export * from "./engine/policy-action.js";
 export * from "./engine/plugin-sdk.js";
 export * from "./dashboard/control-plane.js";
 export * from "./engine/promotion.js";
+export * from "./engine/regions.js";
