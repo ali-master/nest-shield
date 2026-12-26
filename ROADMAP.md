@@ -258,18 +258,20 @@ Critical priority.
 - [x] 107. **Response-Based Charging** — Calculate cost from response status, size or duration.
 - [x] 108. **Quota Borrowing** — Lend unused tenant allowances within configured limits.
 
-## 2.9.0 · Reliable delivery and persistence · Planned
+## 2.9.0 · Reliable delivery and persistence · Released
+
+See the [integration guide](docs/features/delivery.md).
 
 Critical priority.
 
-- [ ] 109. **Persistent Usage Ledger** — Store account and organization usage durably.
-- [ ] 110. **Transactional Outbox** — Record outgoing events in the same transaction as usage.
-- [ ] 111. **Reliable Webhook Delivery** — Retry failed deliveries with bounded backoff.
-- [ ] 112. **Signed Outbound Webhooks** — Authenticate outgoing events and support key rotation.
-- [ ] 113. **Dead Letter Queue** — Retain failed deliveries for review and replay.
-- [ ] 114. **Event Deduplication** — Prevent duplicate usage processing.
-- [ ] 115. **Usage Reconciliation** — Compare recorded and settled amounts and apply corrections.
-- [ ] 116. **State Snapshot & Restore** — Export and restore validated service state.
+- [x] 109. **Persistent Usage Ledger** — Store account and organization usage durably.
+- [x] 110. **Transactional Outbox** — Record outgoing events in the same transaction as usage.
+- [x] 111. **Reliable Webhook Delivery** — Retry failed deliveries with bounded backoff.
+- [x] 112. **Signed Outbound Webhooks** — Authenticate outgoing events and support key rotation.
+- [x] 113. **Dead Letter Queue** — Retain failed deliveries for review and replay.
+- [x] 114. **Event Deduplication** — Prevent duplicate usage processing.
+- [x] 115. **Usage Reconciliation** — Compare recorded and settled amounts and apply corrections.
+- [x] 116. **State Snapshot & Restore** — Export and restore validated service state.
 
 ## 2.10.0 · Advanced resilience · Planned
 

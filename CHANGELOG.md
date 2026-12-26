@@ -1,5 +1,34 @@
 # NestShield changelog
 
+## [2.9.0](https://github.com/ali-master/nest-shield/releases/tag/2.9.0) — Reliable delivery and persistence
+
+Keep a durable usage history and deliver events with replay, reconciliation and recovery controls.
+
+### Added
+
+- **Persistent Usage Ledger** — Store account and organization usage durably.
+- **Transactional Outbox** — Record outgoing events in the same transaction as usage.
+- **Reliable Webhook Delivery** — Retry failed deliveries with bounded backoff.
+- **Signed Outbound Webhooks** — Authenticate outgoing events and support key rotation.
+- **Dead Letter Queue** — Retain failed deliveries for review and replay.
+- **Event Deduplication** — Prevent duplicate usage processing.
+- **Usage Reconciliation** — Compare recorded and settled amounts and apply corrections.
+- **State Snapshot & Restore** — Export and restore validated service state.
+
+### Integration and compatibility
+
+The serialized snapshot now has an explicit public type. Webhook delivery is at least once, so receivers should deduplicate by event ID.
+
+### Upgrade notes
+
+Provide an application-owned SQLite connection. Use UsageOutbox for atomic recording, configure an independent delivery worker and rotate signing keys with an overlap period.
+
+### Verification
+
+The source candidate passed 420 tests and 12 Nest application checks across Express and Fastify on Node and Bun.
+
+[Integration guide](https://github.com/ali-master/nest-shield/blob/2.9.0/docs/features/delivery.md) · [All changes](https://github.com/ali-master/nest-shield/compare/2.8.0...2.9.0) · [npm package](https://www.npmjs.com/package/@usex/nest-shield/v/2.9.0)
+
 ## [2.8.0](https://github.com/ali-master/nest-shield/releases/tag/2.8.0) — Advanced rate limiting
 
 Choose an admission algorithm per workload and charge according to actual response characteristics.

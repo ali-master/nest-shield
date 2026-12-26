@@ -547,9 +547,9 @@ See our [**Contributing Guide**](./CONTRIBUTING.md) to get started.
 
 The [project roadmap](./ROADMAP.md) tracks 90 features through 2.6.0 and 100 additional priorities for 2.7.0 through 3.0.0.
 
-### 2.8.0
+### 2.9.0
 
-[Advanced rate limiting](./docs/features/algorithms.md) — Choose an admission algorithm per workload and charge according to actual response characteristics.
+[Reliable delivery and persistence](./docs/features/delivery.md) — Keep a durable usage history and deliver events with replay, reconciliation and recovery controls.
 
 ### 2.6.0
 
