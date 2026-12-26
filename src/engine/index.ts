@@ -121,3 +121,4 @@ export * from "./producer.js";
 export * from "./priority-events.js";
 export * from "./gateway.js";
 export * from "./model-routing.js";
+export * from "./semantic-cache.js";
