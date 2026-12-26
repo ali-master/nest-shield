@@ -206,3 +206,4 @@ export * from "./engine/subnet.js";
 export * from "./engine/normalize-request.js";
 export * from "./engine/unique-query.js";
 export * from "./engine/json-limits.js";
+export * from "./engine/persisted-query.js";
