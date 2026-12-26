@@ -92,3 +92,33 @@ export function shieldRoutes(app: INestApplication) {
   }
   return routes;
 }
+
+function coverageStatus(route: ShieldRoute) {
+  if (route.bypass) return "bypassed";
+  if (route.disabled) return "disabled";
+  if (route.excluded) return "excluded";
+  if (!route.protections.length) return "unprotected";
+  if (route.shadow && route.protections.length === 1) return "shadow";
+  return route.conditional ? "conditional" : "protected";
+}
+
+/** Inspect configured Nest HTTP routes without running handlers or policy callbacks. */
+export function getShieldCoverage(app: INestApplication) {
+  const summary = {
+    total: 0,
+    protected: 0,
+    conditional: 0,
+    shadow: 0,
+    unprotected: 0,
+    bypassed: 0,
+    excluded: 0,
+    disabled: 0,
+  };
+  const routes = shieldRoutes(app).map((route) => {
+    const status = coverageStatus(route);
+    summary.total++;
+    summary[status]++;
+    return { ...route, status } as const;
+  });
+  return { summary, routes };
+}
