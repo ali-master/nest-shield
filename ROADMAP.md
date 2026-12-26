@@ -193,7 +193,7 @@ Make policies reproducible under test, then automate diagnosis, installation, li
 - [x] 85. **Traffic replay** — Evaluate sanitized request traces against proposed policies.
 - [x] 86. **Benchmark suite** — Measure overhead by protection mechanism.
 - [x] 81. **Shield Doctor** — Diagnose configuration and integration issues.
-- [ ] 79. **NestShield CLI** — Generate configuration and inspect projects.
+- [x] 79. **NestShield CLI** — Generate configuration and inspect projects.
 - [ ] 80. **NestJS schematics** — Support setup through nest add.
 - [ ] 87. **ESLint plugin** — Detect incorrect decorator usage.
 - [ ] 88. **Migration assistant** — Help migrate from @nestjs/throttler.

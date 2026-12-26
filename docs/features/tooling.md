@@ -31,3 +31,16 @@ nsPerOp is the measured mean. overheadNs subtracts a property-read baseline and 
 Call `shieldDoctor(projectRoot, policy)` from the main package for a Nest application. The returned object has ok and an issues array. Install unresolved packages, align Nest core and common on a supported major (10–12) and validate the policy with validatePolicy for detailed rule diagnostics.
 
 The doctor resolves the Nest integration dependencies from the project directory and parses version metadata without importing the application. It checks quota schema and conflicts without printing policy contents. It does not test adapter connectivity, individual peer version ranges or provider wiring. Standalone-only applications can use validatePolicy directly.
+
+## NestShield CLI
+
+Install the package locally and run the following from the project directory.
+
+```sh
+npx nestshield init
+npx nestshield inspect
+npx nestshield doctor
+npx nestshield benchmark 10000
+```
+
+init creates nestshield.json with a 100 per minute user quota and refuses to replace existing files. Pass a JSON file path after init, inspect or doctor to override the default. Inspect validates and summarizes the rules. Doctor also checks installed Nest dependencies. Benchmark accepts an iteration count. Output is JSON on stdout and invalid commands or failed checks exit nonzero. Load the policy explicitly with validatePolicy and map a trusted user identity before enforcing it.
