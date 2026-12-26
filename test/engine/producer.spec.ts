@@ -5,6 +5,6 @@ it("stop excess messages before dispatch", async () => {
   let count = 0;
   const run = (topic: string) => publishLimited(b, topic, 2, async () => ++count);
   expect(await run("a")).toBe(1);
-  await expect(run("a")).rejects.toThrow();
+  await expect(run("a")).rejects.toThrow("tokens");
   expect(await run("b")).toBe(2);
 });
